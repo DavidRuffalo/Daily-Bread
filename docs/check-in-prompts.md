@@ -85,8 +85,10 @@ account showed the question-changed message and retained the draft.
 He then confirmed that Refresh check-ins displayed the new question, kept
 the draft, and allowed a successful post after reviewing the question.
 He also confirmed that earlier posts retained their original question and
-the newest post showed the new question. Offline save/retry, group isolation,
-and deployed feature checks remain pending.
+the newest post showed the new question. After trying to save a question
+while offline, David confirmed that reconnecting and retrying saved the
+draft without retyping. Group isolation in the browser and deployed feature
+checks remain pending.
 
 ## Live browser checklist
 
@@ -98,8 +100,8 @@ After applying the migration and running its rolled-back access suite:
 3. Completed: stale-question rejection, draft retention through refresh,
    successful posting after reviewing the new question, and preservation
    of the original question on earlier posts are confirmed.
-4. Save a question while offline. Confirm feedback and draft retention, then
-   reconnect and retry. Confirm another group keeps its own question.
+4. Completed: retrying after an offline save attempt saved the retained draft.
+5. Confirm another group keeps its own question after editing this group's question.
 
 The branch is based on merged `main` at `17278f4`. Collaborator review is
 required before merging. Pages deploys after a merge to `main`.
