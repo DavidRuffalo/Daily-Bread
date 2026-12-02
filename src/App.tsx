@@ -5,8 +5,9 @@ import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
 import AppLayout from './components/layout/AppLayout'
 import CenteredLayout from './components/layout/CenteredLayout'
-import ContentCard from './components/layout/ContentCard'
 import RedirectToSignIn from './components/routing/RedirectToSignIn'
+import GroupsProvider from './components/GroupsProvider'
+import PendingInvite from './components/PendingInvite'
 import { returnPath } from './lib/returnPath'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
@@ -14,7 +15,6 @@ import ForgotPasswordForm from './components/ForgotPasswordForm'
 import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
 import GroupsDashboard from './components/GroupsDashboard'
-import JoinGroupInvite from './components/JoinGroupInvite'
 import AccountPage from './pages/AccountPage'
 import GroupPage from './pages/GroupPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -161,19 +161,18 @@ function AppContent() {
   const userId = session.user.id
   const afterSignIn = <Navigate to={returnPath(location.state)} replace />
   return (
-    <AppLayout onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
+    <GroupsProvider key={userId} userId={userId}>
+    <AppLayout email={session.user.email} onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
       {inviteToken !== null ? (
-        <ContentCard>
-          <JoinGroupInvite
-            key={`${userId}-${inviteToken}`}
-            token={inviteToken}
-            onDismiss={dismissInvite}
-            onJoined={(groupId) => {
-              setInviteToken(null)
-              navigate(`/groups/${groupId}`)
-            }}
-          />
-        </ContentCard>
+        <PendingInvite
+          key={`${userId}-${inviteToken}`}
+          token={inviteToken}
+          onDismiss={dismissInvite}
+          onJoined={(groupId) => {
+            setInviteToken(null)
+            navigate(`/groups/${groupId}`)
+          }}
+        />
       ) : (
         <Routes>
           <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
@@ -186,5 +185,6 @@ function AppContent() {
         </Routes>
       )}
     </AppLayout>
+    </GroupsProvider>
   )
 }

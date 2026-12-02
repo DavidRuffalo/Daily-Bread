@@ -172,10 +172,14 @@ everywhere it fits so the app stays consistent.
 - **Components stay small and organized.** Shared layout pieces go in
   `src/components/layout/`, feature parts in their own component files.
   `App.tsx` only decides what to show.
+- **Shared data loads once.** Data used in more than one place, like your
+  groups (drawer, page titles, My groups), comes from a shared provider
+  (`GroupsProvider` / `useGroups`), not separate fetches per component.
 
 ## Later
 
 - Toast notifications for errors and success across other pages
+- Styling polish for the top bar and drawer
 - Final colors, logo, and icon set
 - Streaks and "needs support" indicators on group cards (overlaps DB-33
   progress work)

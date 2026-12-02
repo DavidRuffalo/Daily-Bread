@@ -1,20 +1,29 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Stack from '@mui/material/Stack'
-import Logo from './Logo'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { matchPath, useLocation } from 'react-router'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Toolbar from '@mui/material/Toolbar'
+import useMediaQuery from '@mui/material/useMediaQuery'
+import { useTheme } from '@mui/material/styles'
+import { useGroups } from '../../context/GroupsContext'
+import NavDrawer from './NavDrawer'
+import TopBar from './TopBar'
 
 type Props = {
   children: ReactNode
+  email?: string
   onSignOut: () => void
   signingOut: boolean
   logoutError: string
 }
 
-// Shell for signed-in pages. Temporary links for now; step 3 of the redesign
-// replaces them with the top bar, drawer, and account menu.
-export default function AppLayout({ children, onSignOut, signingOut, logoutError }: Props) {
+// Shell for signed-in pages: top bar, left drawer, and full-width content.
+export default function AppLayout({ children, email, onSignOut, signingOut, logoutError }: Props) {
+  const theme = useTheme()
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'))
+  const [desktopExpanded, setDesktopExpanded] = useState(false)
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const title = usePageTitle()
   const main = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const firstRender = useRef(true)
@@ -28,24 +37,45 @@ export default function AppLayout({ children, onSignOut, signingOut, logoutError
     main.current?.focus()
   }, [pathname])
 
+  const menuLabel = isDesktop
+    ? (desktopExpanded ? 'Collapse navigation' : 'Expand navigation')
+    : (phoneOpen ? 'Close navigation' : 'Open navigation')
+
   return (
-    <>
-      <Container component="header" maxWidth="md" sx={{ pt: 2 }}>
-        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-          <Logo />
-          <Stack component="nav" aria-label="Main" direction="row" spacing={1} sx={{ ml: 'auto' }}>
-            <Button component={NavLink} to="/" end>My groups</Button>
-            <Button component={NavLink} to="/account">Account</Button>
-            <Button variant="outlined" onClick={onSignOut} disabled={signingOut}>
-              {signingOut ? 'Signing out...' : 'Sign out'}
-            </Button>
-          </Stack>
-        </Stack>
-        {logoutError && <p role="alert">{logoutError}</p>}
-      </Container>
-      <Container component="main" maxWidth="md" ref={main} tabIndex={-1} sx={{ py: 3, outline: 'none' }}>
-        {children}
-      </Container>
-    </>
+    <Box sx={{ display: 'flex' }}>
+      <TopBar
+        title={title}
+        menuLabel={menuLabel}
+        onMenuClick={() => (isDesktop ? setDesktopExpanded((open) => !open) : setPhoneOpen((open) => !open))}
+        email={email}
+        onSignOut={onSignOut}
+        signingOut={signingOut}
+      />
+      {isDesktop
+        ? <NavDrawer variant="desktop" expanded={desktopExpanded} onClose={() => setDesktopExpanded(false)} />
+        : <NavDrawer variant="phone" expanded={phoneOpen} onClose={() => setPhoneOpen(false)} />}
+      <Box
+        component="main"
+        ref={main}
+        tabIndex={-1}
+        sx={{ flexGrow: 1, minWidth: 0, px: { xs: 2, sm: 3 }, py: 3, outline: 'none' }}
+      >
+        <Toolbar />
+        <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
+          {logoutError && <Alert severity="error" sx={{ mb: 2 }}>{logoutError}</Alert>}
+          {children}
+        </Box>
+      </Box>
+    </Box>
   )
+}
+
+function usePageTitle(): string {
+  const { pathname } = useLocation()
+  const { groups } = useGroups()
+  if (pathname === '/') return 'My groups'
+  if (pathname === '/account') return 'Account'
+  const groupMatch = matchPath('/groups/:groupId', pathname)
+  if (groupMatch) return groups.find((group) => group.id === groupMatch.params.groupId)?.name ?? 'Group'
+  return 'Daily Bread'
 }

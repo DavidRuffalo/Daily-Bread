@@ -1,65 +1,19 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { supabase } from '../lib/supabase'
+import { useGroups, type Group } from '../context/GroupsContext'
 import ContentCard from './layout/ContentCard'
 
-type Group = {
-  id: string
-  name: string
-  created_by: string
-  created_at: string
-}
-
 export default function GroupsDashboard({ userId }: { userId: string }) {
-  const [groups, setGroups] = useState<Group[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadAttempt, setLoadAttempt] = useState(0)
-  const [loadError, setLoadError] = useState('')
+  const { groups, loading, loadError, reload: reloadGroups, addGroup } = useGroups()
   const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
   const [message, setMessage] = useState('')
   const request = useRef<{ id: string; name: string } | null>(null)
-
-  useEffect(() => {
-    let ignore = false
-    const controller = new AbortController()
-
-    async function loadGroups() {
-      try {
-        const { data, error } = await supabase
-          .from('groups')
-          .select('id, name, created_by, created_at')
-          .order('created_at', { ascending: false })
-          .order('id')
-          .abortSignal(controller.signal)
-          .returns<Group[]>()
-
-        if (ignore) return
-        if (error) throw error
-        setGroups(data)
-      } catch {
-        if (!ignore) setLoadError('Unable to load your groups. Check your connection and try again.')
-      } finally {
-        if (!ignore) setLoading(false)
-      }
-    }
-
-    void loadGroups()
-    return () => {
-      ignore = true
-      controller.abort()
-    }
-  }, [userId, loadAttempt])
-
-  function reloadGroups() {
-    setLoading(true)
-    setLoadError('')
-    setLoadAttempt((attempt) => attempt + 1)
-  }
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -82,7 +36,7 @@ export default function GroupsDashboard({ userId }: { userId: string }) {
         .single<Group>()
       if (error) throw error
 
-      setGroups((current) => [data, ...current.filter((group) => group.id !== data.id)])
+      addGroup(data)
       setName('')
       request.current = null
       setMessage(`Created ${data.name}. You are the owner.`)
