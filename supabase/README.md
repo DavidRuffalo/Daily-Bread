@@ -4,6 +4,28 @@ SQL migrations are kept in `migrations/` so database changes can be reviewed
 with the feature that uses them. Adding a migration file does not apply it
 to the hosted Supabase project.
 
+## Run the SQL access suites locally
+
+Use the same Node.js toolchain as the app. From the repository root, run:
+
+```powershell
+npm.cmd ci --prefix supabase/tests
+npm.cmd test --prefix supabase/tests
+```
+
+On macOS or Linux, use `npm` without `.cmd`. After installing once, rerun
+the test command when changing a migration or suite.
+
+Each run creates an in-memory PostgreSQL database with [PGlite](https://pglite.dev/docs/).
+It applies the migrations in filename order, runs each `*_access.sql` suite,
+and checks that the test rows roll back after each suite. A failure prints the
+migration or suite filename, the error, and the SQLSTATE when available.
+
+The runner uses a minimal Auth schema and synthetic user identities to
+exercise database permissions and RPCs. It runs without Docker or Supabase
+credentials. Use the hosted SQL instructions below and the feature browser
+checklists when verifying the hosted environment and real account flows.
+
 ## Profiles
 
 `migrations/20261110000000_create_profiles.sql` adds:
