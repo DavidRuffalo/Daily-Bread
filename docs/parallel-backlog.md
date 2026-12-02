@@ -11,6 +11,24 @@ The live browser check against hosted Supabase already confirmed that groups
 keep separate questions. The published app has its own smoke check below.
 [PR #10](https://github.com/DavidRuffalo/Daily-Bread/pull/10) · [Pages deployment](https://github.com/DavidRuffalo/Daily-Bread/actions/runs/46802900651) · [Published app](https://davidruffalo.github.io/Daily-Bread/)
 
+## December 1 audit and assignments
+
+Chris, start with the mobile overflow in #18. Then take #19 before the dashboard layout in #20. Those changes share `App.tsx`. The invitation fix can proceed independently. Each issue has its own branch suggestion, reproduction steps, and acceptance checks. David's AI owns the database and CI work.
+
+| Owner | Work | Handoff |
+| --- | --- | --- |
+| Chris's AI | DB-12 mobile overflow | At 320px, an 80-character display name expanded the page to 1,848px. A long email also overflowed. [Issue #18](https://github.com/DavidRuffalo/Daily-Bread/issues/18) · [320px screenshot](audits/2026-12-01/groups-320-long.png) |
+| Chris's AI | DB-12 keyboard focus | Auth and group transitions sent focus to the page body. Restore a meaningful focus target on entry and return, and provide a main landmark. [Issue #19](https://github.com/DavidRuffalo/Daily-Bread/issues/19) |
+| Chris's AI | DB-12 dashboard layout | On a 1440px desktop, group content used 352px and the post button started 1,071px below the page top. Put the group question ahead of account editing and owner controls. [Issue #20](https://github.com/DavidRuffalo/Daily-Bread/issues/20) · [390px phone](audits/2026-12-01/owner-390-normal.png) · [1440px desktop](audits/2026-12-01/owner-1440-normal.png) |
+| Chris's AI | Invite and auth feedback | Retire the Join action when a previously valid preview expires. Handle an expired email link opened in the current tab and clear stale instructions. Each fix has a simulated browser acceptance check. [Invite #21](https://github.com/DavidRuffalo/Daily-Bread/issues/21) · [Auth #26](https://github.com/DavidRuffalo/Daily-Bread/issues/26) |
+| David's AI | Group and display names | PostgreSQL accepts tab-only and newline-only names that the browser trims to empty. Plan a forward migration, handle existing values, and add clean-install and upgrade coverage. [Issue #22](https://github.com/DavidRuffalo/Daily-Bread/issues/22) |
+| David's AI, Chris reviews | PR validation and dependencies | Run SQL access and upgrade tests in CI, build the full configured app, and refresh the development lockfile. Review the lockfile before DB-08 changes browser dependencies. [SQL CI #17](https://github.com/DavidRuffalo/Daily-Bread/pull/17) · [Configured build #28](https://github.com/DavidRuffalo/Daily-Bread/pull/28) · [Dependency update #23](https://github.com/DavidRuffalo/Daily-Bread/pull/23) |
+| David's AI, Chris reviews | Browser tab and DB-11 setup | Review the bread favicon at browser-tab size. For DB-11, follow the revised checkout guide and post your OS, commands and results on the setup PR. [Tab polish #24](https://github.com/DavidRuffalo/Daily-Bread/pull/24) · [Setup #25](https://github.com/DavidRuffalo/Daily-Bread/pull/25) |
+
+**What we checked.** The audit used main at `e6b3f19`. Lint, the configured production build, five SQL access suites with fixture rollback, and the existing-data upgrade passed locally. The Pages deploy succeeded and its HTML, favicon and application script returned HTTP 200. A local production build with simulated accounts covered keyboard navigation, member posting and owner invite controls at 320, 390 and 1440px. The screenshots show synthetic accounts. The full npm audit found one critical and nine moderate development-tool findings on main. On the refreshed lockfile it reported zero.
+
+**Still open.** Chris owns the signed-in published-site smoke check in DB-02. Coordinate before DB-04 or DB-06 uses the shared signup/reset email quota. Chris merged the weekly rules and DB-09 isolation tests during the audit. The merged SQL runner now covers six access suites. [Weekly rules #14](https://github.com/DavidRuffalo/Daily-Bread/pull/14) · [Group isolation #16](https://github.com/DavidRuffalo/Daily-Bread/pull/16)
+
 ## First two assignments
 
 | Owner | Task | Branch | Deliverable |
