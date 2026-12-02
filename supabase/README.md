@@ -21,6 +21,11 @@ It applies the migrations in filename order, runs each `*_access.sql` suite,
 and checks that the test rows roll back after each suite. A failure prints the
 migration or suite filename, the error, and the SQLSTATE when available.
 
+The group isolation suite checks a user who owns one group, joins a
+second through an invitation, and stays outside a third. It covers
+separate questions and history, owner permissions, request retries,
+and access after the user loses one membership.
+
 The same command also tests the check-in question upgrade in a second
 in-memory database. It creates groups and check-ins on the old schema,
 then applies the question migration and checks that the original rows
