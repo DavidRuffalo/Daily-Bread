@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
 import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
+import AppLayout from './components/layout/AppLayout'
 import CenteredLayout from './components/layout/CenteredLayout'
 import ContentCard from './components/layout/ContentCard'
+import RedirectToSignIn from './components/routing/RedirectToSignIn'
+import { returnPath } from './lib/returnPath'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
 import ForgotPasswordForm from './components/ForgotPasswordForm'
 import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
-import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
-import ProfileForm from './components/ProfileForm'
 import GroupsDashboard from './components/GroupsDashboard'
 import JoinGroupInvite from './components/JoinGroupInvite'
+import AccountPage from './pages/AccountPage'
+import GroupPage from './pages/GroupPage'
+import NotFoundPage from './pages/NotFoundPage'
+import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
 import { inviteFromHash, pendingInviteKey, readPendingInvite, withoutInviteHash } from './lib/groupInvite'
 import { supabase } from './lib/supabase'
 
@@ -23,14 +28,14 @@ export default function App() {
 }
 
 function AppContent() {
+  const navigate = useNavigate()
+  const location = useLocation()
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [signingOut, setSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
-  const [authScreen, setAuthScreen] = useState<'login' | 'signup' | 'forgot'>('login')
   const [recoveryUser, setRecoveryUser] = useState<string | null>(null)
   const [inviteToken, setInviteToken] = useState(readPendingInvite)
-  const [joinedGroup, setJoinedGroup] = useState<{ userId: string; id: string } | null>(null)
 
   useEffect(() => {
     function receiveInvite() {
@@ -61,7 +66,6 @@ function AppContent() {
 
   function dismissInvite() {
     setInviteToken(null)
-    setJoinedGroup(null)
   }
 
   useEffect(() => {
@@ -73,7 +77,6 @@ function AppContent() {
         } else if (!nextSession) {
           storeRecoveryUser(null)
           setRecoveryUser(null)
-          setAuthScreen('login')
         } else {
           const storedUser = readRecoveryUser()
           setRecoveryUser((current) => current === nextSession.user.id
@@ -101,6 +104,9 @@ function AppContent() {
 
       if (error) {
         setLogoutError(error.message)
+      } else {
+        // Signing out on purpose starts fresh, rather than returning here later.
+        navigate('/sign-in', { replace: true })
       }
     } catch {
       setLogoutError('Unable to sign out. Please try again.')
@@ -114,18 +120,32 @@ function AppContent() {
   }
 
   if (!session) {
-    const form = authScreen === 'signup'
-      ? <SignupForm onSignIn={() => setAuthScreen('login')} />
-      : authScreen === 'forgot'
-        ? <ForgotPasswordForm onSignIn={() => setAuthScreen('login')} />
-        : <LoginForm onSignup={() => setAuthScreen('signup')} onForgotPassword={() => setAuthScreen('forgot')} />
     const notice = inviteToken !== null && (
       <Stack spacing={1}>
         <p>Sign in to review your group invitation. If you create an account, confirm your email, then return to this tab or reopen the invitation link.</p>
         <Button onClick={dismissInvite}>Dismiss invitation</Button>
       </Stack>
     )
-    return <CenteredLayout notice={notice}>{form}</CenteredLayout>
+    const toSignIn = () => navigate('/sign-in')
+    return (
+      <Routes>
+        <Route path="/sign-in" element={
+          <CenteredLayout notice={notice}>
+            <LoginForm onSignup={() => navigate('/create-account')} onForgotPassword={() => navigate('/forgot-password')} />
+          </CenteredLayout>
+        } />
+        <Route path="/create-account" element={
+          <CenteredLayout notice={notice}><SignupForm onSignIn={toSignIn} /></CenteredLayout>
+        } />
+        <Route path="/forgot-password" element={
+          <CenteredLayout notice={notice}><ForgotPasswordForm onSignIn={toSignIn} /></CenteredLayout>
+        } />
+        <Route path="/" element={<RedirectToSignIn />} />
+        <Route path="/groups/:groupId" element={<RedirectToSignIn />} />
+        <Route path="/account" element={<RedirectToSignIn />} />
+        <Route path="*" element={<CenteredLayout><NotFoundPage signedIn={false} /></CenteredLayout>} />
+      </Routes>
+    )
   }
 
   if (recoveryUser === session.user.id) {
@@ -138,44 +158,33 @@ function AppContent() {
     )
   }
 
-  // Temporary signed-in view: centered card until the navigation shell (step 3).
+  const userId = session.user.id
+  const afterSignIn = <Navigate to={returnPath(location.state)} replace />
   return (
-    <Container component="main" maxWidth="sm" sx={{ py: 4 }}>
-    <ContentCard>
-    <Stack spacing={2}>
-      <h1>Welcome to Daily Bread</h1>
-      <p>Signed in as {session.user.email}</p>
+    <AppLayout onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
       {inviteToken !== null ? (
-        <JoinGroupInvite
-          key={`${session.user.id}-${inviteToken}`}
-          token={inviteToken}
-          onDismiss={dismissInvite}
-          onJoined={(groupId) => {
-            setJoinedGroup({ userId: session.user.id, id: groupId })
-            setInviteToken(null)
-          }}
-        />
-      ) : (
-        <>
-          <ProfileForm key={session.user.id} userId={session.user.id} />
-          <GroupsDashboard
-            key={`groups-${session.user.id}`}
-            userId={session.user.id}
-            initialGroupId={joinedGroup?.userId === session.user.id ? joinedGroup.id : null}
+        <ContentCard>
+          <JoinGroupInvite
+            key={`${userId}-${inviteToken}`}
+            token={inviteToken}
+            onDismiss={dismissInvite}
+            onJoined={(groupId) => {
+              setInviteToken(null)
+              navigate(`/groups/${groupId}`)
+            }}
           />
-        </>
+        </ContentCard>
+      ) : (
+        <Routes>
+          <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
+          <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
+          <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
+          <Route path="/sign-in" element={afterSignIn} />
+          <Route path="/create-account" element={afterSignIn} />
+          <Route path="/forgot-password" element={afterSignIn} />
+          <Route path="*" element={<NotFoundPage signedIn />} />
+        </Routes>
       )}
-      <Button
-        variant="outlined"
-        onClick={handleLogout}
-        disabled={signingOut}
-      >
-        {signingOut ? 'Signing out...' : 'Sign out'}
-      </Button>
-
-      {logoutError && <p role="alert">{logoutError}</p>}
-    </Stack>
-    </ContentCard>
-    </Container>
+    </AppLayout>
   )
 }

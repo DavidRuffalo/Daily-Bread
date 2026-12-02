@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { supabase } from '../lib/supabase'
-import GroupInviteControls from './GroupInviteControls'
-import GroupCheckIns from './GroupCheckIns'
+import ContentCard from './layout/ContentCard'
 
 type Group = {
   id: string
@@ -13,7 +13,7 @@ type Group = {
   created_at: string
 }
 
-export default function GroupsDashboard({ userId, initialGroupId = null }: { userId: string; initialGroupId?: string | null }) {
+export default function GroupsDashboard({ userId }: { userId: string }) {
   const [groups, setGroups] = useState<Group[]>([])
   const [loading, setLoading] = useState(true)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -22,7 +22,6 @@ export default function GroupsDashboard({ userId, initialGroupId = null }: { use
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
   const [message, setMessage] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(initialGroupId)
   const request = useRef<{ id: string; name: string } | null>(null)
 
   useEffect(() => {
@@ -94,22 +93,9 @@ export default function GroupsDashboard({ userId, initialGroupId = null }: { use
     }
   }
 
-  const selectedGroup = groups.find((group) => group.id === selectedId)
-  if (selectedGroup) {
-    return (
-      <Stack component="section" spacing={2} aria-labelledby="group-heading">
-        <Button onClick={() => setSelectedId(null)}>Back to my groups</Button>
-        <h2 id="group-heading" style={{ overflowWrap: 'anywhere' }}>{selectedGroup.name}</h2>
-        <p>Your role: {selectedGroup.created_by === userId ? 'Owner' : 'Member'}</p>
-        <GroupCheckIns key={`check-ins-${selectedGroup.id}-${userId}`} groupId={selectedGroup.id} userId={userId} isOwner={selectedGroup.created_by === userId} />
-        {selectedGroup.created_by === userId && <GroupInviteControls key={selectedGroup.id} groupId={selectedGroup.id} />}
-      </Stack>
-    )
-  }
-
   return (
     <Stack component="section" spacing={2} aria-labelledby="groups-heading">
-      <h2 id="groups-heading">My groups</h2>
+      <h1 id="groups-heading">My groups</h1>
       {loading ? <p role="status">Loading your groups...</p> : loadError ? (
         <>
           <p role="alert">{loadError}</p>
@@ -117,15 +103,16 @@ export default function GroupsDashboard({ userId, initialGroupId = null }: { use
         </>
       ) : (
         <>
+          <ContentCard>
           {groups.length === 0 ? <p>You have no groups yet. Create your first group below.</p> : (
-            <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0 }}>
+            <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
               {groups.map((group) => (
                 <li key={group.id}>
                   <Button
+                    component={Link}
+                    to={`/groups/${group.id}`}
                     variant="outlined"
                     fullWidth
-                    onClick={() => setSelectedId(group.id)}
-                    sx={{ overflowWrap: 'anywhere', textTransform: 'none' }}
                   >
                     {group.name} — {group.created_by === userId ? 'Owner' : 'Member'}
                   </Button>
@@ -133,7 +120,9 @@ export default function GroupsDashboard({ userId, initialGroupId = null }: { use
               ))}
             </Stack>
           )}
-          <Button onClick={reloadGroups} disabled={creating}>Refresh groups</Button>
+          <Button onClick={reloadGroups} disabled={creating} sx={{ mt: 1 }}>Refresh groups</Button>
+          </ContentCard>
+          <ContentCard>
           <Stack component="form" onSubmit={handleCreate} spacing={2} aria-labelledby="create-group-heading" aria-busy={creating}>
             <h3 id="create-group-heading">Create a group</h3>
             <TextField
@@ -154,6 +143,7 @@ export default function GroupsDashboard({ userId, initialGroupId = null }: { use
             {createError && <p role="alert">{createError}</p>}
             {message && <p role="status">{message}</p>}
           </Stack>
+          </ContentCard>
         </>
       )}
     </Stack>
