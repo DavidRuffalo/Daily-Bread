@@ -13,6 +13,7 @@ import CheckInFeed from '../components/checkins/CheckInFeed'
 import CheckInForm from '../components/checkins/CheckInForm'
 import QuestionEditor from '../components/checkins/QuestionEditor'
 import GroupInviteControls from '../components/GroupInviteControls'
+import GroupMemberRoster from '../components/GroupMemberRoster'
 import { useGroupCheckIns } from '../hooks/useGroupCheckIns'
 import { supabase } from '../lib/supabase'
 
@@ -139,11 +140,12 @@ function GroupDashboard({ group, userId }: { group: Group; userId: string }) {
             <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
           </ContentCard>
         </Box>
-        <Box sx={{ gridArea: 'feed' }}>
+        <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>
             <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload} />
           </ContentCard>
-        </Box>
+          <GroupMemberRoster groupId={group.id} />
+        </Stack>
         {isOwner && (
           <Box sx={{ gridArea: 'settings' }}>
             <ContentCard>
