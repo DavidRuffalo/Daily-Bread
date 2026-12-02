@@ -62,8 +62,11 @@ Signed-out pages have no navigation, just the logo above the form.
 - **Tile cards:** a soft, tinted page background, with content on subtle
   white cards (rounded corners, thin border or very soft shadow). Each
   related piece of content gets its own card.
-- **Width:** a centered column with a maximum width on desktop, and full
-  width with small margins on phones. Cards stack on narrow screens.
+- **Dashboard feel, not a narrow column.** Signed-in pages use a
+  comfortable full width on desktop (beside the drawer), with cards and
+  tiles arranged in a grid. Phones get full width with small margins, and
+  cards stack into one column. The narrow centered card is only for the
+  signed-out screens.
 - Each page starts with its title, then its cards.
 - **Group page:** separate cards for the check-in form, recent check-ins,
   and the owner's invite tools. (Detailed structure comes in a later
@@ -144,6 +147,31 @@ For the components in this redesign:
 - **Success:** a short inline confirmation, such as "Check-in posted".
 - **Empty:** a friendly line with the next step, such as "No check-ins yet.
   Be the first to share an update."
+
+## Design conventions
+
+A running log of the kinds of changes we've agreed. Apply each one
+everywhere it fits so the app stays consistent.
+
+- **Content lives on cards.** Every section uses the shared `ContentCard`.
+  Don't style one-off boxes.
+- **Standalone screens are centered.** Sign in, create account, forgot
+  password, reset password, and loading use `CenteredLayout`: logo and
+  tagline above one card, centered on the screen.
+- **Signed-in pages look like a dashboard.** Comfortably full width on
+  desktop, with cards and tiles in a grid. Avoid the generic single
+  centered column.
+- **Placeholder copy is marked.** Copy that isn't final, like the tagline,
+  is wrapped in `Placeholder` so it's visibly temporary and easy to find
+  later. The logo is a placeholder kept in one component (`Logo`), so the
+  real logo only replaces that file.
+- **The layout sets width, not the components.** Forms and sections fill
+  their card. Widths and page padding come from layout components.
+- **Theme values only.** Colors, fonts, and corner radius come from
+  `src/theme.ts`.
+- **Components stay small and organized.** Shared layout pieces go in
+  `src/components/layout/`, feature parts in their own component files.
+  `App.tsx` only decides what to show.
 
 ## Later
 

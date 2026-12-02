@@ -35,7 +35,7 @@ export default function ForgotPasswordForm({ onSignIn }: { onSignIn: () => void 
   }
 
   return (
-    <Stack component="form" onSubmit={handleSubmit} spacing={2} sx={{ maxWidth: 400, mx: 'auto', p: 3 }}>
+    <Stack component="form" onSubmit={handleSubmit} spacing={2}>
       <h1>Reset your password</h1>
       <p>Enter your account email to request a password reset link.</p>
       <TextField label="Email" type="email" autoComplete="email" required

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
+import Container from '@mui/material/Container'
+import CenteredLayout from './components/layout/CenteredLayout'
+import ContentCard from './components/layout/ContentCard'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
 import ForgotPasswordForm from './components/ForgotPasswordForm'
@@ -107,7 +110,7 @@ function AppContent() {
   }
 
   if (loading) {
-    return <p role="status">Checking your session...</p>
+    return <CenteredLayout><p role="status">Checking your session...</p></CenteredLayout>
   }
 
   if (!session) {
@@ -116,27 +119,30 @@ function AppContent() {
       : authScreen === 'forgot'
         ? <ForgotPasswordForm onSignIn={() => setAuthScreen('login')} />
         : <LoginForm onSignup={() => setAuthScreen('signup')} onForgotPassword={() => setAuthScreen('forgot')} />
-    return (
-      <>
-        {inviteToken !== null && (
-          <Stack spacing={1} sx={{ maxWidth: 400, mx: 'auto', px: 3 }}>
-            <p>Sign in to review your group invitation. If you create an account, confirm your email, then return to this tab or reopen the invitation link.</p>
-            <Button onClick={dismissInvite}>Dismiss invitation</Button>
-          </Stack>
-        )}
-        {form}
-      </>
+    const notice = inviteToken !== null && (
+      <Stack spacing={1}>
+        <p>Sign in to review your group invitation. If you create an account, confirm your email, then return to this tab or reopen the invitation link.</p>
+        <Button onClick={dismissInvite}>Dismiss invitation</Button>
+      </Stack>
     )
+    return <CenteredLayout notice={notice}>{form}</CenteredLayout>
   }
 
   if (recoveryUser === session.user.id) {
-    return <ResetPasswordForm key={session.user.id} email={session.user.email}
-      onContinue={() => { storeRecoveryUser(null); setRecoveryUser(null) }}
-      onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError} />
+    return (
+      <CenteredLayout>
+        <ResetPasswordForm key={session.user.id} email={session.user.email}
+          onContinue={() => { storeRecoveryUser(null); setRecoveryUser(null) }}
+          onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError} />
+      </CenteredLayout>
+    )
   }
 
+  // Temporary signed-in view: centered card until the navigation shell (step 3).
   return (
-    <Stack spacing={2} sx={{ maxWidth: 400, mx: 'auto', p: 3 }}>
+    <Container component="main" maxWidth="sm" sx={{ py: 4 }}>
+    <ContentCard>
+    <Stack spacing={2}>
       <h1>Welcome to Daily Bread</h1>
       <p>Signed in as {session.user.email}</p>
       {inviteToken !== null ? (
@@ -169,5 +175,7 @@ function AppContent() {
 
       {logoutError && <p role="alert">{logoutError}</p>}
     </Stack>
+    </ContentCard>
+    </Container>
   )
 }
