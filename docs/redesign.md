@@ -184,6 +184,36 @@ everywhere it fits so the app stays consistent.
   groups (drawer, page titles, My groups), comes from a shared provider
   (`GroupsProvider` / `useGroups`), not separate fetches per component.
 
+## Known follow-ups
+
+Gaps found after building steps 1–5. Next: a review pass walking each flow
+(sign up → create group → invite → member joins → check in), adding to this
+list, then sorting it into fix now and later.
+
+**Consistency between old and new components**
+- Headings are plain HTML at browser-default sizes, not theme typography.
+- New components show messages in styled notices. Older ones (sign-in
+  forms, profile, invite controls, joining) still show plain text.
+- Sign-in screens repeat the name: the logo, then "Sign in to Daily Bread".
+  "Forgot password?" and "Create an account" are full buttons, where the
+  design calls for links.
+
+**Thin or unfinished pages**
+- Account is one card. The design calls for a second card for account
+  actions, and Sign out is only in the top menu.
+- Group page: the role tag sits alone on its own line, and the invite
+  controls keep their old styling.
+- Reset password, loading, and email-link error screens use the centered
+  card but have no real design.
+
+**User flow**
+- A pending invite replaces the page content instead of showing over the
+  current page. The signed-out invite notice is plain text.
+- Check-in status is a dropdown. On track / Need support toggle buttons
+  would take one tap.
+- The drawer has no New group shortcut, is empty with no groups, and
+  doesn't remember being expanded.
+
 ## Later
 
 - Toast notifications for errors and success across other pages
