@@ -6,28 +6,6 @@ const migrations = new URL('migrations/', supabase)
 const suites = new URL('tests/', supabase)
 const promptMigration = '20261118000000_add_check_in_prompts.sql'
 
-// Provide the Auth objects used by the project's migrations and SQL fixtures.
-const authFixture = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create schema auth;
-  create table auth.users (
-    id uuid primary key,
-    email text
-  );
-  create function auth.uid() returns uuid
-  language sql stable
-  set search_path = ''
-  as $$
-    select coalesce(
-      nullif(current_setting('request.jwt.claim.sub', true), ''),
-      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
-    )::uuid
-  $$;
-  grant usage on schema auth to anon, authenticated;
-  set plpgsql.check_asserts = on;
-`
-
 async function sqlFiles(directory, suffix) {
   const files = (await readdir(directory)).filter((name) => name.endsWith(suffix)).sort()
   if (!files.length) throw new Error(`No ${suffix} files found in ${directory.pathname}`)
@@ -55,7 +33,7 @@ async function withDatabase(run) {
   const db = await PGlite.create('memory://')
   try {
     stage = 'set up Auth fixtures'
-    await db.exec(authFixture)
+    await db.exec(await readFile(new URL('auth_fixture.sql', suites), 'utf8'))
     await run(db)
   } finally {
     await db.close()

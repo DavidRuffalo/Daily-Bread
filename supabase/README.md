@@ -289,3 +289,23 @@ the caller has answered the current period. The history page can query
 existing feed. The view uses the caller's access to the underlying rows.
 Weekly answers include the saved `weekly_period` and `prompt`. Ad hoc
 answers have a null `weekly_period`.
+
+## Run the concurrent weekly check-in tests
+
+Use a fresh disposable PostgreSQL instance on `127.0.0.1` with a superuser
+that can create the test roles and schema. The test leaves fixtures in that
+instance for inspection. Discard the instance when finished.
+
+Set `DAILY_BREAD_TEST_DATABASE_URL` to a `postgresql://` connection string for
+that local test database, then run from the repo root.
+
+```powershell
+npm.cmd ci --prefix supabase/tests
+npm.cmd run test:concurrency --prefix supabase/tests
+```
+
+Two client connections exercise different request IDs in one week and
+identical retries. The test waits until PostgreSQL reports that the second
+connection is blocked by the first before committing. It also checks a
+prompt edit competing with a schedule save, stale concurrent schedule
+changes, and an ad hoc post made before the weekly migrations.
