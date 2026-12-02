@@ -5,5 +5,5 @@ import { Navigate, useLocation } from 'react-router'
 // for email links.
 export default function RedirectToSignIn() {
   const location = useLocation()
-  return <Navigate to={{ pathname: '/sign-in', hash: location.hash }} replace state={{ from: location.pathname }} />
+  return <Navigate to={{ pathname: '/sign-in', hash: location.hash }} replace state={{ from: location.pathname + location.search }} />
 }
