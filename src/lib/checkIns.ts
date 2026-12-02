@@ -1,3 +1,5 @@
+import type { WeeklyPeriod } from './weeklyCheckIns'
+
 export const statusLabels = { on_track: 'On track', needs_support: 'Need support' }
 export type CheckInStatus = keyof typeof statusLabels
 
@@ -10,6 +12,7 @@ export type CheckIn = {
   note: string
   prompt: string
   created_at: string
+  weekly_period?: WeeklyPeriod | null
 }
 
 export const feedLimit = 20

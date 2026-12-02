@@ -14,21 +14,29 @@ type Props = {
   // True while the question and feed are loading or failed to load.
   disabled: boolean
   onPosted: (checkIn: CheckIn) => void
+  weekly?: { opensAt: string | null; reload: () => void }
+}
+
+const weeklyConflicts: Record<string, string> = {
+  weekly_period_closed: 'This weekly period has closed. Review the available period before posting. Your draft has been kept.',
+  weekly_prompt_changed: 'The weekly question changed. Review the new question before posting. Your draft has been kept.',
+  weekly_already_submitted: 'You already submitted an answer for this week.',
+  weekly_request_conflict: 'This request was already used. Review the current check-in before posting again.',
 }
 
 // Posts a check-in answering the group's current question. A retry after an
 // unconfirmed attempt reuses the same id, and a changed question keeps the draft.
-export default function CheckInForm({ groupId, prompt, disabled, onPosted }: Props) {
+export default function CheckInForm({ groupId, prompt, disabled, onPosted, weekly }: Props) {
   const [status, setStatus] = useState<CheckInStatus | ''>('')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [message, setMessage] = useState('')
-  const request = useRef<{ id: string; status: CheckInStatus; note: string; prompt: string } | null>(null)
+  const request = useRef<{ id: string; status: CheckInStatus; note: string; prompt: string; opensAt: string | null } | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting || disabled) return
+    if (submitting || disabled || (weekly && !weekly.opensAt)) return
     setSubmitError('')
     setMessage('')
     const trimmedNote = note.trim()
@@ -40,19 +48,24 @@ export default function CheckInForm({ groupId, prompt, disabled, onPosted }: Pro
     setSubmitting(true)
     try {
       if (!request.current || request.current.status !== status || request.current.note !== trimmedNote) {
-        request.current = { id: crypto.randomUUID(), status, note: trimmedNote, prompt }
+        request.current = { id: crypto.randomUUID(), status, note: trimmedNote, prompt, opensAt: weekly?.opensAt ?? null }
       }
-      const { data, error } = await supabase
-        .rpc('submit_check_in', {
-          target_group_id: groupId,
-          check_in_id: request.current.id,
-          check_in_status: status,
-          check_in_note: trimmedNote,
-          expected_prompt: request.current.prompt,
-        })
-        .single<CheckIn>()
+      const args = {
+        target_group_id: groupId,
+        check_in_id: request.current.id,
+        check_in_status: status,
+        check_in_note: trimmedNote,
+        expected_prompt: request.current.prompt,
+      }
+      const { data, error } = weekly
+        ? await supabase.rpc('submit_weekly_check_in', { ...args, expected_opens_at: request.current.opensAt })
+        : await supabase.rpc('submit_check_in', args).single<CheckIn>()
       if (error) {
-        if (error.code === '42501') setSubmitError('You must be signed in and belong to this group to post a check-in.')
+        if (weekly && error.code === 'PT409' && Object.hasOwn(weeklyConflicts, error.details ?? '')) {
+          request.current = null
+          setSubmitError(weeklyConflicts[error.details])
+          weekly.reload()
+        } else if (error.code === '42501') setSubmitError('You must be signed in and belong to this group to post a check-in.')
         else if (error.code === '22023') setSubmitError('Choose a status and write an update between 1 and 1,000 characters.')
         else if (error.code === 'P0002') {
           request.current = null
@@ -62,7 +75,7 @@ export default function CheckInForm({ groupId, prompt, disabled, onPosted }: Pro
         return
       }
 
-      onPosted(data)
+      onPosted(data as CheckIn)
       setStatus('')
       setNote('')
       request.current = null
@@ -75,9 +88,9 @@ export default function CheckInForm({ groupId, prompt, disabled, onPosted }: Pro
   }
 
   return (
-    <Stack component="form" id="check-in-form" spacing={2} onSubmit={handleSubmit}
-      aria-labelledby="check-in-heading" aria-busy={submitting}>
-      <h2 id="check-in-heading">Check in</h2>
+    <Stack component="form" id={weekly ? 'weekly-answer-form' : 'check-in-form'} spacing={2} onSubmit={handleSubmit}
+      aria-labelledby={weekly ? 'weekly-check-in-heading' : 'check-in-heading'} aria-busy={submitting}>
+      {!weekly && <h2 id="check-in-heading">Check in</h2>}
       {prompt && (
         <Typography sx={{ fontWeight: 600, whiteSpace: 'pre-wrap' }}>{prompt}</Typography>
       )}
@@ -111,7 +124,7 @@ export default function CheckInForm({ groupId, prompt, disabled, onPosted }: Pro
       />
       <Button type="submit" variant="contained" sx={{ alignSelf: 'flex-start' }}
         disabled={submitting || disabled || !status || !note.trim()}>
-        {submitting ? 'Posting...' : 'Post check-in'}
+        {submitting ? 'Posting...' : weekly ? 'Post weekly check-in' : 'Post check-in'}
       </Button>
       {submitError && <Alert severity="error">{submitError}</Alert>}
       {message && <Alert severity="success" role="status">{message}</Alert>}

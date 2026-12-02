@@ -16,6 +16,10 @@ checks password recovery through a reload and a simulated password change, then
 walks through accepting an invitation and posting a group check-in at
 320px. All Auth and data responses come from fixtures in the test.
 
+The test also verifies group roster, rename, and leave actions. Weekly
+coverage includes enabling and canceling a pending schedule, preserving a
+draft after a changed question, and seeing the saved week in history.
+
 To use an installed Chromium browser, set `DAILY_BREAD_TEST_BROWSER_PATH`
 to its executable and skip the browser installation command. On macOS
 or Linux use `npm` in place of `npm.cmd`.

@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { feedLimit, statusLabels, type CheckIn } from '../../lib/checkIns'
 import { relativeTime } from '../../lib/relativeTime'
+import { weeklyDate } from '../../lib/weeklyCheckIns'
 
 type Props = {
   checkIns: CheckIn[]
@@ -63,6 +64,11 @@ function FeedItem({ checkIn, isYou }: { checkIn: CheckIn; isYou: boolean }) {
       <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-wrap' }}>
         Question: {checkIn.prompt}
       </Typography>
+      {checkIn.weekly_period && (
+        <Typography variant="body2" color="text.secondary">
+          Week of {weeklyDate(checkIn.weekly_period.opens_at, checkIn.weekly_period.time_zone, false)}
+        </Typography>
+      )}
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{checkIn.note}</Typography>
     </Stack>
   )

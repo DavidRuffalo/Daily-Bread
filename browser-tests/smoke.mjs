@@ -33,8 +33,16 @@ function authSession() {
     expires_at: now + 3600, token_type: 'bearer', user: account }
 }
 
-async function useFixture(context, appOrigin, { joined = true } = {}) {
-  const requests = { joins: 0, posts: 0 }
+async function useFixture(context, appOrigin, { joined = true, owner = false, weekly = false } = {}) {
+  const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
+  const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
+  const joinedAt = '2026-11-05T14:20:00.123456+00:00'
+  const period = { opens_at: '2026-11-30T00:00:00Z', closes_at: '2026-12-07T00:00:00Z', time_zone: 'UTC' }
+  let view = {
+    can_manage: owner, state: weekly ? 'open' : 'unscheduled', time_zone: weekly ? 'UTC' : null,
+    revision: weekly ? 1 : null, next_opens_at: null, pauses_at: null,
+    period: weekly ? period : null, prompt: question, my_check_in_id: null,
+  }
   const posts = []
   const errors = []
   await context.route('**/*', async (route) => {
@@ -57,11 +65,67 @@ async function useFixture(context, appOrigin, { joined = true } = {}) {
       case 'groups':
         data = url.searchParams.get('select') === 'check_in_prompt'
           ? { check_in_prompt: question }
-          : joined ? [group] : []
+          : joined ? [fixtureGroup] : []
         break
+case 'group_check_in_history':
       case 'check_ins':
         data = posts
         break
+case 'rename_group': {
+        const rename = route.request().postDataJSON()
+        assert.ok(owner)
+        assert.equal(rename.expected_name, fixtureGroup.name)
+        fixtureGroup.name = rename.new_name
+        data = fixtureGroup.name
+        break
+      }
+      case 'group_members':
+        data = joined ? [{ joined_at: joinedAt }] : []
+        break
+      case 'leave_group': {
+        assert.equal(route.request().postDataJSON().expected_joined_at, joinedAt)
+        data = joined
+        joined = false
+        break
+      }
+      case 'list_group_members':
+        data = [
+          { display_name: 'Group owner', role: 'owner', is_you: owner },
+          { display_name: null, role: 'member', is_you: !owner },
+        ]
+        break
+      case 'get_weekly_check_in':
+        data = view
+        break
+      case 'set_weekly_check_in_schedule': {
+        const action = route.request().postDataJSON().action
+        assert.ok(owner)
+        assert.ok(['enable', 'pause'].includes(action))
+        view = action === 'enable'
+          ? { ...view, state: 'scheduled', time_zone: 'UTC', revision: 1, next_opens_at: period.opens_at }
+          : { ...view, state: 'paused', next_opens_at: null, revision: 2 }
+        data = view
+        break
+      }
+      case 'submit_weekly_check_in': {
+        requests.weeklyPosts += 1
+        const posted = route.request().postDataJSON()
+        assert.equal(posted.expected_opens_at, period.opens_at)
+        if (requests.weeklyPosts === 1) {
+          view = { ...view, prompt: 'What helped you this week?' }
+          return route.fulfill({
+            status: 409,
+            json: { code: 'PT409', details: 'weekly_prompt_changed', message: 'Question changed' },
+          })
+        }
+        assert.equal(posted.expected_prompt, view.prompt)
+        data = { id: posted.check_in_id, group_id: groupId, user_id: userId, author_name: 'Member fixture',
+          status: posted.check_in_status, note: posted.check_in_note, prompt: view.prompt,
+          created_at: new Date().toISOString(), weekly_period: period }
+        posts.unshift(data)
+        view = { ...view, state: 'submitted', my_check_in_id: posted.check_in_id }
+        break
+      }
       case 'preview_group_invite':
         data = { group_id: groupId, group_name: groupName, expires_at: '2099-12-31T00:00:00Z', already_member: joined }
         break
@@ -122,7 +186,7 @@ try {
     await forgot.focus()
     await page.keyboard.press('Enter')
     await page.getByRole('heading', { name: 'Reset your password' }).waitFor()
-    assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'MAIN')
+    await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN')
     await page.getByRole('button', { name: /sign in/i }).last().click()
     await signIn(page)
     await page.locator('#check-in-form').getByText(question).waitFor()
@@ -188,10 +252,76 @@ try {
     await page.getByText('Check-in posted.').waitFor()
     await page.getByText('Fixture browser smoke check-in', { exact: true }).waitFor()
     assert.equal(requests.posts, 1)
+
+    const roster = page.getByRole('region', { name: 'Members' })
+    await roster.getByText('Group member (you)').waitFor()
+    await page.getByRole('button', { name: 'Leave group', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Leave this group' }).click()
+    await page.getByRole('heading', { name: 'My groups' }).waitFor()
+    await page.getByText(/Start a group and invite the people/).waitFor()
+    assert.equal(await page.getByRole('heading', { name: groupName }).count(), 0)
     assert.deepEqual(errors, [])
-    console.log('Passed mobile invite, sign-in, join, and member posting.')
+    console.log('Passed mobile invite, sign-in, member posting, roster, and leaving the group.')
   } finally {
     await mobile.close()
+  }
+
+  const weeklyOwner = await browser.newContext()
+  try {
+    const { errors } = await useFixture(weeklyOwner, origin, { owner: true })
+    const page = await weeklyOwner.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app + 'groups/' + groupId)
+    await signIn(page)
+    const weekly = page.getByRole('region', { name: 'Weekly check-in' })
+    await weekly.getByLabel('Group time zone').fill('UTC')
+    await weekly.getByRole('button', { name: 'Enable weekly check-ins' }).click()
+    await weekly.getByText(/^Starts /).waitFor()
+    await weekly.getByRole('button', { name: 'Cancel weekly start' }).click()
+    await weekly.getByText('Weekly check-ins are paused.').waitFor()
+    const rename = page.getByRole('form', { name: 'Rename group' })
+    await rename.getByLabel(/Group name/).fill('Wednesday readers')
+    await rename.getByRole('button', { name: 'Save group name' }).click()
+    await page.getByRole('heading', { name: 'Wednesday readers', exact: true }).waitFor()
+    await page.reload()
+    await page.getByRole('heading', { name: 'Wednesday readers', exact: true }).waitFor()
+    assert.deepEqual(errors, [])
+    console.log('Passed owner scheduling, canceling a pending start, renaming, and reloading.')
+  } finally {
+    await weeklyOwner.close()
+  }
+
+  const weeklyMember = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  try {
+    const { requests, errors } = await useFixture(weeklyMember, origin, { weekly: true })
+    const page = await weeklyMember.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app + 'groups/' + groupId)
+    await signIn(page)
+    const weekly = page.getByRole('region', { name: 'Weekly check-in' })
+    const form = weekly.getByRole('form', { name: 'Weekly check-in' })
+    await form.getByRole('combobox').click()
+    await page.getByRole('option', { name: 'On track' }).click()
+    const note = form.getByLabel('Your update')
+    await note.fill('A weekly answer from the submission smoke test')
+    const submit = form.getByRole('button', { name: 'Post weekly check-in' })
+    await submit.click()
+    await form.getByText('What helped you this week?', { exact: true }).waitFor()
+    assert.equal(await note.inputValue(), 'A weekly answer from the submission smoke test')
+    await submit.click()
+    await weekly.getByText('You submitted this week’s check-in.').waitFor()
+
+    await page.reload()
+    await weekly.getByText('You submitted this week’s check-in.').waitFor()
+    const history = page.getByRole('region', { name: 'Recent check-ins' })
+    await history.getByText('A weekly answer from the submission smoke test').waitFor()
+    await history.getByText(/^Week of /).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Post check-in', exact: true }).count(), 1)
+    assert.equal(requests.weeklyPosts, 2)
+    assert.deepEqual(errors, [])
+    console.log('Passed member weekly posting, stale-question recovery, and saved week history.')
+  } finally {
+    await weeklyMember.close()
   }
 } catch (error) {
   console.error(error.message)

@@ -16,19 +16,28 @@ export function useGroupCheckIns(groupId: string) {
     const controller = new AbortController()
 
     async function loadCheckIns() {
-      try {
-        const [history, settings] = await Promise.all([supabase
-          .from('check_ins')
-          .select('id, group_id, user_id, author_name, status, note, prompt, created_at')
+      function loadHistory(includeWeekly: boolean) {
+        const fields = 'id, group_id, user_id, author_name, status, note, prompt, created_at'
+        return supabase.from(includeWeekly ? 'group_check_in_history' : 'check_ins')
+          .select(includeWeekly ? fields + ', weekly_period' : fields)
           .eq('group_id', groupId)
           .order('created_at', { ascending: false })
           .order('id', { ascending: false })
           .limit(feedLimit)
           .abortSignal(controller.signal)
-          .returns<CheckIn[]>(),
-        supabase.from('groups').select('check_in_prompt').eq('id', groupId)
-          .abortSignal(controller.signal).single<{ check_in_prompt: string }>()])
+          .returns<CheckIn[]>()
+      }
 
+      try {
+        const [weeklyHistory, settings] = await Promise.all([
+          loadHistory(true),
+          supabase.from('groups').select('check_in_prompt').eq('id', groupId)
+            .abortSignal(controller.signal).single<{ check_in_prompt: string }>(),
+        ])
+        if (ignore) return
+        const history = ['PGRST205', '42P01'].includes(weeklyHistory.error?.code ?? '')
+          ? await loadHistory(false)
+          : weeklyHistory
         if (ignore) return
         if (history.error) throw history.error
         if (settings.error) throw settings.error

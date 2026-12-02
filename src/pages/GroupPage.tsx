@@ -13,6 +13,7 @@ import ContentCard from '../components/layout/ContentCard'
 import PageHeading from '../components/layout/PageHeading'
 import CheckInFeed from '../components/checkins/CheckInFeed'
 import CheckInForm from '../components/checkins/CheckInForm'
+import WeeklyCheckIn from '../components/checkins/WeeklyCheckIn'
 import QuestionEditor from '../components/checkins/QuestionEditor'
 import GroupInviteControls from '../components/GroupInviteControls'
 import GroupMemberRoster from '../components/GroupMemberRoster'
@@ -146,11 +147,12 @@ function GroupDashboard({ group, userId, onNameChange }: {
         <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
       </Box>
       <Box sx={gridSx(isOwner)}>
-        <Box sx={{ gridArea: 'checkin' }}>
+        <Stack sx={{ gridArea: 'checkin' }} spacing={2}>
           <ContentCard>
             <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
           </ContentCard>
-        </Box>
+          <WeeklyCheckIn groupId={group.id} question={prompt} onPosted={addCheckIn} />
+        </Stack>
         <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>
             <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload} />
