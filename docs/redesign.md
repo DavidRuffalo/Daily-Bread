@@ -127,6 +127,10 @@ Top to bottom, each section in its own card:
 4. **Group settings (owner only):** edit the question and manage the invite
    link. These move out of the check-in form. Members don't see this card.
 
+On desktop the cards form two columns: Check in with Group settings below
+it on the left, and Recent check-ins on the right. Phones show one column in
+the order above. The group name is the top bar title.
+
 This also covers issue #20 (check-ins buried under other controls).
 
 ## Signed-out pages

@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
+import Divider from '@mui/material/Divider'
+import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import ContentCard from '../components/layout/ContentCard'
-import GroupCheckIns from '../components/GroupCheckIns'
+import PageHeading from '../components/layout/PageHeading'
+import CheckInFeed from '../components/checkins/CheckInFeed'
+import CheckInForm from '../components/checkins/CheckInForm'
+import QuestionEditor from '../components/checkins/QuestionEditor'
 import GroupInviteControls from '../components/GroupInviteControls'
+import { useGroupCheckIns } from '../hooks/useGroupCheckIns'
 import { supabase } from '../lib/supabase'
 
 type Group = { id: string; name: string; created_by: string }
@@ -14,10 +23,12 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export default function GroupPage({ userId }: { userId: string }) {
   const { groupId = '' } = useParams()
   // Remount per group and user so no state carries over between them.
-  return <GroupView key={`${userId}-${groupId}`} groupId={groupId} userId={userId} />
+  return <GroupLoader key={`${userId}-${groupId}`} groupId={groupId} userId={userId} />
 }
 
-function GroupView({ groupId, userId }: { groupId: string; userId: string }) {
+// Loads the group (row-level security only returns groups you belong to),
+// then shows its dashboard, or not-found and error states.
+function GroupLoader({ groupId, userId }: { groupId: string; userId: string }) {
   const validId = uuidPattern.test(groupId)
   const [group, setGroup] = useState<Group | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>(validId ? 'loading' : 'missing')
@@ -30,7 +41,6 @@ function GroupView({ groupId, userId }: { groupId: string; userId: string }) {
 
     async function loadGroup() {
       try {
-        // Row-level security only returns groups the user belongs to.
         const { data, error } = await supabase
           .from('groups')
           .select('id, name, created_by')
@@ -53,58 +63,109 @@ function GroupView({ groupId, userId }: { groupId: string; userId: string }) {
     }
   }, [groupId, validId, attempt])
 
-  // Arriving from a group tile's Check in button: jump to the check-in form.
-  const location = useLocation()
-  const wantsCheckIn = (location.state as { checkIn?: boolean } | null)?.checkIn === true
-  useEffect(() => {
-    if (status !== 'ready' || !wantsCheckIn) return
-    const form = document.getElementById('check-in-form')
-    form?.scrollIntoView({ block: 'start' })
-    form?.querySelector<HTMLElement>('[role="combobox"], textarea')?.focus()
-  }, [status, wantsCheckIn])
-
-  const back = (
-    <Button component={Link} to="/" sx={{ alignSelf: 'flex-start' }}>← My groups</Button>
-  )
-
-  if (status === 'loading') return <Stack spacing={2}>{back}<p role="status">Loading group...</p></Stack>
+  if (status === 'loading') {
+    return (
+      <Box sx={gridSx(false)} role="status" aria-label="Loading group">
+        <Skeleton variant="rounded" height={320} sx={{ gridArea: 'checkin' }} />
+        <Skeleton variant="rounded" height={320} sx={{ gridArea: 'feed' }} />
+      </Box>
+    )
+  }
 
   if (status === 'missing') {
     return (
-      <Stack spacing={2}>
-        {back}
-        <h1>Group not found</h1>
-        <p>This group doesn't exist, or you aren't a member. Ask the owner for an invite link.</p>
-      </Stack>
+      <ContentCard>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <h1>Group not found</h1>
+          <p>This group doesn't exist, or you aren't a member. Ask the owner for an invite link.</p>
+          <Button component={Link} to="/" variant="contained">Go to My groups</Button>
+        </Stack>
+      </ContentCard>
     )
   }
 
   if (status === 'error' || !group) {
     return (
-      <Stack spacing={2}>
-        {back}
-        <p role="alert">Unable to load this group. Check your connection and try again.</p>
-        <Button onClick={() => { setStatus('loading'); setAttempt((n) => n + 1) }} sx={{ alignSelf: 'flex-start' }}>
-          Retry loading group
-        </Button>
-      </Stack>
+      <Alert severity="error" action={
+        <Button color="inherit" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1) }}>Try again</Button>
+      }>
+        Unable to load this group. Check your connection and try again.
+      </Alert>
     )
   }
 
+  return <GroupDashboard group={group} userId={userId} />
+}
+
+// Desktop: check in and owner settings on the left, the feed on the right.
+// Phone: one column — check in, feed, then settings.
+function gridSx(withSettings: boolean) {
+  return {
+    display: 'grid',
+    gap: 2,
+    alignItems: 'start',
+    gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 7fr)' },
+    gridTemplateAreas: {
+      xs: withSettings ? '"checkin" "feed" "settings"' : '"checkin" "feed"',
+      md: withSettings ? '"checkin feed" "settings feed"' : '"checkin feed"',
+    },
+  }
+}
+
+function GroupDashboard({ group, userId }: { group: Group; userId: string }) {
   const isOwner = group.created_by === userId
+  const { prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload } = useGroupCheckIns(group.id)
+  const [questionSaved, setQuestionSaved] = useState(false)
+
+  // Arriving from a group tile's Check in button: jump to the check-in form.
+  const location = useLocation()
+  const wantsCheckIn = (location.state as { checkIn?: boolean } | null)?.checkIn === true
+  useEffect(() => {
+    if (!wantsCheckIn) return
+    const form = document.getElementById('check-in-form')
+    form?.scrollIntoView({ block: 'start' })
+    form?.querySelector<HTMLElement>('[role="combobox"], textarea')?.focus()
+  }, [wantsCheckIn])
+
   return (
-    <Stack component="section" spacing={2} aria-labelledby="group-heading">
-      {back}
-      <h1 id="group-heading">{group.name}</h1>
-      <p>Your role: {isOwner ? 'Owner' : 'Member'}</p>
-      <ContentCard>
-        <GroupCheckIns groupId={group.id} userId={userId} isOwner={isOwner} />
-      </ContentCard>
-      {isOwner && (
-        <ContentCard>
-          <GroupInviteControls groupId={group.id} />
-        </ContentCard>
-      )}
+    <Stack spacing={2}>
+      <PageHeading title={group.name} />
+      <Box>
+        <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
+      </Box>
+      <Box sx={gridSx(isOwner)}>
+        <Box sx={{ gridArea: 'checkin' }}>
+          <ContentCard>
+            <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
+          </ContentCard>
+        </Box>
+        <Box sx={{ gridArea: 'feed' }}>
+          <ContentCard>
+            <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload} />
+          </ContentCard>
+        </Box>
+        {isOwner && (
+          <Box sx={{ gridArea: 'settings' }}>
+            <ContentCard>
+              <Stack component="section" spacing={2} aria-labelledby="settings-heading">
+                <h2 id="settings-heading">Group settings</h2>
+                <h3>Check-in question</h3>
+                {prompt && (
+                  <QuestionEditor key={prompt} groupId={group.id} prompt={prompt} disabled={loading || !!loadError}
+                    onSaved={(saved) => { setPrompt(saved); setQuestionSaved(true) }} />
+                )}
+                {questionSaved && (
+                  <Alert severity="success" role="status" onClose={() => setQuestionSaved(false)}>
+                    Question saved. Existing posts keep their original question.
+                  </Alert>
+                )}
+                <Divider />
+                <GroupInviteControls groupId={group.id} />
+              </Stack>
+            </ContentCard>
+          </Box>
+        )}
+      </Box>
     </Stack>
   )
 }
