@@ -186,6 +186,23 @@ once after reconnecting. The planned local/live check-in checks are complete;
 the deployed check-in UI remains pending. See
 [the check-in feature notes](../docs/group-check-ins.md).
 
+## Name whitespace
+
+`migrations/20261202000000_align_name_whitespace.sql` aligns group and
+display name validation with the browser's `trim()`. The group RPC trims
+its input before validating or retrying a request. Profile writes accept
+an unset name or a trimmed name of 1 to 80 characters.
+
+The upgrade trims padded names, clears whitespace-only profile names, and
+labels whitespace-only groups `Untitled group`. Groups keep their IDs and
+memberships. Check-in history keeps the displayed author name captured at
+posting time. A new post from an unset profile uses `Group member`.
+
+Before applying this migration to a shared project, review how many names
+each cleanup would affect and confirm the fallback label with both
+maintainers. The local SQL runner exercises the cleanup against legacy
+rows and checks that the historical snapshots survive.
+
 ## Apply and verify
 
 ### Check-in questions
