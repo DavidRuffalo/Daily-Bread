@@ -28,9 +28,9 @@ export function useGroupActivity(groupIds: string[], userId: string) {
     async function load() {
       try {
         const weekStart = startOfWeek()
-        const { data, error } = await supabase
+        const { count, data, error } = await supabase
           .from('check_ins')
-          .select('group_id, user_id, created_at')
+          .select('group_id, user_id, created_at', { count: 'exact' })
           .in('group_id', groupList)
           .gte('created_at', weekStart.toISOString())
           .order('created_at', { ascending: false })
@@ -38,7 +38,9 @@ export function useGroupActivity(groupIds: string[], userId: string) {
           .returns<Row[]>()
         if (ignore) return
         if (error) throw error
-        setResult({ key, activity: summarize(groupList, data, userId) })
+        // A capped response can omit an entire group from the returned rows.
+        const activity = count === data.length ? summarize(groupList, data, userId) : undefined
+        setResult({ key, activity })
       } catch {
         if (!ignore) setResult({ key, failed: true })
       }
@@ -68,7 +70,7 @@ function summarize(groupIds: string[], rows: Row[], userId: string): Record<stri
     const group = summary[row.group_id]
     if (!group) continue
     group.weekCount += 1
-    if (!group.lastAt || row.created_at > group.lastAt) group.lastAt = row.created_at
+    group.lastAt ??= row.created_at
     if (row.user_id === userId && new Date(row.created_at).getTime() >= today) group.checkedInToday = true
   }
   return summary
