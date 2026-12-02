@@ -33,10 +33,11 @@ See [password recovery](docs/password-recovery.md) for behavior, setup, and veri
 ## Check a fresh checkout
 
 Use Node.js 24 and npm from the repository root. These commands have been
-verified with Node.js 24.20.0 and npm 11.19.0. On macOS or Linux, use
-`npm` in place of `npm.cmd`.
+verified with Node.js 24.20.0 and npm 11.19.0. The example browser settings
+let Vite bundle the full sign-in UI without connecting to a Supabase project.
 
 ```powershell
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npm.cmd ci
 npm.cmd run lint
 npm.cmd run build
@@ -44,7 +45,10 @@ npm.cmd ci --prefix supabase/tests
 npm.cmd test --prefix supabase/tests
 ```
 
-These checks run without an account or `.env.local`. The SQL runner applies
+On macOS or Linux, use `test -f .env.local || cp .env.example .env.local`
+for the first line and `npm` in place of `npm.cmd` for each command.
+
+These checks run without a hosted account. The SQL runner applies
 the migrations in order to an in-memory database, checks role access and
 fixture rollback, and verifies the check-in question upgrade with existing
 rows. [Database setup and tests](supabase/README.md)
