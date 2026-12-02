@@ -15,6 +15,7 @@ import QuestionEditor from '../components/checkins/QuestionEditor'
 import GroupInviteControls from '../components/GroupInviteControls'
 import { useGroupCheckIns } from '../hooks/useGroupCheckIns'
 import { supabase } from '../lib/supabase'
+import LeaveGroupControl from '../components/LeaveGroupControl'
 
 type Group = { id: string; name: string; created_by: string }
 
@@ -166,6 +167,7 @@ function GroupDashboard({ group, userId }: { group: Group; userId: string }) {
           </Box>
         )}
       </Box>
+      {!isOwner && <LeaveGroupControl groupId={group.id} name={group.name} />}
     </Stack>
   )
 }
