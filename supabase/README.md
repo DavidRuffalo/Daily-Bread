@@ -208,9 +208,11 @@ All five migrations and all five SQL access suites passed locally in
 isolated PGlite on November 18, 2026. The prompt and existing check-in access
 suites also passed on hosted Supabase. A read-only follow-up verified
 migration history, RLS, RPC grants, denied direct edits, backfilled questions,
-unchanged real row counts, and zero remaining fixture accounts. Live browser
-and deployed feature checks remain pending. See
-[check-in questions](../docs/check-in-prompts.md) for the live browser checklist.
+unchanged real row counts, and zero remaining fixture accounts. Later browser
+checks against hosted Supabase verified owner edits, member posting,
+historical questions, and separate questions after switching groups and
+reloading. The published-site smoke check is tracked as DB-02.
+[Browser verification](../docs/check-in-prompts.md) · [Shared backlog](../docs/parallel-backlog.md)
 
 ### Migration commands
 

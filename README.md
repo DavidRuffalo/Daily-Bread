@@ -30,24 +30,32 @@ database migration and validation status before testing this feature.
 
 See [password recovery](docs/password-recovery.md) for behavior, setup, and verification.
 
-## Requirements
+## Check a fresh checkout
 
-- Node.js and npm
-- A Supabase project
-- That project's URL and publishable key
-- An email address you control for testing signup and confirmation
+Use Node.js 24 and npm from the repository root. These commands have been
+verified with Node.js 24.20.0 and npm 11.19.0. The example browser settings
+let Vite bundle the full sign-in UI without connecting to a Supabase project.
 
-Development has been verified with Node.js 24.20.0 and npm 11.19.0.
+```powershell
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm.cmd ci
+npm.cmd run lint
+npm.cmd run build
+npm.cmd ci --prefix supabase/tests
+npm.cmd test --prefix supabase/tests
+```
+
+On macOS or Linux, use `test -f .env.local || cp .env.example .env.local`
+for the first line and `npm` in place of `npm.cmd` for each command.
+
+These checks run without a hosted account. The SQL runner applies
+the migrations in order to an in-memory database, checks role access and
+fixture rollback, and verifies the check-in question upgrade with existing
+rows. [Database setup and tests](supabase/README.md)
 
 ## Run locally
 
-Run these commands from the repository root.
-
-1. Install the dependency versions recorded in the lockfile:
-
-   ```powershell
-   npm.cmd ci
-   ```
+1. Install the app dependencies with `npm.cmd ci` if you skipped the checkout checks.
 
 2. If `.env.local` does not already exist, create it:
 
@@ -55,7 +63,8 @@ Run these commands from the repository root.
    Copy-Item .env.example .env.local
    ```
 
-3. In `.env.local`, fill in your project's settings:
+3. In `.env.local`, enter the project URL and publishable key from the
+   Supabase dashboard for the development project you intend to use.
 
    ```dotenv
    VITE_SUPABASE_URL=https://your-project-ref.supabase.co
@@ -71,12 +80,17 @@ Run these commands from the repository root.
    npm.cmd run dev
    ```
 
-5. Open the Local URL printed in the terminal.
+5. Open the printed Local URL with the `/Daily-Bread/` path. A fresh
+   browser session displays **Sign in to Daily Bread**. To check session
+   restoration, sign in with an existing test account and refresh.
 
 Restart the server after changing environment settings.
 Press Ctrl+C to stop it.
 
-On macOS or Linux, use `npm` instead of `npm.cmd`.
+For a new Supabase project, apply the repository migrations to that
+project before testing profiles, groups, or check-ins. The database guide
+includes the migration commands and how to check the target project.
+[Database setup and migrations](supabase/README.md#apply-and-verify)
 
 ## Signup configuration
 
@@ -92,8 +106,13 @@ confirmation redirect to the current origin plus Vite's `/Daily-Bread/`
 base path. Keep the local server running when testing a local confirmation
 link. See [Supabase's redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls).
 
-Choose **Create an account** on the sign-in screen and use an email you
-control. After submitting, follow the confirmation link in your inbox,
+Before testing signup or password recovery on the shared project, give
+the other maintainer a heads-up. Supabase's built-in email provider
+delivers only to project team addresses and allows two Auth emails per
+hour across the project. [Supabase email limits](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Choose **Create an account** on the sign-in screen and use your team
+address. After submitting, follow the confirmation link in your inbox,
 then sign in. The app clears the password and disables further signup
 submissions while showing the confirmation instructions.
 
@@ -106,14 +125,10 @@ Use an email you control and a private test password. Auto Confirm User
 can mark this specific test account as confirmed without an email link.
 This does not test the email-verification flow.
 
-## Check the app
+## Browser checks against hosted Supabase
 
-```powershell
-npm.cmd run lint
-npm.cmd run build
-```
-
-Manually verify:
+Use a dedicated test account for these checks. Follow the signup and
+recovery coordination above before any step that sends an email.
 
 - The sign-in and signup screens can navigate to each other.
 - Signup with a new email shows confirmation instructions and clears the password.
@@ -179,8 +194,8 @@ The workflow fails before publishing if either Supabase setting is missing.
 
 ## Planning docs
 
-Project planning and the ongoing app-setup handoff are currently
-maintained on the separate `doc/planning` branch.
+Use the shared backlog on `main` to find owners, task IDs, dependencies,
+and acceptance checks. [Parallel backlog](docs/parallel-backlog.md)
 
 Database migrations and access-check instructions are in
 [`supabase/README.md`](supabase/README.md).
