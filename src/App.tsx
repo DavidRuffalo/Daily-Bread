@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
 import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
@@ -24,7 +24,14 @@ import { supabase } from './lib/supabase'
 
 
 export default function App() {
-  return <><EmailLinkNotice /><AppContent /></>
+  const { pathname } = useLocation()
+  const [noticePage, setNoticePage] = useState({ pathname, version: 0 })
+  if (noticePage.pathname !== pathname) {
+    // Keep a callback notice through the initial redirect from the app root.
+    const keep = noticePage.pathname === '/' && matchPath('/sign-in', pathname)
+    setNoticePage({ pathname, version: noticePage.version + (keep ? 0 : 1) })
+  }
+  return <><EmailLinkNotice key={noticePage.version} /><AppContent /></>
 }
 
 function AppContent() {
@@ -126,12 +133,13 @@ function AppContent() {
         <Button onClick={dismissInvite}>Dismiss invitation</Button>
       </Stack>
     )
-    const toSignIn = () => navigate('/sign-in')
+    const navigateAuth = (path: string) => navigate(path, { state: location.state })
+    const toSignIn = () => navigateAuth('/sign-in')
     return (
       <Routes>
         <Route path="/sign-in" element={
           <CenteredLayout notice={notice}>
-            <LoginForm onSignup={() => navigate('/create-account')} onForgotPassword={() => navigate('/forgot-password')} />
+            <LoginForm onSignup={() => navigateAuth('/create-account')} onForgotPassword={() => navigateAuth('/forgot-password')} />
           </CenteredLayout>
         } />
         <Route path="/create-account" element={
@@ -158,8 +166,12 @@ function AppContent() {
     )
   }
 
+  // Leave the auth route before rendering the invite, so accepting it has one navigation destination.
+  if (['/sign-in', '/create-account', '/forgot-password'].some((path) => matchPath(path, location.pathname))) {
+    return <Navigate to={returnPath(location.state)} replace />
+  }
+
   const userId = session.user.id
-  const afterSignIn = <Navigate to={returnPath(location.state)} replace />
   return (
     <GroupsProvider key={userId} userId={userId}>
     <AppLayout email={session.user.email} onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
@@ -178,9 +190,7 @@ function AppContent() {
           <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
           <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
           <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
-          <Route path="/sign-in" element={afterSignIn} />
-          <Route path="/create-account" element={afterSignIn} />
-          <Route path="/forgot-password" element={afterSignIn} />
+
           <Route path="*" element={<NotFoundPage signedIn />} />
         </Routes>
       )}
