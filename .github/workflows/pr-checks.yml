@@ -26,6 +26,10 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Build
+        env:
+          # Public test settings keep the app's configured path in the PR bundle.
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_local_fixture
         run: npm run build
 
   sql-tests:
