@@ -24,7 +24,14 @@ import { supabase } from './lib/supabase'
 
 
 export default function App() {
-  return <><EmailLinkNotice /><AppContent /></>
+  const { pathname } = useLocation()
+  const [noticePage, setNoticePage] = useState({ pathname, version: 0 })
+  if (noticePage.pathname !== pathname) {
+    // Keep a callback notice through the initial redirect from the app root.
+    const keep = noticePage.pathname === '/' && matchPath('/sign-in', pathname)
+    setNoticePage({ pathname, version: noticePage.version + (keep ? 0 : 1) })
+  }
+  return <><EmailLinkNotice key={noticePage.version} /><AppContent /></>
 }
 
 function AppContent() {
