@@ -1,7 +1,6 @@
 # Redesign: pages, navigation, and tools
 
-Status: agreed direction, not built. The group page and feedback states
-come in later sections.
+Status: agreed direction, not built.
 
 Today the app is one 400px column. Signed-in screens are stacked or swapped
 in place, with no URLs and no navigation. This redesign gives each screen
@@ -113,10 +112,42 @@ Placeholder styling for now, built to change easily later:
 - The logo is a placeholder (an MUI icon and the "Daily Bread" name) until
   a real logo and asset set exist.
 
+## Group page
+
+Top to bottom, each section in its own card:
+
+1. **Header:** group name and role tag.
+2. **Check in:** the group's question, On track or Need support, the update
+   field, and Post check-in. This is the main action, so it comes first.
+3. **Recent check-ins:** the group's feed, newest first, with Refresh.
+4. **Group settings (owner only):** edit the question and manage the invite
+   link. These move out of the check-in form. Members don't see this card.
+
+This also covers issue #20 (check-ins buried under other controls).
+
+## Signed-out pages
+
+- Logo and a one-line tagline centered above one card holding the form, on
+  the same soft background.
+- Links under the form switch between Sign in, Create account, and Forgot
+  password.
+- Invite and email-link messages show as a notice above the card.
+
+## Feedback states
+
+For the components in this redesign:
+
+- **Loading:** a small spinner or placeholder shapes inside the card, never
+  a blank page.
+- **Errors:** an inline notice inside the card where it happened, with a
+  Try again button. Typed text is kept, as today.
+- **Success:** a short inline confirmation, such as "Check-in posted".
+- **Empty:** a friendly line with the next step, such as "No check-ins yet.
+  Be the first to share an update."
+
 ## Later
 
-- Group page structure: check-ins, the question, invites
-- Feedback states: loading, errors, success, empty
+- Toast notifications for errors and success across other pages
 - Final colors, logo, and icon set
 - Streaks and "needs support" indicators on group cards (overlaps DB-33
   progress work)
