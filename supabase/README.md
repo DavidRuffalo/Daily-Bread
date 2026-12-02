@@ -283,3 +283,46 @@ References: [Supabase profiles](https://supabase.com/docs/guides/auth/managing-u
 [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security),
 [column permissions](https://supabase.com/docs/guides/database/postgres/column-level-security),
 and [database functions](https://supabase.com/docs/guides/database/functions).
+
+## Weekly check-in schedules
+
+The DB-13 migration adds a weekly schedule for groups whose owners choose to
+enable one. `get_weekly_check_in` returns the current question and schedule
+view for a member. `set_weekly_check_in_schedule` lets the owner enable, pause,
+resume, or change the zone while paused. Send the revision returned by the
+previous read or write, or null when enabling for the first time. A stale
+revision returns `PT409` with `weekly_schedule_changed` in the details.
+
+Start and pause times use the group's named time zone. The access suite
+checks owner and member behavior, stale settings, and the two Chicago
+daylight-saving boundaries. DB-17 adds weekly answers. Current check-ins
+still post through `submit_check_in`. [Weekly rules](../docs/weekly-check-in-rules.md)
+
+## Weekly check-in history
+
+`get_weekly_check_in` shows `submitted` and returns `my_check_in_id` when
+the caller has answered the current period. The history page can query
+`group_check_in_history` with the same group filter and ordering as the
+existing feed. The view uses the caller's access to the underlying rows.
+Weekly answers include the saved `weekly_period` and `prompt`. Ad hoc
+answers have a null `weekly_period`.
+
+## Run the concurrent weekly check-in tests
+
+Use a fresh disposable UTF8 PostgreSQL instance on `127.0.0.1` with a superuser
+that can create the test roles and schema. The test leaves fixtures in that
+instance for inspection. Discard the instance when finished.
+
+Set `DAILY_BREAD_TEST_DATABASE_URL` to a `postgresql://` connection string for
+that local test database, then run from the repo root.
+
+```powershell
+npm.cmd ci --prefix supabase/tests
+npm.cmd run test:concurrency --prefix supabase/tests
+```
+
+Two client connections exercise different request IDs in one week and
+identical retries. The test waits until PostgreSQL reports that the second
+connection is blocked by the first before committing. It also checks a
+prompt edit competing with a schedule save, stale concurrent schedule
+changes, and an ad hoc post made before the weekly migrations.
