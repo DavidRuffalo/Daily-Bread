@@ -37,7 +37,7 @@ export default function GroupCard({ group, isOwner, activity, activityLoading }:
             <Skeleton width="75%" />
           </>
         ) : !activity ? (
-          <Typography color="text.secondary">Activity is unavailable right now.</Typography>
+          <Typography color="text.secondary">Activity summary unavailable.</Typography>
         ) : (
           <Stack spacing={1}>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
