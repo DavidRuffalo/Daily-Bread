@@ -35,7 +35,8 @@ The dashboard starts as a shell. New pieces get added to it as each feature land
 
 ## Open Decisions
 
-- Which recurring form and scheduling behavior should follow owner-customized check-in questions?
+- Review the [proposed weekly check-in rules](weekly-check-in-rules.md) for
+  the first recurring form.
 
 ## Later / Backlog
 
