@@ -292,7 +292,7 @@ answers have a null `weekly_period`.
 
 ## Run the concurrent weekly check-in tests
 
-Use a fresh disposable PostgreSQL instance on `127.0.0.1` with a superuser
+Use a fresh disposable UTF8 PostgreSQL instance on `127.0.0.1` with a superuser
 that can create the test roles and schema. The test leaves fixtures in that
 instance for inspection. Discard the instance when finished.
 

@@ -70,6 +70,8 @@ async function finishRace(operation) {
 
 try {
   await admin.connect()
+  const { rows: [encoding] } = await admin.query('show server_encoding')
+  assert.equal(encoding.server_encoding, 'UTF8', 'Initialize the disposable database with UTF8 encoding.')
   const { rows: [database] } = await admin.query(`
     select to_regnamespace('auth') is null
       and to_regclass('public.groups') is null
