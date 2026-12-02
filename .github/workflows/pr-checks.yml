@@ -27,3 +27,25 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+
+  sql-tests:
+    name: SQL access and migration upgrade
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/tests
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+      - name: Install SQL test dependencies
+        run: npm ci
+      - name: Run SQL access suites and migration upgrade
+        run: npm test
