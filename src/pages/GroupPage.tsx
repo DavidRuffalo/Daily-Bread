@@ -18,6 +18,7 @@ import GroupInviteControls from '../components/GroupInviteControls'
 import GroupMemberRoster from '../components/GroupMemberRoster'
 import { useGroupCheckIns } from '../hooks/useGroupCheckIns'
 import { supabase } from '../lib/supabase'
+import LeaveGroupControl from '../components/LeaveGroupControl'
 
 type Group = { id: string; name: string; created_by: string }
 
@@ -180,6 +181,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
           </Box>
         )}
       </Box>
+      {!isOwner && <LeaveGroupControl groupId={group.id} name={group.name} />}
     </Stack>
   )
 }
