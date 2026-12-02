@@ -1,8 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 
-const migrations = new URL('../migrations/', import.meta.url)
-const suites = new URL('./', import.meta.url)
+const supabase = new URL('../', import.meta.url)
+const migrations = new URL('migrations/', supabase)
+const suites = new URL('tests/', supabase)
+const promptMigration = '20261118000000_add_check_in_prompts.sql'
 
 // Provide the Auth objects used by the project's migrations and SQL fixtures.
 const authFixture = `
@@ -46,36 +48,62 @@ async function verifyRollback(db) {
   }
 }
 
-let stage = 'start local PostgreSQL'
-let db
-try {
-  db = await PGlite.create('memory://')
-  stage = 'set up Auth fixtures'
-  await db.exec(authFixture)
+let stage
 
-  stage = 'find migrations'
-  const migrationFiles = await sqlFiles(migrations, '.sql')
-  for (const file of migrationFiles) {
-    stage = `supabase/migrations/${file}`
-    await db.exec(await readFile(new URL(file, migrations), 'utf8'))
+async function withDatabase(run) {
+  stage = 'start local PostgreSQL'
+  const db = await PGlite.create('memory://')
+  try {
+    stage = 'set up Auth fixtures'
+    await db.exec(authFixture)
+    await run(db)
+  } finally {
+    await db.close()
+  }
+}
+
+async function runSql(db, path) {
+  stage = `supabase/${path}`
+  await db.exec(await readFile(new URL(path, supabase), 'utf8'))
+}
+
+async function applyMigrations(db, files) {
+  for (const file of files) {
+    await runSql(db, `migrations/${file}`)
     console.log(`Applied ${stage}`)
   }
+}
 
+try {
+  stage = 'find migrations'
+  const migrationFiles = await sqlFiles(migrations, '.sql')
   stage = 'find SQL access suites'
   const testFiles = await sqlFiles(suites, '_access.sql')
-  for (const file of testFiles) {
-    stage = `supabase/tests/${file}`
-    await db.exec(await readFile(new URL(file, suites), 'utf8'))
-    await verifyRollback(db)
-    console.log(`Passed ${stage} (fixture rollback verified)`)
-  }
+  await withDatabase(async (db) => {
+    await applyMigrations(db, migrationFiles)
+    for (const file of testFiles) {
+      await runSql(db, `tests/${file}`)
+      await verifyRollback(db)
+      console.log(`Passed ${stage} (fixture rollback verified)`)
+    }
+  })
 
   console.log(`Applied ${migrationFiles.length} migrations and passed ${testFiles.length} SQL suites.`)
+
+  stage = 'find check-in question migration'
+  const upgradeIndex = migrationFiles.indexOf(promptMigration)
+  if (upgradeIndex < 0) throw new Error(`Missing ${promptMigration}`)
+  console.log('Testing upgrade from before check-in questions.')
+  await withDatabase(async (db) => {
+    await applyMigrations(db, migrationFiles.slice(0, upgradeIndex))
+    await runSql(db, 'tests/upgrade/check_in_prompts_before.sql')
+    await applyMigrations(db, [promptMigration])
+    await runSql(db, 'tests/upgrade/check_in_prompts_after.sql')
+  })
+  console.log('Passed check-in question upgrade (legacy rows and four-argument posting verified).')
 } catch (error) {
   const sqlState = error.code ? ` [${error.code}]` : ''
   console.error(`Failed ${stage}${sqlState}: ${error.message}`)
   if (error.where) console.error(error.where)
   process.exitCode = 1
-} finally {
-  await db?.close()
 }
