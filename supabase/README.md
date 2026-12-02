@@ -266,3 +266,17 @@ References: [Supabase profiles](https://supabase.com/docs/guides/auth/managing-u
 [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security),
 [column permissions](https://supabase.com/docs/guides/database/postgres/column-level-security),
 and [database functions](https://supabase.com/docs/guides/database/functions).
+
+## Weekly check-in schedules
+
+The DB-13 migration adds a weekly schedule for groups whose owners choose to
+enable one. `get_weekly_check_in` returns the current question and schedule
+view for a member. `set_weekly_check_in_schedule` lets the owner enable, pause,
+resume, or change the zone while paused. Send the revision returned by the
+previous read or write, or null when enabling for the first time. A stale
+revision returns `PT409` with `weekly_schedule_changed` in the details.
+
+Start and pause times use the group's named time zone. The access suite
+checks owner and member behavior, stale settings, and the two Chicago
+daylight-saving boundaries. DB-17 adds weekly answers. Current check-ins
+still post through `submit_check_in`. [Weekly rules](../docs/weekly-check-in-rules.md)
