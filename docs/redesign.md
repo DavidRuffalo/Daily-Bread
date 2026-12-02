@@ -102,7 +102,8 @@ column:
   join one from an invite link.
 
 This uses existing groups and check-ins data, so it needs no database
-changes.
+changes. "This week" starts Monday in the browser's time zone. Tiles show
+two per row on desktop and one on phones (to review on screen).
 
 ## Visual style
 
@@ -172,6 +173,9 @@ everywhere it fits so the app stays consistent.
 - **Components stay small and organized.** Shared layout pieces go in
   `src/components/layout/`, feature parts in their own component files.
   `App.tsx` only decides what to show.
+- **The top bar shows the page title.** Pages use `PageHeading`: the h1 is
+  for screen readers only, and page actions (like New group) sit
+  right-aligned above the cards. No duplicate visible title.
 - **Shared data loads once.** Data used in more than one place, like your
   groups (drawer, page titles, My groups), comes from a shared provider
   (`GroupsProvider` / `useGroups`), not separate fetches per component.

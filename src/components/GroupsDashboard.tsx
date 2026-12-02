@@ -1,103 +1,100 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useState } from 'react'
+import AddIcon from '@mui/icons-material/Add'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import { supabase } from '../lib/supabase'
-import { useGroups, type Group } from '../context/GroupsContext'
+import { useGroups } from '../context/GroupsContext'
+import { useGroupActivity } from '../hooks/useGroupActivity'
 import ContentCard from './layout/ContentCard'
+import PageHeading from './layout/PageHeading'
+import CreateGroupForm from './CreateGroupForm'
+import GroupCard from './GroupCard'
 
+const tileGrid = {
+  display: 'grid',
+  gap: 2,
+  gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+} as const
+
+// My groups (home): one tile per group, plus creating a group.
 export default function GroupsDashboard({ userId }: { userId: string }) {
-  const { groups, loading, loadError, reload: reloadGroups, addGroup } = useGroups()
-  const [name, setName] = useState('')
-  const [creating, setCreating] = useState(false)
-  const [createError, setCreateError] = useState('')
-  const [message, setMessage] = useState('')
-  const request = useRef<{ id: string; name: string } | null>(null)
+  const { groups, loading, loadError, reload } = useGroups()
+  const { activity, loading: activityLoading, failed: activityFailed, retry: retryActivity } =
+    useGroupActivity(groups.map((group) => group.id), userId)
+  const [showCreate, setShowCreate] = useState(false)
+  const [created, setCreated] = useState('')
 
-  async function handleCreate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (creating || loading || loadError) return
-    setCreateError('')
-    setMessage('')
-    const trimmedName = name.trim()
-    if (Array.from(trimmedName).length < 1 || Array.from(trimmedName).length > 80) {
-      setCreateError('Use a group name between 1 and 80 characters.')
-      return
-    }
-
-    setCreating(true)
-    try {
-      if (!request.current || request.current.name !== trimmedName) {
-        request.current = { id: crypto.randomUUID(), name: trimmedName }
-      }
-      const { data, error } = await supabase
-        .rpc('create_group', { group_name: trimmedName, group_id: request.current.id })
-        .single<Group>()
-      if (error) throw error
-
-      addGroup(data)
-      setName('')
-      request.current = null
-      setMessage(`Created ${data.name}. You are the owner.`)
-    } catch {
-      setCreateError('Unable to confirm group creation. Check your connection and try again. Your group name has been kept.')
-    } finally {
-      setCreating(false)
-    }
-  }
+  const createForm = (
+    <ContentCard>
+      <CreateGroupForm
+        onCreated={(group) => {
+          setShowCreate(false)
+          setCreated(`Created ${group.name}. You are the owner.`)
+        }}
+        onCancel={groups.length > 0 ? () => setShowCreate(false) : undefined}
+      />
+    </ContentCard>
+  )
 
   return (
     <Stack component="section" spacing={2} aria-labelledby="groups-heading">
-      <h1 id="groups-heading">My groups</h1>
-      {loading ? <p role="status">Loading your groups...</p> : loadError ? (
+      <PageHeading
+        id="groups-heading"
+        title="My groups"
+        actions={groups.length > 0 && !showCreate && (
+          <Button variant="outlined" startIcon={<AddIcon />} onClick={() => { setCreated(''); setShowCreate(true) }}>
+            New group
+          </Button>
+        )}
+      />
+      {created && <Alert severity="success" role="status" onClose={() => setCreated('')}>{created}</Alert>}
+
+      {loading ? (
+        <Box sx={tileGrid} role="status" aria-label="Loading your groups">
+          <Skeleton variant="rounded" height={170} />
+          <Skeleton variant="rounded" height={170} />
+        </Box>
+      ) : loadError ? (
+        <ContentCard>
+          <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+            <p role="alert">{loadError}</p>
+            <Button onClick={reload}>Try again</Button>
+          </Stack>
+        </ContentCard>
+      ) : groups.length === 0 ? (
         <>
-          <p role="alert">{loadError}</p>
-          <Button onClick={reloadGroups}>Retry loading groups</Button>
+          <ContentCard>
+            <Stack spacing={1}>
+              <h2>Welcome to Daily Bread</h2>
+              <p>
+                Start a group and invite the people you want to stay consistent with,
+                or open an invite link from a friend to join theirs.
+              </p>
+            </Stack>
+          </ContentCard>
+          {createForm}
         </>
       ) : (
         <>
-          <ContentCard>
-          {groups.length === 0 ? <p>You have no groups yet. Create your first group below.</p> : (
-            <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-              {groups.map((group) => (
-                <li key={group.id}>
-                  <Button
-                    component={Link}
-                    to={`/groups/${group.id}`}
-                    variant="outlined"
-                    fullWidth
-                  >
-                    {group.name} — {group.created_by === userId ? 'Owner' : 'Member'}
-                  </Button>
-                </li>
-              ))}
-            </Stack>
+          {showCreate && createForm}
+          {activityFailed && (
+            <Alert severity="warning" action={<Button color="inherit" onClick={retryActivity}>Try again</Button>}>
+              Unable to load this week's activity.
+            </Alert>
           )}
-          <Button onClick={reloadGroups} disabled={creating} sx={{ mt: 1 }}>Refresh groups</Button>
-          </ContentCard>
-          <ContentCard>
-          <Stack component="form" onSubmit={handleCreate} spacing={2} aria-labelledby="create-group-heading" aria-busy={creating}>
-            <h3 id="create-group-heading">Create a group</h3>
-            <TextField
-              label="Group name"
-              required
-              value={name}
-              disabled={creating}
-              helperText="Between 1 and 80 characters."
-              onChange={(event) => {
-                setName(event.target.value)
-                setCreateError('')
-                setMessage('')
-              }}
-            />
-            <Button type="submit" variant="contained" disabled={creating || !name.trim()}>
-              {creating ? 'Creating group...' : 'Create group'}
-            </Button>
-            {createError && <p role="alert">{createError}</p>}
-            {message && <p role="status">{message}</p>}
-          </Stack>
-          </ContentCard>
+          <Box sx={tileGrid}>
+            {groups.map((group) => (
+              <GroupCard
+                key={group.id}
+                group={group}
+                isOwner={group.created_by === userId}
+                activity={activity[group.id]}
+                activityLoading={activityLoading}
+              />
+            ))}
+          </Box>
         </>
       )}
     </Stack>

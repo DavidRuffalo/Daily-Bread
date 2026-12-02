@@ -135,7 +135,7 @@ export default function GroupCheckIns({ groupId, userId, isOwner }: { groupId: s
             setMessage('Check-in question saved. Existing posts keep their original question.')
           }} />
       )}
-      <Stack component="form" spacing={2} onSubmit={handleSubmit} aria-label="Post a check-in" aria-busy={submitting}>
+      <Stack component="form" id="check-in-form" spacing={2} onSubmit={handleSubmit} aria-label="Post a check-in" aria-busy={submitting}>
         {prompt && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><strong>{prompt}</strong></p>}
         <p>Your update and display name are visible to members of this group.</p>
         <TextField

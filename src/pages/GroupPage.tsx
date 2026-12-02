@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import ContentCard from '../components/layout/ContentCard'
@@ -52,6 +52,16 @@ function GroupView({ groupId, userId }: { groupId: string; userId: string }) {
       controller.abort()
     }
   }, [groupId, validId, attempt])
+
+  // Arriving from a group tile's Check in button: jump to the check-in form.
+  const location = useLocation()
+  const wantsCheckIn = (location.state as { checkIn?: boolean } | null)?.checkIn === true
+  useEffect(() => {
+    if (status !== 'ready' || !wantsCheckIn) return
+    const form = document.getElementById('check-in-form')
+    form?.scrollIntoView({ block: 'start' })
+    form?.querySelector<HTMLElement>('[role="combobox"], textarea')?.focus()
+  }, [status, wantsCheckIn])
 
   const back = (
     <Button component={Link} to="/" sx={{ alignSelf: 'flex-start' }}>← My groups</Button>
