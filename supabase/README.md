@@ -21,6 +21,12 @@ It applies the migrations in filename order, runs each `*_access.sql` suite,
 and checks that the test rows roll back after each suite. A failure prints the
 migration or suite filename, the error, and the SQLSTATE when available.
 
+The same command also tests the check-in question upgrade in a second
+in-memory database. It creates groups and check-ins on the old schema,
+then applies the question migration and checks that the original rows
+are preserved, the default question is backfilled, and four-argument
+posting and retries still work.
+
 The runner uses a minimal Auth schema and synthetic user identities to
 exercise database permissions and RPCs. It runs without Docker or Supabase
 credentials. Use the hosted SQL instructions below and the feature browser
