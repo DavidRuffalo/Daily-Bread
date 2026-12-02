@@ -39,7 +39,7 @@ a historical setup handoff; feature notes record later validation results.
 - [x] Local migration, owner editor, member question, and historical snapshots
 - [x] Local SQL access checks and simulated browser checks
 - [x] Apply hosted migration and run hosted access checks
-- [ ] Complete [live browser checks](check-in-prompts.md#live-browser-checklist)
+- [x] Complete [live browser checks](check-in-prompts.md#live-browser-checklist)
 - [ ] Obtain collaborator review after live browser validation
 
 ## Next Up

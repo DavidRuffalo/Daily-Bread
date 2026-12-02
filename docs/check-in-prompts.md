@@ -87,8 +87,14 @@ the draft, and allowed a successful post after reviewing the question.
 He also confirmed that earlier posts retained their original question and
 the newest post showed the new question. After trying to save a question
 while offline, David confirmed that reconnecting and retrying saved the
-draft without retyping. Group isolation in the browser and deployed feature
-checks remain pending.
+draft without retyping.
+
+On December 1, 2026, an automated browser check signed in to the local app
+against hosted Supabase with a temporary account. It saved different
+questions for two groups, then verified that each group still showed its
+own question after switching groups and reloading. The temporary account
+and its groups were removed after the test. Deployed feature checks remain
+pending.
 
 ## Live browser checklist
 
@@ -101,7 +107,8 @@ After applying the migration and running its rolled-back access suite:
    successful posting after reviewing the new question, and preservation
    of the original question on earlier posts are confirmed.
 4. Completed: retrying after an offline save attempt saved the retained draft.
-5. Confirm another group keeps its own question after editing this group's question.
+5. Completed in a browser against hosted Supabase. The other group kept its
+   own question after editing the first group's question and reloading.
 
 The branch is based on merged `main` at `17278f4`. Collaborator review is
 required before merging. Pages deploys after a merge to `main`.
