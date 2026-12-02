@@ -13,6 +13,7 @@ export type GroupsState = {
   loadError: string
   reload: () => void
   addGroup: (group: Group) => void
+  updateGroupName: (id: string, name: string) => void
 }
 
 // The signed-in user's groups, shared by the drawer, page titles, and My groups.

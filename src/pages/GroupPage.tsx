@@ -7,6 +7,8 @@ import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
+import GroupNameEditor from '../components/GroupNameEditor'
+import { useGroups } from '../context/GroupsContext'
 import ContentCard from '../components/layout/ContentCard'
 import PageHeading from '../components/layout/PageHeading'
 import CheckInFeed from '../components/checkins/CheckInFeed'
@@ -30,6 +32,7 @@ export default function GroupPage({ userId }: { userId: string }) {
 // Loads the group (row-level security only returns groups you belong to),
 // then shows its dashboard, or not-found and error states.
 function GroupLoader({ groupId, userId }: { groupId: string; userId: string }) {
+  const { updateGroupName } = useGroups()
   const validId = uuidPattern.test(groupId)
   const [group, setGroup] = useState<Group | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>(validId ? 'loading' : 'missing')
@@ -95,7 +98,10 @@ function GroupLoader({ groupId, userId }: { groupId: string; userId: string }) {
     )
   }
 
-  return <GroupDashboard group={group} userId={userId} />
+  return <GroupDashboard group={group} userId={userId} onNameChange={(name) => {
+    setGroup({ ...group, name })
+    updateGroupName(group.id, name)
+  }} />
 }
 
 // Desktop: check in and owner settings on the left, the feed on the right.
@@ -113,7 +119,11 @@ function gridSx(withSettings: boolean) {
   }
 }
 
-function GroupDashboard({ group, userId }: { group: Group; userId: string }) {
+function GroupDashboard({ group, userId, onNameChange }: {
+  group: Group
+  userId: string
+  onNameChange: (name: string) => void
+}) {
   const isOwner = group.created_by === userId
   const { prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload } = useGroupCheckIns(group.id)
   const [questionSaved, setQuestionSaved] = useState(false)
@@ -151,6 +161,8 @@ function GroupDashboard({ group, userId }: { group: Group; userId: string }) {
             <ContentCard>
               <Stack component="section" spacing={2} aria-labelledby="settings-heading">
                 <h2 id="settings-heading">Group settings</h2>
+                <GroupNameEditor groupId={group.id} name={group.name} onNameChange={onNameChange} />
+                <Divider />
                 <h3>Check-in question</h3>
                 {prompt && (
                   <QuestionEditor key={prompt} groupId={group.id} prompt={prompt} disabled={loading || !!loadError}
