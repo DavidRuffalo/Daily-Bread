@@ -53,6 +53,14 @@ async function useFixture(context, appOrigin, { joined = true, owner = false, we
       return route.abort()
     }
 
+
+    const cors = {
+      'access-control-allow-origin': appOrigin,
+      'access-control-allow-headers': route.request().headers()['access-control-request-headers'] ?? '*',
+      'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+      'access-control-expose-headers': 'Content-Range',
+    }
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     let data
     const endpoint = url.pathname.split('/').at(-1)
     switch (endpoint) {
@@ -115,6 +123,7 @@ case 'rename_group': {
           view = { ...view, prompt: 'What helped you this week?' }
           return route.fulfill({
             status: 409,
+            headers: cors,
             json: { code: 'PT409', details: 'weekly_prompt_changed', message: 'Question changed' },
           })
         }
@@ -151,16 +160,25 @@ case 'rename_group': {
 
     assert.ok(data !== undefined)
     return route.fulfill({ json: data, headers: {
-      'access-control-expose-headers': 'Content-Range',
+      ...cors,
       'content-range': posts.length ? '0-' + (posts.length - 1) + '/' + posts.length : '*/0',
     } })
   })
   return { requests, errors }
 }
 
+async function enter(field, value) {
+  await field.fill('')
+  await field.pressSequentially(value)
+  assert.equal(await field.inputValue(), value)
+}
+
 async function signIn(page) {
-  await page.getByLabel('Email').fill(account.email)
-  await page.getByLabel('Password').fill('fixture-password')
+  await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN')
+  const email = page.getByLabel('Email')
+  await enter(email, account.email)
+  await enter(page.getByLabel('Password'), 'fixture-password')
+  assert.equal(await email.inputValue(), account.email)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
@@ -189,8 +207,13 @@ try {
     await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN')
     await page.getByRole('button', { name: /sign in/i }).last().click()
     await signIn(page)
-    await page.locator('#check-in-form').getByText(question).waitFor()
-    assert.equal(page.url(), groupUrl)
+    try {
+      await page.locator('#check-in-form').getByText(question).waitFor()
+      assert.equal(page.url(), groupUrl)
+    } catch (error) {
+      console.error('Protected-route screen after sign-in:', new URL(page.url()).pathname, await page.locator('main').innerText())
+      throw error
+    }
     assert.deepEqual(errors, [])
     console.log('Passed return to the group after the password screen detour.')
   } finally {
@@ -216,8 +239,8 @@ try {
     await page.getByRole('heading', { name: 'Choose a new password' }).waitFor()
     await page.reload()
     await page.getByRole('heading', { name: 'Choose a new password' }).waitFor()
-    await page.getByLabel(/^New password/).fill('fixture-new-password')
-    await page.getByLabel(/^Confirm new password/).fill('fixture-new-password')
+    await enter(page.getByLabel(/^New password/), 'fixture-new-password')
+    await enter(page.getByLabel(/^Confirm new password/), 'fixture-new-password')
     await page.getByRole('button', { name: 'Update password' }).click()
     await page.getByRole('button', { name: 'Continue to Daily Bread' }).click()
     await page.getByRole('heading', { name: 'My groups' }).waitFor()
@@ -247,7 +270,7 @@ try {
 
     await form.getByRole('combobox').click()
     await page.getByRole('option', { name: 'On track' }).click()
-    await form.getByLabel('Your update').fill('Fixture browser smoke check-in')
+    await enter(form.getByLabel('Your update'), 'Fixture browser smoke check-in')
     await form.getByRole('button', { name: 'Post check-in' }).click()
     await page.getByText('Check-in posted.').waitFor()
     await page.getByText('Fixture browser smoke check-in', { exact: true }).waitFor()
@@ -274,13 +297,13 @@ try {
     await page.goto(app + 'groups/' + groupId)
     await signIn(page)
     const weekly = page.getByRole('region', { name: 'Weekly check-in' })
-    await weekly.getByLabel('Group time zone').fill('UTC')
+    await enter(weekly.getByLabel('Group time zone'), 'UTC')
     await weekly.getByRole('button', { name: 'Enable weekly check-ins' }).click()
     await weekly.getByText(/^Starts /).waitFor()
     await weekly.getByRole('button', { name: 'Cancel weekly start' }).click()
     await weekly.getByText('Weekly check-ins are paused.').waitFor()
     const rename = page.getByRole('form', { name: 'Rename group' })
-    await rename.getByLabel(/Group name/).fill('Wednesday readers')
+    await enter(rename.getByLabel(/Group name/), 'Wednesday readers')
     await rename.getByRole('button', { name: 'Save group name' }).click()
     await page.getByRole('heading', { name: 'Wednesday readers', exact: true }).waitFor()
     await page.reload()
@@ -303,7 +326,7 @@ try {
     await form.getByRole('combobox').click()
     await page.getByRole('option', { name: 'On track' }).click()
     const note = form.getByLabel('Your update')
-    await note.fill('A weekly answer from the submission smoke test')
+    await enter(note, 'A weekly answer from the submission smoke test')
     const submit = form.getByRole('button', { name: 'Post weekly check-in' })
     await submit.click()
     await form.getByText('What helped you this week?', { exact: true }).waitFor()

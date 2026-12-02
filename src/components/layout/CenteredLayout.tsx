@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
@@ -20,7 +20,7 @@ export default function CenteredLayout({ children, notice }: Props) {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     main.current?.focus()
   }, [pathname])
 
