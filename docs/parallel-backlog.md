@@ -42,6 +42,8 @@ so the fix can get its own task and branch.
 
 ## Working in parallel
 
+- For UI work drawn from the demo, link the relevant panel and describe the
+  user action under review. [Prototype reference](prototypes.md)
 - Send each other the task ID, branch, and files you expect to touch when
   you start. Claim work in the shared backlog or the task's PR so the same
   task has one active owner. Track each task as queued, in progress,
