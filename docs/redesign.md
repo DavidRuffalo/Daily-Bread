@@ -1,6 +1,6 @@
 # Redesign: pages, navigation, and tools
 
-Status: agreed direction, not built.
+Status: built on `feature/pages-layout` (steps 1–5). Follow-ups are listed under Later.
 
 Today the app is one 400px column. Signed-in screens are stacked or swapped
 in place, with no URLs and no navigation. This redesign gives each screen
