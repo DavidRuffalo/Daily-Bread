@@ -62,7 +62,6 @@ export default function SignupForm({ onSignIn }: SignupFormProps) {
       component="form"
       onSubmit={handleSubmit}
       spacing={2}
-      sx={{ maxWidth: 400, mx: 'auto', p: 3 }}
     >
       <h1>Create your Daily Bread account</h1>
       <TextField

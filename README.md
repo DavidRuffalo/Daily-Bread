@@ -5,6 +5,8 @@ habits, and commitments.
 
 Built with React, TypeScript, Vite, Material UI, and Supabase.
 
+[Final submission and verification](docs/final-submission.md)
+
 ## Current functionality
 
 - Email/password signup with confirmation-email instructions

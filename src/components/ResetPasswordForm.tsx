@@ -61,7 +61,7 @@ export default function ResetPasswordForm({ email, onContinue, onSignOut, signin
   }
 
   return (
-    <Stack component="form" onSubmit={handleSubmit} spacing={2} sx={{ maxWidth: 400, mx: 'auto', p: 3 }}>
+    <Stack component="form" onSubmit={handleSubmit} spacing={2}>
       <h1>Choose a new password</h1>
       <p>Resetting the password for {email || 'your account'}.</p>
       {saved ? (

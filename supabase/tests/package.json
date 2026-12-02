@@ -2,9 +2,11 @@
   "name": "daily-bread-sql-tests",
   "private": true,
   "scripts": {
-    "test": "node run.mjs"
+    "test": "node run.mjs",
+    "test:concurrency": "node run-concurrency.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.1"
+    "@electric-sql/pglite": "0.6.1",
+    "pg": "8.23.1"
   }
 }

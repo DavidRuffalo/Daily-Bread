@@ -1,4 +1,4 @@
--- Run as postgres after both migrations. All fixtures are rolled back.
+-- Run as postgres after applying the migrations. All fixtures are rolled back.
 begin;
 
 insert into auth.users (id, email) values
@@ -37,7 +37,7 @@ declare
   invalid_name text;
   statement text;
 begin
-  created := public.create_group('  Group Test  ', 'dd000002-0000-4000-8000-000000000010');
+  created := public.create_group(E' \tGroup Test\n ', 'dd000002-0000-4000-8000-000000000010');
   assert created.name = 'Group Test', 'group name must be trimmed';
   assert created.created_by = auth.uid(), 'creator must come from auth identity';
   assert (select count(*) = 1 from public.groups), 'creator can read new group';
@@ -57,7 +57,7 @@ begin
   exception when unique_violation then null;
   end;
 
-  foreach invalid_name in array array[null, '', '   ', repeat('x', 81)] loop
+  foreach invalid_name in array array[null, '', '   ', E'\t', E'\n', U&'\00A0\2028\FEFF', repeat('x', 81)] loop
     begin
       perform public.create_group(invalid_name, 'dd000002-0000-4000-8000-000000000011');
       raise exception 'invalid group name must fail';

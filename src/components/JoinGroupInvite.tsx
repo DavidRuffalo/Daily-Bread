@@ -22,6 +22,7 @@ export default function JoinGroupInvite({ token, onJoined, onDismiss }: JoinGrou
   const [loading, setLoading] = useState(true)
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
+  const [invalidLink, setInvalidLink] = useState(false)
   const [joining, setJoining] = useState(false)
   const mounted = useRef(false)
 
@@ -42,6 +43,7 @@ export default function JoinGroupInvite({ token, onJoined, onDismiss }: JoinGrou
           .single<InvitePreview>()
         if (ignore) return
         if (requestError) {
+          setInvalidLink(requestError.code === '22023')
           setError(inviteErrorMessage(requestError, 'Unable to load the invitation. Check your connection and try again.'))
           return
         }
@@ -70,6 +72,10 @@ export default function JoinGroupInvite({ token, onJoined, onDismiss }: JoinGrou
         .single<{ id: string }>()
       if (!mounted.current) return
       if (requestError) {
+        if (requestError.code === '22023') {
+          setInvalidLink(true)
+          setPreview(null)
+        }
         setError(inviteErrorMessage(requestError, 'Unable to confirm joining. Check your connection and try again.'))
         return
       }
@@ -92,7 +98,7 @@ export default function JoinGroupInvite({ token, onJoined, onDismiss }: JoinGrou
             {joining ? 'Opening group...' : preview.already_member ? 'Open group' : 'Join group'}
           </Button>
         </>
-      ) : (
+      ) : !invalidLink && (
         <Button onClick={() => {
           setError('')
           setLoading(true)

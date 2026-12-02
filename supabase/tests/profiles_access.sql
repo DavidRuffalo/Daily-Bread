@@ -1,4 +1,4 @@
--- Run against a development database after the profiles migration, as postgres.
+-- Run as postgres against a development database after applying the migrations.
 -- Fixture users and all profile edits are rolled back. No real emails are used.
 begin;
 
@@ -36,6 +36,7 @@ select set_config('request.jwt.claim.sub', 'dd000001-0000-4000-8000-000000000001
 do $$
 declare
   affected integer;
+  invalid_name text;
 begin
   assert (select count(*) = 1 from public.profiles), 'owner must see only one profile';
   assert (
@@ -77,17 +78,13 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  begin
-    update public.profiles set display_name = '';
-    raise exception 'empty display names must be rejected';
-  exception when check_violation then null;
-  end;
-
-  begin
-    update public.profiles set display_name = ' Untrimmed ';
-    raise exception 'untrimmed display names must be rejected';
-  exception when check_violation then null;
-  end;
+  foreach invalid_name in array array['', '   ', E'\t', E'\n', U&'\00A0\2028\FEFF', ' Untrimmed ', E'Name\t'] loop
+    begin
+      update public.profiles set display_name = invalid_name;
+      raise exception 'blank or untrimmed display names must be rejected';
+    exception when check_violation then null;
+    end;
+  end loop;
 
   begin
     update public.profiles set display_name = repeat('x', 81);

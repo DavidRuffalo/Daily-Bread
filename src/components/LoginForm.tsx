@@ -47,7 +47,6 @@ export default function LoginForm({ onSignup, onForgotPassword }: LoginFormProps
             component="form"
             onSubmit={handleSubmit}
             spacing={2}
-            sx={{ maxWidth: 400, mx: 'auto', p: 3 }}
         >
             <h1>Sign in to Daily Bread</h1>
             <TextField

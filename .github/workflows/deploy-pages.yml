@@ -40,6 +40,10 @@ jobs:
             exit 1
           fi
           npm run build
+      - name: Add page-reload fallback
+        # GitHub Pages serves 404.html for unknown paths. Serving the app there
+        # lets reloads of pages like /Daily-Bread/groups/123 load the router.
+        run: cp dist/index.html dist/404.html
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload site

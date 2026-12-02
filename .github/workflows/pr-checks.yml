@@ -26,6 +26,10 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Build
+        env:
+          # Public test settings keep the app's configured path in the PR bundle.
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_local_fixture
         run: npm run build
 
   sql-tests:
@@ -49,3 +53,28 @@ jobs:
         run: npm ci
       - name: Run SQL access suites and migration upgrade
         run: npm test
+
+  browser-smoke:
+    name: Browser smoke with fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            browser-tests/package-lock.json
+      - name: Install app and browser test dependencies
+        run: |
+          npm ci
+          npm ci --prefix browser-tests
+      - name: Install Chromium
+        run: npm exec --prefix browser-tests -- playwright-core install --with-deps chromium
+      - name: Run browser smoke
+        run: npm test --prefix browser-tests

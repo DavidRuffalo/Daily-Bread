@@ -4,29 +4,6 @@ import { PGlite } from '@electric-sql/pglite'
 const supabase = new URL('../', import.meta.url)
 const migrations = new URL('migrations/', supabase)
 const suites = new URL('tests/', supabase)
-const promptMigration = '20261118000000_add_check_in_prompts.sql'
-
-// Provide the Auth objects used by the project's migrations and SQL fixtures.
-const authFixture = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create schema auth;
-  create table auth.users (
-    id uuid primary key,
-    email text
-  );
-  create function auth.uid() returns uuid
-  language sql stable
-  set search_path = ''
-  as $$
-    select coalesce(
-      nullif(current_setting('request.jwt.claim.sub', true), ''),
-      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
-    )::uuid
-  $$;
-  grant usage on schema auth to anon, authenticated;
-  set plpgsql.check_asserts = on;
-`
 
 async function sqlFiles(directory, suffix) {
   const files = (await readdir(directory)).filter((name) => name.endsWith(suffix)).sort()
@@ -55,7 +32,7 @@ async function withDatabase(run) {
   const db = await PGlite.create('memory://')
   try {
     stage = 'set up Auth fixtures'
-    await db.exec(authFixture)
+    await db.exec(await readFile(new URL('auth_fixture.sql', suites), 'utf8'))
     await run(db)
   } finally {
     await db.close()
@@ -90,17 +67,24 @@ try {
 
   console.log(`Applied ${migrationFiles.length} migrations and passed ${testFiles.length} SQL suites.`)
 
-  stage = 'find check-in question migration'
-  const upgradeIndex = migrationFiles.indexOf(promptMigration)
-  if (upgradeIndex < 0) throw new Error(`Missing ${promptMigration}`)
-  console.log('Testing upgrade from before check-in questions.')
-  await withDatabase(async (db) => {
-    await applyMigrations(db, migrationFiles.slice(0, upgradeIndex))
-    await runSql(db, 'tests/upgrade/check_in_prompts_before.sql')
-    await applyMigrations(db, [promptMigration])
-    await runSql(db, 'tests/upgrade/check_in_prompts_after.sql')
-  })
-  console.log('Passed check-in question upgrade (legacy rows and four-argument posting verified).')
+
+  const upgrades = [
+    { migration: '20261118000000_add_check_in_prompts.sql', fixture: 'check_in_prompts', label: 'check-in question' },
+    { migration: '20261202000000_align_name_whitespace.sql', fixture: 'name_whitespace', label: 'name whitespace' },
+  ]
+  for (const { migration, fixture, label } of upgrades) {
+    stage = `find ${label} migration`
+    const upgradeIndex = migrationFiles.indexOf(migration)
+    if (upgradeIndex < 0) throw new Error(`Missing ${migration}`)
+    console.log(`Testing ${label} upgrade.`)
+    await withDatabase(async (db) => {
+      await applyMigrations(db, migrationFiles.slice(0, upgradeIndex))
+      await runSql(db, `tests/upgrade/${fixture}_before.sql`)
+      await applyMigrations(db, [migration])
+      await runSql(db, `tests/upgrade/${fixture}_after.sql`)
+    })
+    console.log(`Passed ${label} upgrade.`)
+  }
 } catch (error) {
   const sqlState = error.code ? ` [${error.code}]` : ''
   console.error(`Failed ${stage}${sqlState}: ${error.message}`)
