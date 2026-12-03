@@ -154,7 +154,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
           <ContentCard>
             <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
           </ContentCard>
-          <WeeklyCheckIn groupId={group.id} question={prompt} onPosted={addCheckIn} />
+          <WeeklyCheckIn groupId={group.id} userId={userId} question={prompt} onPosted={addCheckIn} />
         </Stack>
         <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>

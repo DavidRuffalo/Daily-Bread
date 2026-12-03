@@ -34,7 +34,7 @@ function authSession() {
 }
 
 async function useFixture(context, appOrigin, {
-  joined = true, owner = false, weekly = false, history = [], legacyHistory = false,
+  joined = true, owner = false, weekly = false, history = [], legacyHistory = false, failProgressOnce = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
@@ -47,6 +47,7 @@ async function useFixture(context, appOrigin, {
   }
   const posts = [...history]
   let olderRequests = 0
+  let progressRequests = 0
   const errors = []
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -80,6 +81,26 @@ async function useFixture(context, appOrigin, {
         break
       case 'group_check_in_history':
       case 'check_ins': {
+        if (url.searchParams.get('select') === 'weekly_opens_at,weekly_time_zone') {
+          assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
+          assert.equal(url.searchParams.get('user_id'), 'eq.' + userId)
+          assert.equal(url.searchParams.get('weekly_opens_at'), 'not.is.null')
+          assert.equal(url.searchParams.get('order'), 'weekly_opens_at.desc')
+          assert.equal(url.searchParams.get('limit'), '4')
+          assert.match(route.request().headers().prefer, /count=exact/)
+          progressRequests += 1
+          if (failProgressOnce && progressRequests === 1) {
+            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
+          }
+          const completed = posts.filter((post) => post.group_id === groupId && post.user_id === userId && post.weekly_period)
+            .map((post) => ({ weekly_opens_at: post.weekly_period.opens_at, weekly_time_zone: post.weekly_period.time_zone }))
+            .sort((first, second) => Date.parse(second.weekly_opens_at) - Date.parse(first.weekly_opens_at))
+          const recent = completed.slice(0, 4)
+          return route.fulfill({ json: recent, headers: {
+            ...cors,
+            'content-range': recent.length ? '0-' + (recent.length - 1) + '/' + completed.length : '*/0',
+          } })
+        }
         if (endpoint === 'group_check_in_history' && legacyHistory) {
           return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST205' } })
         }
@@ -319,7 +340,7 @@ try {
 
   const weeklyOwner = await browser.newContext()
   try {
-    const { errors } = await useFixture(weeklyOwner, origin, { owner: true })
+    const { errors } = await useFixture(weeklyOwner, origin, { owner: true, failProgressOnce: true })
     const page = await weeklyOwner.newPage()
     page.setDefaultTimeout(10000)
     await page.goto(app + 'groups/' + groupId)
@@ -328,8 +349,13 @@ try {
     await enter(weekly.getByLabel('Group time zone'), 'UTC')
     await weekly.getByRole('button', { name: 'Enable weekly check-ins' }).click()
     await weekly.getByText(/^Starts /).waitFor()
+    const progress = weekly.getByRole('region', { name: 'Your weekly progress' })
+    await progress.getByText('Unable to load your weekly progress.').waitFor()
+    await progress.getByRole('button', { name: 'Retry' }).click()
+    await progress.getByText('Your completed weeks will appear here.').waitFor()
     await weekly.getByRole('button', { name: 'Cancel weekly start' }).click()
     await weekly.getByText('Weekly check-ins are paused.').waitFor()
+    await progress.getByText('Your completed weeks will appear here.').waitFor()
     const rename = page.getByRole('form', { name: 'Rename group' })
     await enter(rename.getByLabel(/Group name/), 'Wednesday readers')
     await rename.getByRole('button', { name: 'Save group name' }).click()
@@ -337,19 +363,39 @@ try {
     await page.reload()
     await page.getByRole('heading', { name: 'Wednesday readers', exact: true }).waitFor()
     assert.deepEqual(errors, [])
-    console.log('Passed owner scheduling, canceling a pending start, renaming, and reloading.')
+    console.log('Passed owner scheduling, empty progress and retry, pausing, and renaming.')
   } finally {
     await weeklyOwner.close()
   }
 
-  const weeklyMember = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const weeklyMember = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', timezoneId: 'UTC' })
   try {
-    const { requests, errors } = await useFixture(weeklyMember, origin, { weekly: true })
+    const historyPosts = Array.from({ length: 5 }, (_, index) => ({
+      id: '44000000-0000-4000-a000-' + String(index + 1).padStart(12, '0'),
+      group_id: groupId, user_id: userId, author_name: 'Member fixture',
+      status: index === 0 ? 'needs_support' : 'on_track',
+      prompt: question, note: 'Previous weekly answer ' + (index + 1),
+      created_at: new Date(Date.UTC(2026, 10, 24 - index * 7)).toISOString(),
+      weekly_period: {
+        opens_at: new Date(Date.UTC(2026, 10, 22 - index * 7, 15)).toISOString(),
+        closes_at: new Date(Date.UTC(2026, 10, 29 - index * 7, 15)).toISOString(),
+        time_zone: 'Asia/Tokyo',
+      },
+    }))
+    historyPosts.push(
+      { ...historyPosts[4], id: '44000000-0000-4000-a000-000000000006', user_id: ownerId, note: 'Another member’s weekly answer' },
+      { ...historyPosts[4], id: '44000000-0000-4000-a000-000000000007', weekly_period: null, note: 'My ad hoc answer' },
+    )
+    const { requests, errors } = await useFixture(weeklyMember, origin, { weekly: true, history: historyPosts })
     const page = await weeklyMember.newPage()
     page.setDefaultTimeout(10000)
     await page.goto(app + 'groups/' + groupId)
     await signIn(page)
     const weekly = page.getByRole('region', { name: 'Weekly check-in' })
+    const progress = weekly.getByRole('region', { name: 'Your weekly progress' })
+    await progress.getByText('5 weeks checked in', { exact: true }).waitFor()
+    await progress.getByText('Nov 23, 2026', { exact: true }).waitFor()
+    assert.equal(await progress.getByRole('listitem').count(), 4)
     const form = weekly.getByRole('form', { name: 'Weekly check-in' })
     await form.getByRole('combobox').click()
     await page.getByRole('option', { name: 'On track' }).click()
@@ -361,16 +407,18 @@ try {
     assert.equal(await note.inputValue(), 'A weekly answer from the submission smoke test')
     await submit.click()
     await weekly.getByText('You submitted this week’s check-in.').waitFor()
+    await progress.getByText('6 weeks checked in', { exact: true }).waitFor()
 
     await page.reload()
     await weekly.getByText('You submitted this week’s check-in.').waitFor()
+    await progress.getByText('6 weeks checked in', { exact: true }).waitFor()
     const history = page.getByRole('region', { name: 'Recent check-ins' })
-    await history.getByText('A weekly answer from the submission smoke test').waitFor()
-    await history.getByText(/^Week of /).waitFor()
+    const savedAnswer = history.getByRole('listitem').filter({ hasText: 'A weekly answer from the submission smoke test' })
+    await savedAnswer.getByText(/^Week of /).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Post check-in', exact: true }).count(), 1)
     assert.equal(requests.weeklyPosts, 2)
     assert.deepEqual(errors, [])
-    console.log('Passed member weekly posting, stale-question recovery, and saved week history.')
+    console.log('Passed member posting, stale-question recovery, saved history, and personal weekly progress.')
   } finally {
     await weeklyMember.close()
   }

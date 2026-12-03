@@ -10,12 +10,14 @@ import { type CheckIn } from '../../lib/checkIns'
 import { supabase } from '../../lib/supabase'
 import { weeklyDate, type WeeklyView } from '../../lib/weeklyCheckIns'
 import CheckInForm from './CheckInForm'
+import WeeklyProgress from './WeeklyProgress'
 import ContentCard from '../layout/ContentCard'
 
 type Action = 'enable' | 'pause' | 'resume' | 'change_time_zone'
 
-export default function WeeklyCheckIn({ groupId, question, onPosted }: {
+export default function WeeklyCheckIn({ groupId, userId, question, onPosted }: {
   groupId: string
+  userId: string
   question: string
   onPosted: (checkIn: CheckIn) => void
 }) {
@@ -97,6 +99,12 @@ export default function WeeklyCheckIn({ groupId, question, onPosted }: {
             weekly={{ opensAt: period?.opens_at ?? null, reload }}
             onPosted={(checkIn) => { onPosted(checkIn); reload() }} />
         </Box>
+        {view && view.state !== 'unscheduled' && (
+          <>
+            <Divider />
+            <WeeklyProgress groupId={groupId} userId={userId} refreshAttempt={attempt} />
+          </>
+        )}
         {view?.can_manage && (
           <>
             <Divider />

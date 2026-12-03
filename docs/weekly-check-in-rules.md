@@ -44,6 +44,10 @@ members use the same status choices and short update as the
   with the answer or its period record. History displays these saved values
   and the saved question. It uses current group membership for access, just
   like the existing check-in list.
+- Personal progress counts accepted weekly answers by the current member
+  in that group, including an answer for the open week as soon as it is
+  saved. It shows up to four recent completed weeks in each answer's saved
+  time zone.
 - As in the existing posting flow, the client keeps a request UUID for an
   unchanged retry. The server verifies current membership before replaying
   a committed answer. An exact retry returns that answer even after the
