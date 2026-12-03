@@ -10,7 +10,13 @@ colored notes with full requests, group filters, one prayer count per person,
 author updates, answered requests, and a movable overview map. Its sample
 sharing and roles are stored locally in the browser. The proposed group board
 uses these interactions as a reference and applies access rules in Supabase.
-[Prayer board proposal](parallel-backlog.md#proposed-next-feature)
+[Prayer board proposal](parallel-backlog.md#proposed-group-prayer-board)
+
+The Today screen tracks reading, prayer, group check-in, and reflection.
+It has manual completion controls and can also record progress from
+actions elsewhere in the demo. The Challenges screen shows 28 days of
+history and counts completed days since joining a challenge.
+[Today and progress proposal](parallel-backlog.md#proposed-next-feature)
 
 ## Using the prototype in a feature PR
 

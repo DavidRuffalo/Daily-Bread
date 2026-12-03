@@ -100,6 +100,9 @@ Coordinate before DB-04 or DB-06 uses the shared signup and reset email quota.
 | DB-56 | David | **Activity at scale.** Replace the capped activity read with authorized counts that stay correct for busy groups. Test the result against more posts than the API can return in one page. | Ready after claim |
 | DB-57 | Either | **Check-in templates.** Review how an owner could reuse or choose a question while keeping past answers attached to the original question. Validate the simplest version with two test groups. | Product decision |
 | DB-58 | Chris or either | **Second-browser pass.** Run the release walkthrough in a second browser and on an actual phone. Record browser/version and any clipboard, dialog, or viewport differences. | After DB-02 |
+| DB-59 | David | **Personal daily activity.** Define how an account's day is determined and how marking a habit complete or undoing it syncs across devices. Verify duplicate requests, midnight, and account isolation. | Proposed |
+| DB-60 | Chris | **Today checklist.** Build the Today screen with sample data for prayer, Scripture, and reflection, a seven-day history, and a shortcut to group check-in. Verify empty days, progress after checking an item, and keyboard use on phones. | Proposed alongside DB-59 |
+| DB-61 | Either | **Personal milestones.** Add an optional prayer or Scripture challenge, such as reading Scripture on seven separate days. Count distinct days completed since joining. Verify a missed day and two actions on the same day. | After DB-59 and DB-60 |
 
 ## Foundation and release verification
 
@@ -154,6 +157,30 @@ covers signed-in verification and the hosted migration history.
 | DB-34 | Chris's AI | **Progress view.** Show recent completed periods and one agreed progress metric. Give users enough context to understand how it is counted and check display for new members with limited history. | DB-33 | [Draft #51](https://github.com/DavidRuffalo/Daily-Bread/pull/51) |
 
 ## Proposed next feature
+
+Start with **Today**, a personal daily routine, then add the group
+prayer board as the next shared feature. The prototype already has a
+four-part Today checklist, a daily completion count, a streak, and a
+28-day Challenges history. [Prototype reference](prototypes.md)
+
+**First release.** Let a member mark prayer, Scripture reading, and
+reflection as done, undo an accidental mark, and see today's progress
+and the last seven days. Keep the group check-in shortcut and show its
+completion from an actual post. Group check-in schedules keep their own
+weekly progress, and the personal routine stays private to the account.
+Use an account time zone so the displayed day agrees across devices.
+
+**Progress.** Start with the completed tasks and days people can see.
+Once the checklist is reliable, add an optional prayer or Scripture
+challenge that counts days completed since joining. Leave room for a
+missed day. When the prayer board is connected, “I prayed” can complete
+the same daily prayer item once.
+
+**Work split.** David can design the personal day, storage, and access
+tests in DB-59. Chris can build and test the Today screen with fixtures
+in DB-60 alongside release review. Use DB-61 for the first challenge.
+
+## Proposed group prayer board
 
 Build a group prayer board after the check-in release, with fixture UI and
 database design able to proceed during review. The prototype's Today page
