@@ -222,7 +222,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
               filter={filter} onFilterChange={changeFilter}
               hasOlder={hasOlder} loadingOlder={loadingOlder} olderLoadError={olderLoadError} onLoadOlder={loadOlder} />
           </ContentCard>
-          <GroupMemberRoster groupId={group.id} />
+          <GroupMemberRoster groupId={group.id} isOwner={isOwner} />
         </Stack>
         {isOwner && (
           <Box sx={{ gridArea: 'settings' }}>

@@ -35,11 +35,14 @@ function authSession() {
 
 async function useFixture(context, appOrigin, {
   joined = true, owner = false, weekly = false, history = [], legacyHistory = false,
-  failProgressOnce = false, failSupportOnce = false,
+  failProgressOnce = false, failSupportOnce = false, memberRemoval = false,
 } = {}) {
-  const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
+  const requests = { joins: 0, posts: 0, weeklyPosts: 0, removals: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
   const joinedAt = '2026-11-05T14:20:00.123456+00:00'
+  const memberId = '11000000-0000-4000-a000-000000000003'
+  let memberJoinedAt = joinedAt
+  let hasMember = true
   const period = { opens_at: '2026-11-30T00:00:00Z', closes_at: '2026-12-07T00:00:00Z', time_zone: 'UTC' }
   let view = {
     can_manage: owner, state: weekly ? 'open' : 'unscheduled', time_zone: weekly ? 'UTC' : null,
@@ -159,6 +162,26 @@ async function useFixture(context, appOrigin, {
         joined = false
         break
       }
+      case 'list_group_members_for_owner':
+        assert.ok(owner)
+        assert.equal(route.request().postDataJSON().target_group_id, groupId)
+        if (!memberRemoval) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
+        data = [{ display_name: 'Group owner', role: 'owner', is_you: true, member_id: null, joined_at: null }]
+        if (hasMember) data.push({ display_name: 'Casey', role: 'member', is_you: false, member_id: memberId, joined_at: memberJoinedAt })
+        break
+      case 'remove_group_member':
+        assert.ok(owner && memberRemoval)
+        assert.deepEqual(route.request().postDataJSON(), {
+          target_group_id: groupId, target_member_id: memberId, expected_joined_at: memberJoinedAt,
+        })
+        requests.removals += 1
+        if (requests.removals === 1) {
+          memberJoinedAt = '2026-11-05T14:20:00.123457+00:00'
+          return route.fulfill({ status: 409, headers: cors, json: { code: 'PT409', details: 'group_membership_changed' } })
+        }
+        data = hasMember
+        hasMember = false
+        break
       case 'list_group_members':
         data = [
           { display_name: 'Group owner', role: 'owner', is_you: owner },
@@ -375,6 +398,7 @@ try {
 
     const roster = page.getByRole('region', { name: 'Members' })
     await roster.getByText('Group member (you)').waitFor()
+    assert.equal(await roster.getByRole('button', { name: /^Remove/ }).count(), 0)
     await page.getByRole('button', { name: 'Leave group', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Leave this group' }).click()
     await page.getByRole('heading', { name: 'My groups' }).waitFor()
@@ -404,6 +428,9 @@ try {
     await weekly.getByRole('button', { name: 'Cancel weekly start' }).click()
     await weekly.getByText('Weekly check-ins are paused.').waitFor()
     await progress.getByText('Your completed weeks will appear here.').waitFor()
+    const roster = page.getByRole('region', { name: 'Members' })
+    await roster.getByText('Group owner (you)').waitFor()
+    assert.equal(await roster.getByRole('button', { name: /^Remove/ }).count(), 0)
     await jumpToSection(page, 'Settings', 'settings-heading')
     const rename = page.getByRole('form', { name: 'Rename group' })
     await enter(rename.getByLabel(/Group name/), 'Wednesday readers')
@@ -415,6 +442,56 @@ try {
     console.log('Passed owner scheduling, empty progress and retry, pausing, and renaming.')
   } finally {
     await weeklyOwner.close()
+  }
+
+  const removalOwner = await browser.newContext({ viewport: { width: 320, height: 667 } })
+  try {
+    const { requests, errors } = await useFixture(removalOwner, origin, {
+      owner: true, memberRemoval: true, history: [{
+        id: '44000000-0000-4000-a000-000000000025',
+        group_id: groupId, user_id: '11000000-0000-4000-a000-000000000003', author_name: 'Casey',
+        note: 'Check-in Casey posted before removal', status: 'on_track', prompt: question,
+        created_at: '2026-11-24T12:00:00Z',
+      }],
+    })
+    const page = await removalOwner.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app + 'groups/' + groupId)
+    await signIn(page)
+    const roster = page.getByRole('region', { name: 'Members' })
+    const remove = roster.getByRole('button', { name: 'Remove Casey', exact: true })
+    await jumpToSection(page, 'Members', 'group-members-heading')
+    await remove.click()
+    const dialog = page.getByRole('dialog', { name: 'Remove Casey?' })
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(requests.removals, 0)
+
+    await remove.click()
+    const confirm = dialog.getByRole('button', { name: 'Remove member', exact: true })
+    await confirm.click()
+    await dialog.getByText(/This membership changed/).waitFor()
+    assert.equal(await confirm.isDisabled(), true)
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+
+    await remove.click()
+    await confirm.click()
+    await roster.getByText('Casey was removed from the group.').waitFor()
+    await page.waitForFunction(() => document.activeElement?.id === 'group-members-heading')
+    await remove.waitFor({ state: 'hidden' })
+    await roster.getByText('Group owner (you)').waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    assert.equal(requests.removals, 2)
+    await page.reload()
+    await roster.getByText('Group owner (you)').waitFor()
+    assert.equal(await remove.count(), 0)
+    const feed = page.getByRole('region', { name: 'Recent check-ins' })
+    await feed.getByText('Check-in Casey posted before removal').waitFor()
+    assert.deepEqual(errors, [])
+    console.log('Passed owner removal confirmation, stale membership recovery, and retained history.')
+  } finally {
+    await removalOwner.close()
   }
 
   const weeklyMember = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', timezoneId: 'UTC' })

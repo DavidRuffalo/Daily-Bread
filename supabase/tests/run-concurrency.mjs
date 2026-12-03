@@ -146,6 +146,37 @@ try {
   assert.equal(adHoc, 1, 'legacy ad hoc record survives the upgrade')
   assert.equal(weekly, 2, 'there is one weekly answer per participating member')
   console.log('Passed concurrent weekly submissions, exact retries, and concurrent schedule edits.')
+
+  const { rows: [{ joinedAt }] } = await admin.query(
+    'select joined_at::text as "joinedAt" from public.group_members where group_id = $1 and user_id = $2',
+    [group, member],
+  )
+  const beforeRemoval = 'dd00000e-0000-4000-8000-000000000040'
+  const afterRemoval = 'dd00000e-0000-4000-8000-000000000041'
+  const remove = (client) => client.query('select public.remove_group_member($1, $2, $3) as removed', [group, member, joinedAt])
+  const post = (client, id) => client.query(
+    "select public.submit_check_in($1, $2, 'on_track', 'Concurrent membership fixture')",
+    [group, id],
+  )
+
+  await asMember(first, member)
+  await asMember(second, owner)
+  await post(first, beforeRemoval)
+  const waitingRemoval = await finishRace(() => remove(second))
+  assert.ifError(waitingRemoval.error)
+  assert.equal(waitingRemoval.value.rows[0].removed, true)
+
+  await asMember(first, owner)
+  await asMember(second, member)
+  assert.equal((await remove(first)).rows[0].removed, true)
+  const waitingPost = await finishRace(() => post(second, afterRemoval))
+  assert.equal(waitingPost.error?.code, '42501', 'a post that waits for a removal must recheck membership')
+  const savedPosts = await admin.query(
+    'select id from public.check_ins where id in ($1, $2)',
+    [beforeRemoval, afterRemoval],
+  )
+  assert.deepEqual(savedPosts.rows, [{ id: beforeRemoval }], 'only the pre-removal post is saved')
+  console.log('Passed concurrent member removal and posting in both lock orders.')
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
