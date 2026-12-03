@@ -37,7 +37,7 @@ async function useFixture(context, appOrigin, {
   joined = true, owner = false, weekly = false, history = [], legacyHistory = false, additionalGroups = [],
   failProgressOnce = false, failSupportOnce = false, memberRemoval = false,
   failExportOnce = false, expireExportMembership = false,
-  todayRoutine = false,
+  todayRoutine = false, scriptureChallenge = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0, removals: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
@@ -60,6 +60,13 @@ async function useFixture(context, appOrigin, {
   let routineDay = '2026-12-02'
   const routineDays = new Map([['2026-12-01', ['read']]])
   let routineWriteFailed = false
+  let challengeJoinedOn = null
+  let challengeWriteFailed = false
+  function challengeSnapshot() {
+    const completedDays = challengeJoinedOn ? [...routineDays.entries()].filter(([day, habits]) =>
+      day >= challengeJoinedOn && day <= routineDay && habits.includes('read')).length : 0
+    return { joined_on: challengeJoinedOn, completed_days: completedDays }
+  }
   function routineSnapshot() {
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(routineDay)
@@ -126,6 +133,22 @@ async function useFixture(context, appOrigin, {
         else habits.delete(change.habit_key)
         routineDays.set(routineDay, [...habits])
         data = routineSnapshot()
+        break
+      }
+      case 'get_scripture_challenge':
+        if (!scriptureChallenge) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
+        data = challengeSnapshot()
+        break
+      case 'set_scripture_challenge': {
+        assert.ok(scriptureChallenge)
+        const change = route.request().postDataJSON()
+        assert.equal(change.expected_day, routineDay)
+        if (!challengeWriteFailed) {
+          challengeWriteFailed = true
+          return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture enrollment failed' } })
+        }
+        challengeJoinedOn = change.joined ? (challengeJoinedOn ?? routineDay) : null
+        data = challengeSnapshot()
         break
       }
       case 'groups': {
@@ -470,7 +493,7 @@ try {
 
   const routineContext = await browser.newContext({ viewport: { width: 320, height: 667 }, timezoneId: 'America/Chicago', locale: 'en-US' })
   try {
-    const { errors } = await useFixture(routineContext, origin, { todayRoutine: true })
+    const { errors } = await useFixture(routineContext, origin, { todayRoutine: true, scriptureChallenge: true })
     const page = await routineContext.newPage()
     page.setDefaultTimeout(10000)
     await page.goto(app + 'today')
@@ -494,10 +517,23 @@ try {
     assert.equal(await pray.evaluate((input) => document.activeElement === input), true)
     await read.click()
     await page.getByText('2 of 3 complete', { exact: true }).waitFor()
+    const challenge = page.getByRole('region', { name: 'Seven days of Scripture' })
+    const joinChallenge = challenge.getByRole('button', { name: 'Join challenge' })
+    await joinChallenge.click()
+    await challenge.getByText('Unable to confirm the challenge change. Try again.').waitFor()
+    await joinChallenge.click()
+    await challenge.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    await page.waitForFunction(() => document.activeElement?.id === 'scripture-challenge-heading')
+
     await page.reload()
     await page.getByText('2 of 3 complete', { exact: true }).waitFor()
     assert.equal(await pray.isChecked(), true)
     assert.equal(await read.isChecked(), true)
+    await challenge.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    await read.click()
+    await challenge.getByText('0 of 7 reading days', { exact: true }).waitFor()
+    await read.click()
+    await challenge.getByText('1 of 7 reading days', { exact: true }).waitFor()
     await pray.click()
     await page.getByText('1 of 3 complete', { exact: true }).waitFor()
 
@@ -506,8 +542,19 @@ try {
     await page.getByText('0 of 3 complete', { exact: true }).waitFor()
     await history.getByRole('listitem', { name: 'December 2, 2026, 1 of 3 complete' }).waitFor()
     await history.getByRole('listitem', { name: 'December 3, 2026, 0 of 3 complete' }).waitFor()
+    await challenge.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    await challenge.getByRole('button', { name: 'Leave challenge' }).click()
+    const confirmLeave = page.getByRole('dialog', { name: 'Leave this challenge?' })
+    await confirmLeave.getByRole('button', { name: 'Cancel' }).click()
+    await challenge.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    await challenge.getByRole('button', { name: 'Leave challenge' }).click()
+    await confirmLeave.getByRole('button', { name: 'Leave challenge' }).click()
+    await joinChallenge.waitFor()
+    await history.getByRole('listitem', { name: 'December 2, 2026, 1 of 3 complete' }).waitFor()
+    await joinChallenge.click()
+    await challenge.getByText('0 of 7 reading days', { exact: true }).waitFor()
     assert.deepEqual(errors, [])
-    console.log('Passed private Today routine, save and undo, reload, and a midnight rollover.')
+    console.log('Passed Today saves, reload and rollover, plus Scripture challenge join, progress, leave, and rejoin.')
   } finally {
     await routineContext.close()
   }

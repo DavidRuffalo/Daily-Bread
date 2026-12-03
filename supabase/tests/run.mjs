@@ -20,6 +20,7 @@ async function verifyRollback(db) {
     union all select 'public.group_invites' where exists (select 1 from public.group_invites)
     union all select 'public.check_ins' where exists (select 1 from public.check_ins)
     union all select 'public.daily_habit_completions' where exists (select 1 from public.daily_habit_completions)
+    union all select 'public.daily_challenge_enrollments' where exists (select 1 from public.daily_challenge_enrollments)
   `)
   if (rows.length) {
     throw new Error(`Fixture rows remain after the suite: ${rows.map((row) => row.table_name).join(', ')}`)

@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ContentCard from '../components/layout/ContentCard'
 import PageHeading from '../components/layout/PageHeading'
+import ScriptureChallenge from '../components/today/ScriptureChallenge'
 import { useTodayRoutine } from '../hooks/useTodayRoutine'
 
 const habits = [
@@ -83,6 +84,7 @@ export default function TodayPage() {
           </ContentCard>
         </Box>
       )}
+      {routine && <ScriptureChallenge day={routine.day} readToday={completed.includes('read')} refreshToday={refresh} />}
       <ContentCard>
         <Stack component="section" aria-labelledby="today-group-heading" spacing={1} sx={{ alignItems: 'flex-start' }}>
           <Typography id="today-group-heading" component="h2" variant="h6">Group check-in</Typography>

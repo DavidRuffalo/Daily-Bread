@@ -192,6 +192,18 @@ try {
   assert.ifError(secondHabit.error)
   assert.deepEqual(secondHabit.value.rows[0].routine.days.at(-1).habits, ['pray', 'read'])
   console.log('Passed concurrent Today writes with a snapshot that includes both habits.')
+
+  const joinChallenge = (client) => client.query(
+    'select public.set_scripture_challenge($1, true) as challenge', [routineDay],
+  )
+  await asMember(first, owner)
+  await asMember(second, owner)
+  const enrollment = (await joinChallenge(first)).rows[0].challenge
+  const repeatedJoin = await finishRace(() => joinChallenge(second))
+  assert.ifError(repeatedJoin.error)
+  assert.deepEqual(repeatedJoin.value.rows[0].challenge, enrollment)
+  assert.deepEqual(enrollment, { joined_on: routineDay, completed_days: 1 })
+  console.log('Passed concurrent Scripture challenge enrollment with one start date.')
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
