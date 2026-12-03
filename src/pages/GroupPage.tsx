@@ -202,7 +202,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
           </Button>
         ))}
       </Stack>
-      <Box sx={gridSx(isOwner)}>
+      <Box sx={{ ...gridSx(isOwner), isolation: 'isolate' }}>
         <Stack sx={{ gridArea: 'checkin' }} spacing={2}>
           <ContentCard>
             <Stack spacing={2}>

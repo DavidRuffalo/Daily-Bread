@@ -263,6 +263,25 @@ async function jumpToSection(page, label, headingId) {
   await assertHeadingVisible(page, headingId)
 }
 
+async function assertShortcutBarCoversLabel(label) {
+  const result = await label.evaluate((fieldLabel) => {
+    const nav = document.querySelector('nav[aria-label="Group sections"]')
+    const labelBox = fieldLabel.getBoundingClientRect()
+    const navBox = nav.getBoundingClientRect()
+    window.scrollBy(0, labelBox.top + labelBox.height / 2 - (navBox.top + navBox.height / 2))
+    const field = fieldLabel.getBoundingClientRect()
+    const bar = nav.getBoundingClientRect()
+    const x = field.left + field.width / 2
+    const y = field.top + field.height / 2
+    return {
+      overlaps: x >= bar.left && x < bar.right && y >= bar.top && y < bar.bottom,
+      covered: nav.contains(document.elementFromPoint(x, y)),
+    }
+  })
+  assert.equal(result.overlaps, true, 'The test must scroll the field label behind the shortcuts')
+  assert.equal(result.covered, true, 'The shortcut bar should cover the field label while scrolling')
+}
+
 let server
 let browser
 try {
@@ -406,6 +425,13 @@ try {
     await progress.getByText('Your completed weeks will appear here.').waitFor()
     await jumpToSection(page, 'Settings', 'settings-heading')
     const rename = page.getByRole('form', { name: 'Rename group' })
+    await page.setViewportSize({ width: 435, height: 520 })
+    await jumpToSection(page, 'Check in', 'check-in-heading')
+    const checkIn = page.locator('#check-in-form')
+    await checkIn.getByLabel('Your update').focus()
+    await assertShortcutBarCoversLabel(checkIn.locator('label').filter({ hasText: 'Your update' }))
+    await jumpToSection(page, 'Settings', 'settings-heading')
+    await assertShortcutBarCoversLabel(rename.locator('label'))
     await enter(rename.getByLabel(/Group name/), 'Wednesday readers')
     await rename.getByRole('button', { name: 'Save group name' }).click()
     await page.getByRole('heading', { name: 'Wednesday readers', exact: true }).waitFor()
