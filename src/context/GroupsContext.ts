@@ -11,6 +11,8 @@ export type GroupsState = {
   groups: Group[]
   loading: boolean
   loadError: string
+  pinnedGroupIds: ReadonlySet<string>
+  toggleGroupPin: (groupId: string) => void
   reload: () => void
   addGroup: (group: Group) => void
   updateGroupName: (id: string, name: string) => void

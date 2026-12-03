@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { GroupsContext, type Group } from '../context/GroupsContext'
+import { usePinnedGroups } from '../hooks/usePinnedGroups'
 import { supabase } from '../lib/supabase'
 
 // Loads the signed-in user's groups once and shares them (see GroupsContext).
@@ -9,6 +10,7 @@ export default function GroupsProvider({ userId, children }: { userId: string; c
   const [loading, setLoading] = useState(true)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [loadError, setLoadError] = useState('')
+  const { pinnedGroupIds, toggleGroupPin } = usePinnedGroups(userId)
 
   useEffect(() => {
     let ignore = false
@@ -56,9 +58,10 @@ export default function GroupsProvider({ userId, children }: { userId: string; c
     reload()
   }, [reload])
 
-  const value = useMemo(
-    () => ({ groups, loading, loadError, reload, addGroup, updateGroupName }),
-    [groups, loading, loadError, reload, addGroup, updateGroupName],
-  )
+  const value = useMemo(() => {
+    const orderedGroups = [...groups].sort((left, right) =>
+      Number(pinnedGroupIds.has(right.id)) - Number(pinnedGroupIds.has(left.id)))
+    return { groups: orderedGroups, loading, loadError, pinnedGroupIds, toggleGroupPin, reload, addGroup, updateGroupName }
+  }, [groups, loading, loadError, pinnedGroupIds, toggleGroupPin, reload, addGroup, updateGroupName])
   return <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>
 }

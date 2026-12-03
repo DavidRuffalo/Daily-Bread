@@ -34,7 +34,7 @@ function authSession() {
 }
 
 async function useFixture(context, appOrigin, {
-  joined = true, owner = false, weekly = false, history = [], legacyHistory = false,
+  joined = true, owner = false, weekly = false, history = [], legacyHistory = false, additionalGroups = [],
   failProgressOnce = false, failSupportOnce = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
@@ -76,11 +76,14 @@ async function useFixture(context, appOrigin, {
       case 'user':
         data = account
         break
-      case 'groups':
+      case 'groups': {
+        const groups = joined ? [fixtureGroup, ...additionalGroups] : additionalGroups
+        const selectedId = url.searchParams.get('id')
         data = url.searchParams.get('select') === 'check_in_prompt'
           ? { check_in_prompt: question }
-          : joined ? [fixtureGroup] : []
+          : selectedId ? groups.filter((item) => 'eq.' + item.id === selectedId) : groups
         break
+      }
       case 'group_check_in_history':
       case 'check_ins': {
         if (url.searchParams.get('select') === 'weekly_opens_at,weekly_time_zone') {
@@ -350,6 +353,69 @@ try {
     await recovery.close()
   }
 
+  const dashboardContext = await browser.newContext({ viewport: { width: 320, height: 667 } })
+  try {
+    const olderGroup = { ...group, id: '22000000-0000-4000-a000-000000000002', name: 'Evening Readers',
+      created_at: '2026-11-04T00:00:00Z' }
+    await dashboardContext.addInitScript((key) => localStorage.setItem(key, '1'),
+      `daily-bread.pinned-group.${ownerId}.${olderGroup.id}`)
+    const { errors } = await useFixture(dashboardContext, origin, { additionalGroups: [olderGroup] })
+    const page = await dashboardContext.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app)
+    await signIn(page)
+    const dashboard = page.getByRole('region', { name: 'My groups' })
+    const headings = dashboard.getByRole('heading', { level: 2 })
+    const search = dashboard.getByRole('searchbox', { name: 'Search groups' })
+    const pin = dashboard.getByRole('button', { name: 'Pin Evening Readers' })
+    await pin.waitFor()
+    assert.equal(await pin.getAttribute('aria-pressed'), 'false', 'Pins belong to the signed-in account')
+    assert.deepEqual(await headings.allTextContents(), [groupName, olderGroup.name])
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+
+    await search.fill('  eVeNiNG  ')
+    await dashboard.getByRole('heading', { name: groupName, exact: true }).waitFor({ state: 'hidden' })
+    assert.deepEqual(await headings.allTextContents(), [olderGroup.name])
+    await search.fill('a group that does not exist')
+    await dashboard.getByText('No groups match your search.').waitFor()
+    await dashboard.getByRole('button', { name: 'Clear search' }).click()
+    assert.equal(await search.evaluate((input) => document.activeElement === input), true)
+    await dashboard.getByRole('heading', { name: groupName, exact: true }).waitFor()
+
+    await pin.focus()
+    await page.keyboard.press('Space')
+    await dashboard.getByRole('button', { name: 'Pin Evening Readers', pressed: true }).waitFor()
+    assert.deepEqual(await headings.allTextContents(), [olderGroup.name, groupName])
+    assert.equal(await pin.evaluate((button) => document.activeElement === button), true)
+
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    const navigation = page.getByRole('navigation', { name: 'Main' })
+    await navigation.getByRole('link', { name: olderGroup.name }).waitFor()
+    assert.deepEqual(await navigation.getByRole('link').evaluateAll((links) => links.slice(1).map((link) => link.pathname)),
+      [base + 'groups/' + olderGroup.id, base + 'groups/' + groupId])
+    await page.keyboard.press('Escape')
+    assert.equal(new URL(page.url()).pathname, base)
+    const reload = await page.reload()
+    assert.equal(reload.status(), 200)
+    await dashboard.getByRole('button', { name: 'Pin Evening Readers', pressed: true }).waitFor()
+    assert.deepEqual(await headings.allTextContents(), [olderGroup.name, groupName])
+
+    const anotherTab = await dashboardContext.newPage()
+    await anotherTab.goto(app)
+    const pinInOtherTab = anotherTab.getByRole('button', { name: 'Pin Evening Readers', pressed: true })
+    await pinInOtherTab.focus()
+    await anotherTab.keyboard.press('Space')
+    await anotherTab.getByRole('button', { name: 'Pin Evening Readers', pressed: false }).waitFor()
+    assert.equal(await anotherTab.getByRole('button', { name: 'Pin Evening Readers' })
+      .evaluate((button) => document.activeElement === button), true)
+    await dashboard.getByRole('button', { name: 'Pin Evening Readers', pressed: false }).waitFor()
+    assert.deepEqual(await headings.allTextContents(), [groupName, olderGroup.name])
+    assert.deepEqual(errors, [])
+    console.log('Passed mobile group search, account-scoped pins, dashboard and drawer order, and cross-tab updates.')
+  } finally {
+    await dashboardContext.close()
+  }
+
   const mobile = await browser.newContext({ viewport: { width: 320, height: 667 } })
   try {
     const { requests, errors } = await useFixture(mobile, origin, { joined: false })
@@ -599,7 +665,7 @@ try {
     }
   }
 } catch (error) {
-  console.error(error.message)
+  console.error(error)
   process.exitCode = 1
 } finally {
   await browser?.close()
