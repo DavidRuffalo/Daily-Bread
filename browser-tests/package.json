@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node smoke.mjs"
+    "test": "node smoke.mjs",
+    "test:local": "node local.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.2"

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { setTimeout } from 'node:timers/promises'
 import pg from 'pg'
+import { runRedesignRaces } from './concurrency-redesign.mjs'
 
 const { Client } = pg
 const supabase = new URL('../', import.meta.url)
@@ -146,6 +147,7 @@ try {
   assert.equal(adHoc, 1, 'legacy ad hoc record survives the upgrade')
   assert.equal(weekly, 2, 'there is one weekly answer per participating member')
   console.log('Passed concurrent weekly submissions, exact retries, and concurrent schedule edits.')
+  await runRedesignRaces({ connectionString, admin, first, second, asMember, waitForBlocking })
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
