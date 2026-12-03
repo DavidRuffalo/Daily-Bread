@@ -153,6 +153,39 @@ covers signed-in verification and the hosted migration history.
 | DB-33 | David's AI | **Progress calculation.** Define completion rate and streak rules for skipped, paused, and future periods. Add verified member-level calculations that respect group access. | DB-19, DB-21 | Completed-week count in [draft #51](https://github.com/DavidRuffalo/Daily-Bread/pull/51). Eligibility rules in DB-49. |
 | DB-34 | Chris's AI | **Progress view.** Show recent completed periods and one agreed progress metric. Give users enough context to understand how it is counted and check display for new members with limited history. | DB-33 | [Draft #51](https://github.com/DavidRuffalo/Daily-Bread/pull/51) |
 
+## Proposed next feature
+
+Build a group prayer board after the check-in release, with fixture UI and
+database design able to proceed during review. The prototype's Today page
+links reading Scripture, praying, checking in, and reflecting. The prayer
+board gives groups a shared activity within that routine. The ZIP contains
+a working board and the approved spatial design. [Prototype reference](prototypes.md)
+
+**First release.** A member can post a named request to one group and see
+who can read it before sharing. Other members can record “I prayed” with
+one count per person. The author can add an update, mark it answered, or
+withdraw it. Agree on the owner's moderation controls before enabling
+posting. Use the prototype's colored cards and show full request text
+on the cards. Keep a readable phone layout and keyboard navigation.
+
+**Acceptance.** Use two groups and verify server access for the author,
+another group member, a member of the other group, a signed-out visitor,
+and a removed member. A repeated prayer action preserves the same count.
+Author updates and answered status survive a refresh, and a withdrawn
+request clears from the group board.
+
+**Work split.** David can draft the membership rules, data model, and SQL
+tests under DB-41. Chris can review the release stack and build a sample
+card and composer under DB-42 with synthetic requests. The first group
+board uses the existing membership model. A general message board can
+reuse the agreed patterns later.
+
+**Follow-ups.** Revisit the spatial canvas, mini-map, encouragement, and
+a Today shortcut once the shared flow is proven. Anonymous posting,
+private and owner-only audiences, and community-wide requests each need
+their own access and moderation decisions. Keep the submission review
+moving alongside this proposal.
+
 ## Later product work
 
 Both maintainers choose which of these to start after recurring check-ins.
@@ -167,8 +200,8 @@ building the API and UI.
 | DB-38 | Chris's AI | **Reminder delivery checks.** Verify a controlled inbox receives one email, its link opens the intended check-in, and opting out stops future reminders. Record the delivery environment. | DB-36, DB-37 | Queued |
 | DB-39 | David's AI | **Group message board API.** Define posting and moderation rights for an asynchronous group board. Verify members can read and post within their own groups and cross-group requests are denied. | DB-25 | Needs audience and moderation agreement |
 | DB-40 | Chris's AI | **Group message board UI.** Build a list and composer for group posts. Verify loading, retry, empty states, and role-appropriate moderation controls. | DB-39 | Queued |
-| DB-41 | David's AI | **Prayer board visibility.** Define who can read group, admin-only, and private requests. Implement and test access for each agreed scope before enabling posting. Revisit community-wide sharing after DB-43. | DB-39 | Needs privacy agreement |
-| DB-42 | Chris's AI | **Prayer board UI.** Make the selected audience clear before posting. Verify each role sees the requests it can access and gets clear feedback when changing visibility. | DB-41 | Queued |
+| DB-41 | David's AI | **Prayer board visibility.** Start by reviewing access for a single group's board. Implement and test each approved audience before enabling it. Revisit community-wide sharing after DB-43. | DB-25 and first-release privacy agreement | Proposed |
+| DB-42 | Chris's AI | **Prayer board UI.** Use fixtures for the request cards, composer, prayer count, and author updates. Show the audience before sharing and verify each role sees only requests it can access. | Sample UI can start in parallel with DB-41 | Proposed |
 | DB-43 | David's AI | **Communities and additional roles.** Define how multiple groups fit in a community, which powers a co-admin has, and how existing groups migrate. Verify permissions across two communities. | DB-25, DB-29. Requires a product decision. | Needs product agreement |
 | DB-44 | Chris's AI | **Community navigation and admin controls.** Sketch the group switcher and role flows, then build the agreed UI after the community contract is stable. Verify navigation and role changes across two communities. | DB-43 | Queued |
 

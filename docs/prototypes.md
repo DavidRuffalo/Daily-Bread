@@ -2,7 +2,15 @@
 
 [Original Daily Bread demo](https://chatgpt.com/share/6ad3bc51-04bc-83ea-86df-3d5e6518d7ec)
 
-David's source export, `Daily-Bread-VS-Code.zip`, contains two visual references under `daily-bread-demo/reference/`. The design-system image (`original-design-system.png`) shows Today-first and community-first home options. The UX collage (`original-ux-collage.png`) includes desktop and phone views of the group check-in. The working demo opens on Today and stores sample activity in the browser.
+David's source export, `Daily-Bread-VS-Code.zip`, contains the original design references under `daily-bread-demo/reference/`. The design-system image (`original-design-system.png`) shows Today-first and community-first home options. The UX collage (`original-ux-collage.png`) includes desktop and phone views of the group check-in. The working demo opens on Today and stores sample activity in the browser.
+
+The ZIP also contains `reference/approved-prayer-board.html` and a working
+`/prayers` route using `components/daily-bread/prayer-board.tsx`. It includes
+colored notes with full requests, group filters, one prayer count per person,
+author updates, answered requests, and a movable overview map. Its sample
+sharing and roles are stored locally in the browser. The proposed group board
+uses these interactions as a reference and applies access rules in Supabase.
+[Prayer board proposal](parallel-backlog.md#proposed-next-feature)
 
 ## Using the prototype in a feature PR
 
