@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -146,6 +146,26 @@ function GroupDashboard({ group, userId, onNameChange }: {
     hasOlder, loadingOlder, olderLoadError, loadOlder,
   } = useGroupCheckIns(group.id, userId)
   const [questionSaved, setQuestionSaved] = useState(false)
+  const dashboard = useRef<HTMLDivElement>(null)
+  const sectionNav = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const page = dashboard.current
+    const nav = sectionNav.current
+    const header = document.getElementById('app-top-bar')
+    if (!page || !nav || !header) return
+
+    const updateOffsets = () => {
+      page.style.setProperty('--group-header-height', `${header.getBoundingClientRect().height}px`)
+      page.style.setProperty('--group-nav-height', `${nav.getBoundingClientRect().height}px`)
+    }
+
+    updateOffsets()
+    const observer = new ResizeObserver(updateOffsets)
+    observer.observe(header)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [])
 
   // Arriving from a group tile's Check in button: jump to the check-in form.
   const location = useLocation()
@@ -160,13 +180,21 @@ function GroupDashboard({ group, userId, onNameChange }: {
   const sections = isOwner ? [...groupSections, settingsSection] : groupSections
 
   return (
-    <Stack spacing={2} sx={{ '& [data-group-section]': { scrollMarginBlockStart: '80px', outlineOffset: 4 } }}>
+    <Stack ref={dashboard} spacing={2} sx={{
+      '& :where([tabindex], button, a, input, textarea, select):not(nav *)': {
+        scrollMarginBlockStart: 'calc(var(--group-header-height, 65px) + var(--group-nav-height, 53px) + 12px)',
+      },
+      '& [data-group-section]': { outlineOffset: 4 },
+    }}>
       <PageHeading title={group.name} />
       <Box>
         <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
       </Box>
-      <Stack component="nav" aria-label="Group sections" direction="row" useFlexGap spacing={0.5}
-        sx={{ flexWrap: 'wrap' }}>
+      <Stack ref={sectionNav} component="nav" aria-label="Group sections" direction="row" useFlexGap spacing={0.5}
+        sx={{
+          flexWrap: 'wrap', position: 'sticky', top: 'var(--group-header-height, 65px)', zIndex: 1,
+          bgcolor: 'background.default', borderBottom: 1, borderColor: 'divider', py: 0.5,
+        }}>
         {sections.map(({ headingId, label }) => (
           <Button key={headingId} variant="outlined" size="small" onClick={() => jumpToGroupSection(headingId)}
             sx={{ minHeight: 44, minWidth: 0, px: { xs: 1, sm: 2 } }}>

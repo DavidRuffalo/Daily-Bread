@@ -21,6 +21,7 @@ type Props = {
 export default function TopBar({ title, menuLabel, onMenuClick, email, onSignOut, signingOut }: Props) {
   return (
     <AppBar
+      id="app-top-bar"
       position="fixed"
       color="inherit"
       elevation={0}

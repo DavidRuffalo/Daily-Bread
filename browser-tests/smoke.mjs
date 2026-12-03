@@ -248,8 +248,11 @@ async function signIn(page) {
 async function assertHeadingVisible(page, headingId) {
   assert.equal(await page.locator('#' + headingId).evaluate((heading) => {
     const rect = heading.getBoundingClientRect()
-    return rect.top >= document.querySelector('header').getBoundingClientRect().bottom && rect.bottom <= innerHeight
-  }), true, headingId + ' should be visible below the fixed header')
+    const header = document.getElementById('app-top-bar')
+    const sections = document.querySelector('nav[aria-label="Group sections"]')
+    const blocked = Math.max(header.getBoundingClientRect().bottom, sections.getBoundingClientRect().bottom)
+    return rect.top >= blocked && rect.bottom <= innerHeight
+  }), true, headingId + ' should be visible below the header and section shortcuts')
 }
 
 async function jumpToSection(page, label, headingId) {
@@ -366,6 +369,9 @@ try {
     await jumpToSection(page, 'History', 'feed-heading')
     await jumpToSection(page, 'Check in', 'check-in-heading')
     await jumpToSection(page, 'Members', 'group-members-heading')
+    await page.setViewportSize({ width: 700, height: 340 })
+    await jumpToSection(page, 'History', 'feed-heading')
+    await page.setViewportSize({ width: 320, height: 667 })
 
     const roster = page.getByRole('region', { name: 'Members' })
     await roster.getByText('Group member (you)').waitFor()
@@ -520,6 +526,14 @@ try {
       assert.equal(await feed.getByRole('listitem').count(), 43)
       assert.match(await feed.getByRole('listitem').first().innerText(), /New post while reading history/)
       await jumpToSection(page, 'Members', 'group-members-heading')
+      const sections = page.getByRole('navigation', { name: 'Group sections' })
+      assert.equal(await sections.evaluate((nav) => {
+        const rect = nav.getBoundingClientRect()
+        return rect.top >= document.getElementById('app-top-bar').getBoundingClientRect().bottom && rect.bottom <= innerHeight
+      }), true, 'The group shortcuts should stay visible at the end of a long history')
+      await sections.getByRole('button', { name: 'History', exact: true }).click()
+      await page.waitForFunction(() => document.activeElement?.id === 'feed-heading')
+      await assertHeadingVisible(page, 'feed-heading')
 
       await feed.getByRole('button', { name: 'Refresh' }).click()
       await older.waitFor()
