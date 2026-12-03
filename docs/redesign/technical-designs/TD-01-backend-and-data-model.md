@@ -1,6 +1,6 @@
 # TD-01 — Backend and data model
 
-**Status:** Revision 2, approved 2026-12-03, including the Q4 refinement. Increment 1 (M1–M5) is implemented on `redesign/backend-foundation` and not applied to hosted; see §15 for adjustments. M6–M7 remain design only.
+**Status:** Revision 2, approved 2026-12-03, including the Q4 refinement. M1–M7 are implemented on `redesign/backend-foundation` (increment 2, M6–M7, approved as a local checkpoint on 2026-12-03) and none is applied to hosted; see §15 for adjustments.
 **Base revision:** `main` at `89e2904`. All file paths below refer to this revision.
 **Specification:** `docs/redesign/ux/07-configuration-logic-and-group-composition.md` (frozen, md5 `161dc74f…`).
 **Companion:** [TD-02](TD-02-accountability-and-progress-engine.md) owns time, periods, credit, evaluation, streaks, locking, and the 27-scenario trace. TD-01 defines what is stored and who may touch it; TD-02 defines what it means.
@@ -550,7 +550,7 @@ Pages deploys only the frontend; migrations are never applied automatically [O].
 - **Not a rollback.** Redeploying the old frontend cannot show redesign data, so it is not part of recovery (§10.3).
 - **Cleanup.** Retiring the legacy write RPCs is deferred, because it would also retire existing test suites.
 
-## 9. Migration plan (M1–M5 created; M6–M7 proposed)
+## 9. Migration plan (M1–M7 created; none applied to hosted)
 
 Timestamps are assigned at implementation and must sort after `20261202040000`. Each file is wrapped in `begin; … commit;` [O].
 
@@ -561,10 +561,8 @@ Timestamps are assigned at implementation and must sort after `20261202040000`. 
 | M3 | 1 | `20261203002000_redesign_check_in.sql` | §4.3 and §4.4, the default-version trigger, the H4 backfill |
 | M4 | 1 | `20261203003000_redesign_community.sql` | §4.10 and §4.11 (`goal_id` without its foreign key) |
 | M5 | 1 | `20261203004000_redesign_check_in_rpcs.sql` | `create_group_with_config` and `validate_group_config` (no goals yet), `update_group_settings`, `check_in`, `create_post`, `set_reaction`, pins, `get_group_page` (check-in part), `get_community_feed`, `get_my_groups_overview` |
-| M6 | 2+ | `<ts>_redesign_goals.sql` | §4.5–§4.9, the `featured_goal_id` and `community_posts.goal_id` foreign keys, widget functions |
-| M7 | 2+ | `<ts>_redesign_goal_rpcs.sql` | Goal writes and reads; `create or replace` of the M5 functions to add goals |
-
-TD-06 may split M6 and M7 across further increments.
+| M6 | 2 | `20261203005000_redesign_goals.sql` | §4.5–§4.9, the `featured_goal_id` and `community_posts.goal_id` foreign keys, widget functions |
+| M7 | 2 | `20261203006000_redesign_goal_rpcs.sql` | Goal writes and reads; `create or replace` of the M5 functions to add goals |
 
 **Preflight checks** (read-only; Step A in §10.2):
 - applied versions equal the 13 current files;
@@ -645,7 +643,7 @@ Algorithm, idempotency, and concurrency suites are in TD-02 §14.
 
 **Unchanged:** all 13 existing suites keep passing, because no legacy object changes.
 
-Increment 1 added every suite below except `redesign_personal_goals_access.sql`, which waits for goals. Goal-related rows within the other suites also wait for M6–M7.
+All suites below exist. Shared-goal authority, cross-group ids, arranging and creation with goals are in `redesign_goal_authority.sql`.
 
 | Suite | Covers |
 |---|---|
@@ -695,9 +693,11 @@ Increment 1 added every suite below except `redesign_personal_goals_access.sql`,
 - **H9.** `validate_group_config` plus the table checks make SQL the authority for validation, testable in PGlite. A frontend test runner is not needed for correctness. `get_goal_history` returns data in a renderer-neutral shape. The decision itself belongs to TD-04.
 - **H10.** `icon_key`, `banner_key`, and `banner_focus_y` reference bundled assets. There is no Storage bucket or upload path. Adding uploads later would be an additive change.
 
-## 15. Implementation adjustments (increment 1)
+## 15. Implementation adjustments
 
 None changes approved product behavior.
+
+### 15.1 Increment 1 (M1–M5)
 
 | Area | Adjustment | Reason |
 |---|---|---|
@@ -718,9 +718,40 @@ None changes approved product behavior.
                 "group_threshold": 100, "widgets": ["participation_current"] } }
 ```
 
-- A non-empty `goals` list is rejected (`goals_not_supported`) until M6.
+- `goals` and `featured_goal_id` are described in §15.2.
 - A null value means not provided. In a patch it never resets a setting; send `""` or `[]` to clear a description or the widget selection.
 - Creation errors put the whole `[{path, code}]` list in `detail`. Update errors put the first code in `detail` and the list in `hint`.
 - Further detail keys: `unknown_field`, `invalid_type`, `invalid_patch`, `time_zone_immutable`, `invalid_request`, `invalid_answer`, `invalid_reaction`, `invalid_page`.
 - `check_in` returns `{period_date, credited, source, credited_at, answer}`.
-- `get_group_page` returns empty `goals` and `personal_goals` until M7.
+- `get_group_page` fills `goals` and `personal_goals` from M7 (§15.2).
+
+### 15.2 Increment 2 (M6–M7)
+
+| Area | Adjustment | Reason |
+|---|---|---|
+| Source foreign key | `goals.source_goal_id` is `on delete no action`, not `restrict` | Deleting a group must still cascade through sources and their campaigns |
+| Source definitions | A source with any linked campaign, archived ones included, is no longer a draft | A campaign's totals depend on the source's method and unit |
+| Activity retry | A committed retry succeeds even after the goal is archived | §6.4: the lookup precedes state checks |
+| One-time aggregates | Combined attainment and members meeting targets use current members while a one-time window is open. Once its deadline or archiving passes, they keep the members present at that instant; members who have since left are counted in an unnamed `former` entry | A finished result must not change with later joins or departures (TD-02 §8.4) |
+| Default prompt | A goal without its own prompt shows `How did "<name>" go?` | Records snapshot the prompt that was answered |
+| Existing functions | `private.normalize_group_config` and `private.get_group_page_at` are renamed and wrapped; config, post, and creation views are replaced | M1–M5 files stay unchanged, and configurations without goals keep their creation digest |
+| Shared history | `get_goal_history` accepts only a current member as `user_id` | Former members are not named (Q7) |
+| History limits | Defaults to the last 366 days; at most 1,100 days and 500 records | Bounds the response |
+
+**Goal definition** accepted by `save_goal` (an edit takes any subset) and by each entry of the creation configuration's `goals`:
+
+```json
+{ "kind": "goal", "scope": "shared", "source_goal_id": null, "name": "", "method": "add",
+  "participation": "individual", "rhythm": "weekly", "collective_rhythm": null, "personalized": false,
+  "unit": "miles", "direction": null, "target": 10, "group_threshold": 100, "collective_target": null,
+  "response_mode": "none", "response_prompt": null, "deadline_date": null, "widgets": null }
+```
+
+- `kind` is `goal`, `linked_campaign`, or `independent_campaign`. A linked campaign takes its method and unit from its source.
+- A null value means not provided; `""` clears `response_prompt` or `deadline_date`. Omitted `widgets` take the 07 §6 defaults on creation.
+- Creation configuration entries also need a client `id`, must be shared, and list a linked campaign after its source. `featured_goal_id` names one of them. Their error paths are `goals.N.field`.
+- `kind`, `scope`, and `source_goal_id` never change (`goal_definition_locked`).
+
+**Return values.** `save_goal` and `set_my_goal_target` return the goal item (TD-02 §11). `record_goal_activity` returns `{activity, goal, check_in_credited, achieved_goal_ids}`. `void_goal_activity` returns `{activity_id, voided}`, `archive_goal` returns `{goal_id, archived_at, revision}`, and `arrange_goals` returns the group configuration.
+
+**Errors.** `save_goal` puts the first code in `detail` and the `[{path, code}]` list in `hint`. Further detail keys: `deadline_past`, `invalid_source`, `invalid_featured`, `invalid_member`, `invalid_range`, `invalid_kind`, `invalid_response`, `response_not_accepted`. Saving or recording on an archived goal gives `goal_closed`.

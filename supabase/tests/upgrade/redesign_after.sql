@@ -8,7 +8,8 @@ begin
   assert (
     select count(*) = 6 and bool_and(
       to_jsonb(g) - array['description', 'icon_key', 'banner_key', 'banner_focus_y', 'time_zone',
-        'check_in_widgets', 'personal_goals_allowed', 'config_revision', 'creation_digest']
+        'check_in_widgets', 'personal_goals_allowed', 'config_revision', 'creation_digest',
+        'featured_goal_id']
       = to_jsonb(b))
     from public.groups g join groups_before b using (id)
   ), 'legacy group fields are unchanged';

@@ -10,7 +10,8 @@ declare
 begin
   foreach table_name in array array[
     'group_membership_spans', 'group_check_in_versions', 'check_in_credits',
-    'community_posts', 'community_reactions', 'community_pins'
+    'community_posts', 'community_reactions', 'community_pins', 'goals',
+    'goal_target_versions', 'goal_member_targets', 'goal_activity', 'goal_member_achievements'
   ] loop
     assert (select relrowsecurity from pg_class where oid = ('public.' || table_name)::regclass),
       table_name || ' must have row level security';
@@ -40,7 +41,9 @@ begin
     where n.nspname = 'public' and p.proname in (
       'validate_group_config', 'create_group_with_config', 'update_group_settings',
       'get_group_config', 'check_in', 'create_post', 'set_reaction', 'pin_post', 'unpin_post',
-      'get_group_page', 'get_community_feed', 'get_my_groups_overview')
+      'get_group_page', 'get_community_feed', 'get_my_groups_overview', 'save_goal',
+      'archive_goal', 'arrange_goals', 'set_my_goal_target', 'record_goal_activity',
+      'void_goal_activity', 'get_goal_history')
   loop
     assert fn.prosecdef, fn.proname || ' must be security definer';
     assert 'search_path=""' = any (fn.proconfig), fn.proname || ' must pin its search path';
@@ -48,11 +51,13 @@ begin
     assert has_function_privilege('authenticated', fn.oid, 'execute'),
       'members cannot run ' || fn.proname;
   end loop;
-  assert (select count(*) = 12 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  assert (select count(*) = 19 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname in (
       'validate_group_config', 'create_group_with_config', 'update_group_settings',
       'get_group_config', 'check_in', 'create_post', 'set_reaction', 'pin_post', 'unpin_post',
-      'get_group_page', 'get_community_feed', 'get_my_groups_overview')),
+      'get_group_page', 'get_community_feed', 'get_my_groups_overview', 'save_goal',
+      'archive_goal', 'arrange_goals', 'set_my_goal_target', 'record_goal_activity',
+      'void_goal_activity', 'get_goal_history')),
     'there is exactly one overload of each RPC';
 end;
 $$;
@@ -61,6 +66,8 @@ set local role anon;
 select test.fails('select public.get_group_page(test.id(1))', '42501');
 select test.fails('select public.get_my_groups_overview()', '42501');
 select test.fails('select * from public.community_posts', '42501');
+select test.fails('select * from public.goals', '42501');
+select test.fails('select public.get_goal_history(test.id(1))', '42501');
 reset role;
 
 -- A signed-in role without an identity is refused by every function.

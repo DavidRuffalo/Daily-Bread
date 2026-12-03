@@ -209,13 +209,154 @@ export async function runRedesignRaces({ connectionString, admin, first, second,
     assert.equal(await count('group_members', target), 1)
   }
 
-  const operations = await stress({ connectionString, admin, asMember, today, newGroup, nextId, call })
+  // Goals (TD-02 section 12.2).
+  async function newGoal(group, definition, actor = group.owner) {
+    const id = nextId()
+    await admin.query("select set_config('request.jwt.claim.sub', $1, false)", [actor])
+    await admin.query('select public.save_goal($1, $2, null, $3)', [id, group.id, definition])
+    return id
+  }
+  const record = (goal, id, kind = 'add', amount = 6) => client => call(client,
+    'public.record_goal_activity($1, $2, $3, $4, $5)', [goal, id, today, kind, amount])
+  const complete = (goal, id) => record(goal, id, 'complete', null)
+  const edit = (group, goal, revision, patch) => client => call(client,
+    'public.save_goal($1, $2, $3, $4)', [goal, group.id, revision, patch])
+  const archive = goal => client => call(client, 'public.archive_goal($1, 1)', [goal])
+  const goalRow = async goal => (await admin.query(
+    'select achieved_at, archived_at from public.goals where id = $1', [goal])).rows[0]
+  const celebrations = async goal => Number((await admin.query(
+    'select count(*) from public.community_posts where goal_id = $1', [goal])).rows[0].count)
+  const records = async goal => Number((await admin.query(
+    'select count(*) from public.goal_activity where goal_id = $1', [goal])).rows[0].count)
+
+  const source = { name: 'Source', method: 'add', unit: 'km', rhythm: 'daily', target: 5 }
+  const sprint = (goal, target) => ({
+    name: 'Sprint', kind: 'linked_campaign', source_goal_id: goal, collective_target: target,
+  })
+  const total = { name: 'Total', method: 'add', unit: 'km', participation: 'collective',
+    collective_rhythm: 'one_time', collective_target: 100 }
+
+  // Same-day completions, and the same request twice.
+  group = await newGroup()
+  let goal = await newGoal(group, { name: 'Daily', method: 'complete', rhythm: 'daily' })
+  outcome = await race(group.member, complete(goal, nextId()), group.member, complete(goal, nextId()))
+  assert.equal(outcome.b.error?.detail, 'already_completed')
+  assert.equal(await records(goal), 1)
+  group = await newGroup()
+  goal = await newGoal(group, source)
+  request = nextId()
+  outcome = await race(group.member, record(goal, request), group.member, record(goal, request))
+  assert.ifError(outcome.b.error)
+  assert.equal(outcome.b.value.activity.id, request)
+  assert.equal(await records(goal), 1)
+
+  // A check-in against goal progress: one credit, from the first committer.
+  for (const recordFirst of [false, true]) {
+    group = await newGroup()
+    goal = await newGoal(group, source)
+    const calls = [checkIn(group, nextId()), record(goal, nextId())]
+    if (recordFirst) calls.reverse()
+    outcome = await race(group.member, calls[0], group.member, calls[1])
+    assert.ifError(outcome.b.error)
+    assert.equal(await count('check_in_credits', group,
+      `source = '${recordFirst ? 'goal_activity' : 'check_in'}'`), 1)
+  }
+
+  // Two contributions that only together cross a sprint target celebrate once.
+  for (const reverse of [false, true]) {
+    group = await newGroup()
+    goal = await newGoal(group, source)
+    const campaign = await newGoal(group, sprint(goal, 10))
+    const users = [group.owner, group.member]
+    if (reverse) users.reverse()
+    outcome = await race(users[0], record(goal, nextId()), users[1], record(goal, nextId()))
+    assert.ifError(outcome.b.error)
+    assert.deepEqual(outcome.a.achieved_goal_ids, [])
+    assert.deepEqual(outcome.b.value.achieved_goal_ids, [campaign])
+    assert.equal(await celebrations(campaign), 1)
+  }
+
+  // A contribution against lowering a one-time target: whichever is second attains it.
+  for (const editFirst of [false, true]) {
+    group = await newGroup()
+    goal = await newGoal(group, total)
+    const calls = [
+      [group.member, record(goal, nextId())],
+      [group.owner, edit(group, goal, 1, { collective_target: 5 })],
+    ]
+    if (editFirst) calls.reverse()
+    outcome = await race(...calls[0], ...calls[1])
+    assert.ifError(outcome.b.error)
+    assert.ok((await goalRow(goal)).achieved_at)
+    assert.equal(await celebrations(goal), 1)
+  }
+
+  // Launching a sprint against a source contribution: exact pre-launch exclusion.
+  for (const sprintFirst of [false, true]) {
+    group = await newGroup()
+    goal = await newGoal(group, source)
+    const campaign = nextId()
+    const calls = [
+      [group.member, record(goal, nextId())],
+      [group.owner, client => call(client, 'public.save_goal($1, $2, null, $3)',
+        [campaign, group.id, sprint(goal, 5)])],
+    ]
+    if (sprintFirst) calls.reverse()
+    outcome = await race(...calls[0], ...calls[1])
+    assert.ifError(outcome.b.error)
+    assert.equal(Boolean((await goalRow(campaign)).achieved_at), sprintFirst)
+    assert.equal(await celebrations(campaign), sprintFirst ? 1 : 0)
+  }
+
+  // Archiving a source against its sprint, and against a new sprint.
+  group = await newGroup()
+  goal = await newGoal(group, source)
+  let campaign = await newGoal(group, sprint(goal, 50))
+  outcome = await race(group.owner, archive(campaign), group.owner, archive(goal))
+  assert.ifError(outcome.b.error)
+  for (const archiveFirst of [false, true]) {
+    group = await newGroup()
+    goal = await newGoal(group, source)
+    campaign = nextId()
+    const calls = [
+      client => call(client, 'public.save_goal($1, $2, null, $3)', [campaign, group.id, sprint(goal, 50)]),
+      archive(goal),
+    ]
+    if (archiveFirst) calls.reverse()
+    outcome = await race(group.owner, calls[0], group.owner, calls[1])
+    assert.equal(outcome.b.error?.detail, archiveFirst ? 'invalid_source' : 'goal_has_active_sprint')
+  }
+
+  // Concurrent goal creation with one request ID.
+  for (const name of ['Source', 'Other']) {
+    group = await newGroup()
+    const id = nextId()
+    const create = definition => client => call(client, 'public.save_goal($1, $2, null, $3)',
+      [id, group.id, definition])
+    outcome = await race(group.owner, create(source), group.owner, create({ ...source, name }))
+    if (name === 'Source') assert.ifError(outcome.b.error)
+    else assert.equal(outcome.b.error?.detail, 'request_reused')
+  }
+
+  // Leaving during a goal record.
+  group = await newGroup()
+  goal = await newGoal(group, source)
+  outcome = await race(group.member, record(goal, nextId()), group.member, leave(group))
+  assert.ifError(outcome.b.error)
+  assert.equal(await records(goal), 1)
+  group = await newGroup()
+  goal = await newGoal(group, source)
+  outcome = await race(group.member, leave(group), group.member, record(goal, nextId()))
+  assert.equal(outcome.b.error?.code, '42501')
+  assert.equal(await records(goal), 0)
+
+  const operations = await stress({ connectionString, admin, asMember, today, newGroup, newGoal, nextId, call })
   console.log(`Passed redesign races and ${operations} unscripted concurrent operations without deadlock.`)
 }
 
 // Many connections issuing unrelated writes against one group. Expected refusals
 // are fine; a deadlock, timeout, or unexpected error is not.
-async function stress({ connectionString, admin, asMember, today, newGroup, nextId, call }) {
+async function stress({ connectionString, admin, asMember, today, newGroup, newGoal, nextId, call }) {
   const group = await newGroup()
   const members = [group.member]
   for (let index = 0; index < 4; index += 1) {
@@ -231,6 +372,15 @@ async function stress({ connectionString, admin, asMember, today, newGroup, next
   const posts = [nextId()]
   await admin.query('select public.create_post($1, $2, $3)', [group.id, posts[0], 'Seed'])
 
+  const source = await newGoal(group, {
+    name: 'Busy source', method: 'add', unit: 'km', rhythm: 'weekly', target: 20, personalized: true,
+  })
+  const total = await newGoal(group, {
+    name: 'Busy total', method: 'add', unit: 'km', participation: 'collective',
+    collective_rhythm: 'one_time', collective_target: 1000,
+  })
+  const sprints = []
+
   let performed = 0
   const pick = list => list[Math.floor(Math.random() * list.length)]
 
@@ -238,11 +388,20 @@ async function stress({ connectionString, admin, asMember, today, newGroup, next
     const client = new pg.Client({ connectionString, connectionTimeoutMillis: 3000 })
     await client.connect()
     const owner = user === group.owner
+    const created = []
     const shared = [
       () => call(client, 'public.check_in($1, $2, $3)', [group.id, nextId(), today]),
       () => call(client, 'public.create_post($1, $2, $3)', [group.id, nextId(), 'Busy']),
       () => call(client, 'public.create_post($1, $2, $3, $4)', [group.id, nextId(), 'Reply', pick(posts)]),
       () => call(client, "public.set_reaction($1, 'encourage', $2)", [pick(posts), Math.random() < 0.5]),
+      () => call(client, "public.record_goal_activity($1, $2, $3, 'add', $4)",
+        [pick([source, total]), nextId(), today, pick([1, 5, 20])]),
+      () => call(client, 'public.set_my_goal_target($1, $2)', [source, pick([10, 30])]),
+      async () => {
+        const { records } = await call(client, 'public.get_goal_history($1)', [pick([source, total])])
+        const mine = records.filter(item => item.can_correct)
+        return mine.length && call(client, 'public.void_goal_activity($1)', [pick(mine).id])
+      },
     ]
     const ownerOnly = [
       async () => {
@@ -254,6 +413,19 @@ async function stress({ connectionString, admin, asMember, today, newGroup, next
       () => call(client, 'public.pin_post($1)', [pick(posts)]),
       () => call(client, 'public.unpin_post($1)', [group.id]),
       () => call(client, 'public.set_check_in_prompt($1, $2)', [group.id, pick(['A?', 'B?'])]),
+      async () => {
+        const id = nextId()
+        await call(client, 'public.save_goal($1, $2, null, $3)', [id, group.id,
+          { name: 'Busy sprint', kind: 'linked_campaign', source_goal_id: source, collective_target: pick([5, 50]) }])
+        created.push(id)
+      },
+      () => sprints.length && call(client, 'public.archive_goal($1, 1)', [pick(sprints)]),
+      async () => {
+        const page = await call(client, 'public.get_group_page($1)', [group.id])
+        const goal = page.goals.find(item => item.id === total)
+        return call(client, 'public.save_goal($1, $2, $3, $4)',
+          [total, group.id, goal.revision, { collective_target: pick([50, 500, 2000]) }])
+      },
     ]
     const memberOnly = [
       async () => {
@@ -267,11 +439,13 @@ async function stress({ connectionString, admin, asMember, today, newGroup, next
     ]
     try {
       for (let step = 0; step < 60; step += 1) {
+        created.length = 0
         const operation = pick(owner ? [...shared, ...ownerOnly] : [...shared, ...shared, ...memberOnly])
         await asMember(client, user)
         try {
           await operation()
           await client.query('commit')
+          sprints.push(...created)
         } catch (error) {
           await client.query('rollback')
           const expected = error.code === '42501' || error.code === 'PT409'
@@ -298,5 +472,13 @@ async function stress({ connectionString, admin, asMember, today, newGroup, next
   `, [group.id])
   assert.equal(integrity.open_spans, integrity.memberships, 'every membership has exactly one open span')
   assert.ok(Number(integrity.pending) <= 1, 'at most one pending check-in version')
+  const { rows: broken } = await admin.query(`
+    select g.id from public.goals g
+    left join public.community_posts p on p.goal_id = g.id
+    where g.group_id = $1
+    group by g.id
+    having count(p.id) <> (g.achieved_at is not null)::int
+  `, [group.id])
+  assert.deepEqual(broken, [], 'every attained goal has exactly one celebration')
   return performed
 }

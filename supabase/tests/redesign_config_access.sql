@@ -19,11 +19,13 @@ begin
       'group_threshold', 0, 'widgets', '["participation_current","goal_streak_group"]'::jsonb)));
   assert not (result ->> 'valid')::boolean;
   assert (
-    select count(*) = 11 from jsonb_array_elements(result -> 'errors') e
+    select count(*) = 15 from jsonb_array_elements(result -> 'errors') e
     where (e ->> 'path', e ->> 'code') in (
       ('name', 'invalid_length'), ('description', 'invalid_length'), ('icon_key', 'invalid'),
       ('banner_focus_y', 'out_of_range'), ('personal_goals_allowed', 'invalid_type'),
-      ('surprise', 'unknown_field'), ('goals', 'goals_not_supported'),
+      ('surprise', 'unknown_field'), ('goals.0.id', 'required'), ('goals.0.name', 'required'),
+      ('goals.0.method', 'required'), ('goals.0.rhythm', 'required'),
+      ('goals.0.target', 'required'),
       ('check_in.weekday_mask', 'required'), ('check_in.question', 'question_required'),
       ('check_in.group_threshold', 'out_of_range'),
       ('check_in.widgets', 'incompatible_widgets:goal_streak_group'))

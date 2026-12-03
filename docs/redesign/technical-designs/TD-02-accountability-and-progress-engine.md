@@ -1,6 +1,6 @@
 # TD-02 — Accountability and progress engine
 
-**Status:** Revision 2, approved 2026-12-03. The check-in, period, membership, and community parts are implemented (increment 1); goal evaluation, campaigns, and goal streaks remain design only.
+**Status:** Revision 2, approved 2026-12-03. The check-in, period, membership, and community parts are implemented (increment 1), as are goal evaluation, campaigns, goal streaks, aggregates, and goal read models (increment 2, approved as a local checkpoint on 2026-12-03).
 **Base revision:** `main` at `89e2904`.
 **Specification:** the frozen `docs/redesign/ux/07-configuration-logic-and-group-composition.md`, mainly §3–§5.
 **Companion:** [TD-01](TD-01-backend-and-data-model.md) defines the tables, RPCs, access rules, and idempotency contract (TD-01 §6.4).
@@ -394,6 +394,8 @@ Four eligible members; four checked in and three read.
 | Collective milestone | Collective total ÷ target; the total is kept beyond 100% |
 | Contribution breakdown | One row per current member; former members combined into one unnamed row (Q7) |
 
+For a one-time individual timeline, `E` is the current membership while the window is open, and the membership at the closing instant (deadline or archiving) afterwards.
+
 **Personal goals** feed only metrics about their creator. They never feed collective totals, combined attainment, members meeting targets, breakdowns, or group goal streaks. Their activity still earns credit (§5).
 
 Worked examples:
@@ -480,6 +482,8 @@ The old schedule keeps producing periods until `e`.
   "revisions": { "config_revision": 7 }
 }
 ```
+
+**Goal items as implemented** also carry `collective_rhythm`, `personalized`, `direction`, `deadline_date`, `activated_at`, `archived_at`, `revision`, `source`, `can_manage`, and `definition` (managers only, with `draft` and `pending_targets`). `me` is null for a linked campaign; otherwise it has `completed`, `reported_incomplete_today`, and `records`, plus period progress when there is an individual timeline (`met`, `state`, `report`, `baseline`, `ratio`, `pending_target`, `can_set_target`). `collective` has `period`, `partial`, `target`, `total`, `ratio`, `state`, `achieved_at`, `pending_target`, and `my_contribution`. A celebration feed item carries `celebration: {goal_id, name, kind, method, unit, target, total}`.
 
 **Personal goals** use the same item shape and widget functions as shared goals:
 - `personal_goals` lists every current member's active personal goals, with the viewer's own goals first and the rest in `list_group_members` order.
@@ -579,7 +583,7 @@ Every multi-effect write (activity with credit, attainment, and celebration; or 
 
 All suites are PGlite unless marked E1. Fixtures are synthetic rows with explicit timestamps; assertions call the `private.*_at` functions.
 
-Increment 1 added every suite below except `redesign_goal_evaluation.sql`, `redesign_campaigns.sql` and `redesign_aggregates.sql`. Goal-related assertions within the other suites also wait for M6–M7.
+All suites below exist. Goal assertions for streaks are in `redesign_goal_streaks.sql`; for transitions, corrections, and retries in `redesign_goal_changes.sql`; and for closed-period stability in `redesign_goal_history.sql`.
 
 | Suite | Asserts |
 |---|---|
@@ -645,5 +649,7 @@ Increment 1 added every suite below except `redesign_goal_evaluation.sql`, `rede
 - **Unknown:** whether a hosted reset removes Auth users.
 - **Resolved:** PGlite's time zone data includes `America/Asuncion`; the period suite checks it.
 - **Increment 1 suites:** `redesign_period_engine`, `redesign_check_in_credit`, `redesign_streaks` (including check-in widgets), `redesign_transitions`, `redesign_idempotency`, `redesign_history_invariants`, the TD-01 §11 access suites, `upgrade/redesign_*`, and `concurrency-redesign.mjs`, which adds a randomized multi-connection run because the paired blocking races alone cannot form a deadlock cycle.
+
+- **Increment 2 suites:** `redesign_goal_evaluation`, `redesign_campaigns`, `redesign_aggregates`, `redesign_goal_streaks`, `redesign_goal_changes`, `redesign_goal_history`, `redesign_goal_authority`, `redesign_personal_goals_access`, `upgrade/goals_*`, and the goal races and goal operations in `concurrency-redesign.mjs`.
 
 No other product questions remain for the backend.

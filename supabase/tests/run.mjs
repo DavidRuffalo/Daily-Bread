@@ -26,6 +26,11 @@ async function verifyRollback(db) {
     union all select 'public.community_posts' where exists (select 1 from public.community_posts)
     union all select 'public.community_reactions' where exists (select 1 from public.community_reactions)
     union all select 'public.community_pins' where exists (select 1 from public.community_pins)
+    union all select 'public.goals' where exists (select 1 from public.goals)
+    union all select 'public.goal_target_versions' where exists (select 1 from public.goal_target_versions)
+    union all select 'public.goal_member_targets' where exists (select 1 from public.goal_member_targets)
+    union all select 'public.goal_activity' where exists (select 1 from public.goal_activity)
+    union all select 'public.goal_member_achievements' where exists (select 1 from public.goal_member_achievements)
   `)
   if (rows.length) {
     throw new Error(`Fixture rows remain after the suite: ${rows.map((row) => row.table_name).join(', ')}`)
@@ -81,6 +86,7 @@ try {
     { migration: '20261118000000_add_check_in_prompts.sql', fixture: 'check_in_prompts', label: 'check-in question' },
     { migration: '20261202000000_align_name_whitespace.sql', fixture: 'name_whitespace', label: 'name whitespace' },
     { migration: '20261203000000_redesign_groups_and_membership.sql', fixture: 'redesign', label: 'redesign foundation', through: true },
+    { migration: '20261203005000_redesign_goals.sql', fixture: 'goals', label: 'goals', through: true },
   ]
   for (const { migration, fixture, label, through } of upgrades) {
     stage = `find ${label} migration`

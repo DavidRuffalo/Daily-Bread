@@ -78,5 +78,72 @@ begin
 end;
 $$;
 
+-- Goal fixtures. `actor` signs in; `at_time` is the authoritative clock.
+create function test.goal_at(
+  goal integer, grp integer, actor integer, at_time timestamptz, definition jsonb
+) returns jsonb
+language plpgsql
+as $$
+begin
+  perform test.sign_in(test.id(actor));
+  return private.save_goal_at(test.id(goal), test.id(grp), null, definition, at_time);
+end;
+$$;
+
+-- Records progress for the date shown at `at_time`, answering the current prompt.
+create function test.record_at(
+  goal integer, actor integer, at_time timestamptz, kind text, amount numeric default null,
+  response text default null
+) returns jsonb
+language plpgsql
+as $$
+declare
+  zone text;
+  prompt text;
+begin
+  select g.time_zone, private.goal_prompt(x) into strict zone, prompt
+  from public.goals x join public.groups g on g.id = x.group_id where x.id = test.id(goal);
+  perform test.sign_in(test.id(actor));
+  return private.record_goal_activity_at(
+    test.id(goal), gen_random_uuid(), private.local_date_of(at_time, zone), kind, amount,
+    response, case when response is not null then prompt end, at_time);
+end;
+$$;
+
+-- One goal of the page as `viewer` sees it at `at_time`.
+create function test.goal_view(goal integer, viewer integer, at_time timestamptz) returns jsonb
+language plpgsql
+as $$
+declare
+  page jsonb;
+begin
+  perform test.sign_in(test.id(viewer));
+  page := private.get_group_page_at(
+    (select x.group_id from public.goals x where x.id = test.id(goal)), at_time);
+  return (select g from jsonb_array_elements((page -> 'goals') || (page -> 'personal_goals')) g
+    where g ->> 'id' = test.id(goal)::text);
+end;
+$$;
+
+create function test.outcomes(goal integer, member integer, at_time timestamptz) returns text[]
+language sql
+as $$
+  select array_agg(o.outcome order by o.period_date)
+  from public.goals x
+  join public.groups g on g.id = x.group_id
+  cross join lateral private.personal_goal_outcomes(x, test.id(member), g.time_zone, at_time) o
+  where x.id = test.id(goal)
+$$;
+
+create function test.group_outcomes(goal integer, at_time timestamptz) returns text[]
+language sql
+as $$
+  select array_agg(o.outcome order by o.period_date)
+  from public.goals x
+  join public.groups g on g.id = x.group_id
+  cross join lateral private.group_goal_outcomes(x, g.time_zone, at_time) o
+  where x.id = test.id(goal)
+$$;
+
 grant usage on schema test to anon, authenticated;
 grant execute on all functions in schema test to anon, authenticated;
