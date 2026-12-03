@@ -26,14 +26,9 @@ export default function AppLayout({ children, email, onSignOut, signingOut, logo
   const title = usePageTitle()
   const main = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
-  const firstRender = useRef(true)
 
-  // Move keyboard focus to the new page's content when the page changes (#19).
+  // Move keyboard focus into the workspace when it opens or changes pages.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
     main.current?.focus()
   }, [pathname])
 

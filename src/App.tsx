@@ -1,27 +1,23 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
 import Stack from '@mui/material/Stack'
 import Button from '@mui/material/Button'
-import AppLayout from './components/layout/AppLayout'
 import CenteredLayout from './components/layout/CenteredLayout'
+import PageLoadBoundary from './components/routing/PageLoadBoundary'
 import RedirectToSignIn from './components/routing/RedirectToSignIn'
-import GroupsProvider from './components/GroupsProvider'
-import PendingInvite from './components/PendingInvite'
 import { returnPath } from './lib/returnPath'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
 import ForgotPasswordForm from './components/ForgotPasswordForm'
 import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
-import GroupsDashboard from './components/GroupsDashboard'
-import AccountPage from './pages/AccountPage'
-import GroupPage from './pages/GroupPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
 import { inviteFromHash, pendingInviteKey, readPendingInvite, withoutInviteHash } from './lib/groupInvite'
 import { supabase } from './lib/supabase'
 
+const SignedInApp = lazy(() => import('./components/SignedInApp'))
 
 export default function App() {
   const { pathname } = useLocation()
@@ -171,30 +167,19 @@ function AppContent() {
     return <Navigate to={returnPath(location.state)} replace />
   }
 
-  const userId = session.user.id
   return (
-    <GroupsProvider key={userId} userId={userId}>
-    <AppLayout email={session.user.email} onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
-      {inviteToken !== null ? (
-        <PendingInvite
-          key={`${userId}-${inviteToken}`}
-          token={inviteToken}
-          onDismiss={dismissInvite}
-          onJoined={(groupId) => {
-            setInviteToken(null)
-            navigate(`/groups/${groupId}`)
-          }}
+    <PageLoadBoundary key={session.user.id} centered>
+      <Suspense fallback={<CenteredLayout><p role="status">Opening Daily Bread…</p></CenteredLayout>}>
+        <SignedInApp
+          userId={session.user.id}
+          email={session.user.email}
+          inviteToken={inviteToken}
+          onDismissInvite={dismissInvite}
+          onSignOut={handleLogout}
+          signingOut={signingOut}
+          logoutError={logoutError}
         />
-      ) : (
-        <Routes>
-          <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
-          <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
-          <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
-
-          <Route path="*" element={<NotFoundPage signedIn />} />
-        </Routes>
-      )}
-    </AppLayout>
-    </GroupsProvider>
+      </Suspense>
+    </PageLoadBoundary>
   )
 }

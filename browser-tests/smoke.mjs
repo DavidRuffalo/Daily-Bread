@@ -79,6 +79,12 @@ async function useFixture(context, appOrigin, {
       case 'user':
         data = account
         break
+      case 'logout':
+        return route.fulfill({ status: 204, headers: cors })
+      case 'profiles':
+        assert.equal(url.searchParams.get('id'), 'eq.' + userId)
+        data = { display_name: 'Fixture member' }
+        break
       case 'groups': {
         const groups = joined ? [fixtureGroup, ...additionalGroups] : additionalGroups
         const selectedId = url.searchParams.get('id')
@@ -346,6 +352,64 @@ try {
     await direct.close()
   }
 
+  const lazyContext = await browser.newContext()
+  try {
+    const { errors } = await useFixture(lazyContext, origin)
+    const page = await lazyContext.newPage()
+    page.setDefaultTimeout(10000)
+    const scripts = []
+    page.on('request', (request) => {
+      if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname)
+    })
+    const requested = (name) => scripts.some((path) => path.includes('/assets/' + name + '-'))
+    const workspaceLoad = Promise.withResolvers()
+    await page.route('**/assets/SignedInApp-*.js', async (route) => {
+      await workspaceLoad.promise
+      await route.continue()
+    }, { times: 1 })
+
+    try {
+      await page.goto(app)
+      await page.getByRole('heading', { name: 'Sign in to Daily Bread' }).waitFor()
+      assert.equal(requested('SignedInApp'), false)
+      assert.equal(requested('GroupPage'), false)
+      assert.equal(requested('AccountPage'), false)
+      await signIn(page)
+      await page.getByText('Opening Daily Bread…', { exact: true }).waitFor()
+    } finally {
+      workspaceLoad.resolve()
+    }
+
+    await page.getByRole('heading', { name: groupName, exact: true }).waitFor()
+    assert.equal(requested('SignedInApp'), true)
+    assert.equal(requested('GroupPage'), false)
+    assert.equal(requested('AccountPage'), false)
+    await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN')
+    const accountMenu = page.getByRole('button', { name: 'Account menu' })
+    await accountMenu.click()
+    await page.getByRole('menuitem', { name: 'Account', exact: true }).click()
+    await page.getByLabel('Display name').waitFor()
+    assert.equal(requested('AccountPage'), true)
+    assert.equal(requested('GroupPage'), false)
+    await page.goBack()
+    await page.getByRole('heading', { name: groupName, exact: true }).waitFor()
+
+    await page.route('**/assets/GroupPage-*.js', (route) => route.abort('failed'), { times: 1 })
+    await page.getByRole('link', { name: /^Open group/ }).click()
+    await page.getByText('Unable to load this page. Reload to try again.').waitFor()
+    assert.equal(requested('GroupPage'), true)
+    await accountMenu.waitFor()
+    await page.getByRole('button', { name: 'Reload page' }).click()
+    await page.locator('#check-in-form').getByText(question).waitFor()
+    assert.equal(page.url(), app + 'groups/' + groupId)
+    await accountMenu.click()
+    await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click()
+    await page.getByRole('heading', { name: 'Sign in to Daily Bread' }).waitFor()
+    assert.deepEqual(errors, [])
+    console.log('Passed on-demand page downloads, loading feedback, failed download recovery, and sign-out.')
+  } finally {
+    await lazyContext.close()
+  }
 
   const recovery = await browser.newContext()
   try {
