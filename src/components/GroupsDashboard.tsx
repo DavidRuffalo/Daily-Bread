@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router'
 import AddIcon from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -50,10 +51,15 @@ export default function GroupsDashboard({ userId }: { userId: string }) {
       <PageHeading
         id="groups-heading"
         title="My groups"
-        actions={groups.length > 0 && !showCreate && (
-          <Button variant="outlined" startIcon={<AddIcon />} onClick={() => { setCreated(''); setShowCreate(true) }}>
-            New group
-          </Button>
+        actions={(
+          <>
+            <Button component={Link} to="/today">Today</Button>
+            {groups.length > 0 && !showCreate && (
+              <Button variant="outlined" startIcon={<AddIcon />} onClick={() => { setCreated(''); setShowCreate(true) }}>
+                New group
+              </Button>
+            )}
+          </>
         )}
       />
       {created && <Alert severity="success" role="status" onClose={() => setCreated('')}>{created}</Alert>}

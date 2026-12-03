@@ -177,6 +177,21 @@ try {
   )
   assert.deepEqual(savedPosts.rows, [{ id: beforeRemoval }], 'only the pre-removal post is saved')
   console.log('Passed concurrent member removal and posting in both lock orders.')
+
+  const { rows: [{ routineDay }] } = await admin.query(
+    "select public.get_today_routine('UTC')->>'day' as \"routineDay\"",
+  )
+  const setHabit = (client, habit) => client.query(
+    'select public.set_today_habit($1, $2, true) as routine',
+    [routineDay, habit],
+  )
+  await asMember(first, owner)
+  await asMember(second, owner)
+  await setHabit(first, 'read')
+  const secondHabit = await finishRace(() => setHabit(second, 'pray'))
+  assert.ifError(secondHabit.error)
+  assert.deepEqual(secondHabit.value.rows[0].routine.days.at(-1).habits, ['pray', 'read'])
+  console.log('Passed concurrent Today writes with a snapshot that includes both habits.')
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

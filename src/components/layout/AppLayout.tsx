@@ -69,6 +69,7 @@ function usePageTitle(): string {
   const { pathname } = useLocation()
   const { groups } = useGroups()
   if (pathname === '/') return 'My groups'
+  if (pathname === '/today') return 'Today'
   if (pathname === '/account') return 'Account'
   const groupMatch = matchPath('/groups/:groupId', pathname)
   if (groupMatch) return groups.find((group) => group.id === groupMatch.params.groupId)?.name ?? 'Group'

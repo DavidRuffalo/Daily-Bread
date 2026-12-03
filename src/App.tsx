@@ -145,6 +145,7 @@ function AppContent() {
           <CenteredLayout notice={notice}><ForgotPasswordForm onSignIn={toSignIn} /></CenteredLayout>
         } />
         <Route path="/" element={<RedirectToSignIn />} />
+        <Route path="/today" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId" element={<RedirectToSignIn />} />
         <Route path="/account" element={<RedirectToSignIn />} />
         <Route path="*" element={<CenteredLayout><NotFoundPage signedIn={false} /></CenteredLayout>} />

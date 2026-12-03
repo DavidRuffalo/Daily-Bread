@@ -8,6 +8,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const GroupPage = lazy(() => import('../pages/GroupPage'))
+const TodayPage = lazy(() => import('../pages/TodayPage'))
 const PendingInvite = lazy(() => import('./PendingInvite'))
 
 type Props = {
@@ -44,6 +45,7 @@ export default function SignedInApp({
             ) : (
               <Routes>
                 <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
+                <Route path="/today" element={<TodayPage />} />
                 <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
                 <Route path="/account" element={<AccountPage userId={userId} email={email} />} />
                 <Route path="*" element={<NotFoundPage signedIn />} />

@@ -37,6 +37,7 @@ async function useFixture(context, appOrigin, {
   joined = true, owner = false, weekly = false, history = [], legacyHistory = false, additionalGroups = [],
   failProgressOnce = false, failSupportOnce = false, memberRemoval = false,
   failExportOnce = false, expireExportMembership = false,
+  todayRoutine = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0, removals: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
@@ -56,6 +57,21 @@ async function useFixture(context, appOrigin, {
   let supportRequests = 0
   let exportOlderRequests = 0
   let exportMembershipChecks = 0
+  let routineDay = '2026-12-02'
+  const routineDays = new Map([['2026-12-01', ['read']]])
+  let routineWriteFailed = false
+  function routineSnapshot() {
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(routineDay)
+      date.setUTCDate(date.getUTCDate() - 6 + index)
+      const day = date.toISOString().slice(0, 10)
+      return { day, habits: routineDays.get(day) ?? [] }
+    })
+    const next = new Date(routineDay + 'T06:00:00Z')
+    next.setUTCDate(next.getUTCDate() + 1)
+    return { day: routineDay, time_zone: 'America/Chicago', days, checked_in_today: routineDay === '2026-12-02',
+      server_now: routineDay + 'T18:00:00Z', next_day_at: next.toISOString() }
+  }
   const errors = []
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -88,6 +104,30 @@ async function useFixture(context, appOrigin, {
         assert.equal(url.searchParams.get('id'), 'eq.' + userId)
         data = { display_name: 'Fixture member' }
         break
+      case 'get_today_routine':
+        if (!todayRoutine) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
+        assert.equal(route.request().postDataJSON().time_zone_hint, 'America/Chicago')
+        data = routineSnapshot()
+        break
+      case 'set_today_habit': {
+        assert.ok(todayRoutine)
+        const change = route.request().postDataJSON()
+        assert.equal(change.expected_day, routineDay)
+        if (!routineWriteFailed) {
+          routineWriteFailed = true
+          return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture write failed' } })
+        }
+        if (change.habit_key === 'reflect' && routineDay === '2026-12-02') {
+          routineDay = '2026-12-03'
+          return route.fulfill({ status: 409, headers: cors, json: { code: 'PT409', details: 'routine_day_changed' } })
+        }
+        const habits = new Set(routineDays.get(routineDay) ?? [])
+        if (change.is_completed) habits.add(change.habit_key)
+        else habits.delete(change.habit_key)
+        routineDays.set(routineDay, [...habits])
+        data = routineSnapshot()
+        break
+      }
       case 'groups': {
         const groups = joined ? [fixtureGroup, ...additionalGroups] : additionalGroups
         const selectedId = url.searchParams.get('id')
@@ -428,6 +468,50 @@ try {
     await lazyContext.close()
   }
 
+  const routineContext = await browser.newContext({ viewport: { width: 320, height: 667 }, timezoneId: 'America/Chicago', locale: 'en-US' })
+  try {
+    const { errors } = await useFixture(routineContext, origin, { todayRoutine: true })
+    const page = await routineContext.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app + 'today')
+    await signIn(page)
+    await page.getByText('0 of 3 complete').waitFor()
+    assert.equal(page.url(), app + 'today')
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    const history = page.getByRole('list', { name: 'Daily routine history' })
+    assert.equal(await history.getByRole('listitem').count(), 7)
+    await history.getByRole('listitem', { name: 'December 1, 2026, 1 of 3 complete' }).waitFor()
+    await page.getByText('You checked in with a group today.').waitFor()
+
+    const pray = page.getByRole('checkbox', { name: 'Prayed' })
+    const read = page.getByRole('checkbox', { name: 'Read the Bible' })
+    await pray.focus()
+    await page.keyboard.press('Space')
+    await page.getByText('Unable to confirm the change. Try again.').waitFor()
+    assert.equal(await pray.isChecked(), false)
+    await page.keyboard.press('Space')
+    await page.getByText('1 of 3 complete', { exact: true }).waitFor()
+    assert.equal(await pray.evaluate((input) => document.activeElement === input), true)
+    await read.click()
+    await page.getByText('2 of 3 complete', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByText('2 of 3 complete', { exact: true }).waitFor()
+    assert.equal(await pray.isChecked(), true)
+    assert.equal(await read.isChecked(), true)
+    await pray.click()
+    await page.getByText('1 of 3 complete', { exact: true }).waitFor()
+
+    await page.getByRole('checkbox', { name: 'Reflected' }).click()
+    await page.getByText(/A new day started/).waitFor()
+    await page.getByText('0 of 3 complete', { exact: true }).waitFor()
+    await history.getByRole('listitem', { name: 'December 2, 2026, 1 of 3 complete' }).waitFor()
+    await history.getByRole('listitem', { name: 'December 3, 2026, 0 of 3 complete' }).waitFor()
+    assert.deepEqual(errors, [])
+    console.log('Passed private Today routine, save and undo, reload, and a midnight rollover.')
+  } finally {
+    await routineContext.close()
+  }
+
   const recovery = await browser.newContext()
   try {
     const { errors } = await useFixture(recovery, origin)
@@ -495,7 +579,8 @@ try {
     await page.getByRole('button', { name: 'Open navigation' }).click()
     const navigation = page.getByRole('navigation', { name: 'Main' })
     await navigation.getByRole('link', { name: olderGroup.name }).waitFor()
-    assert.deepEqual(await navigation.getByRole('link').evaluateAll((links) => links.slice(1).map((link) => link.pathname)),
+    assert.deepEqual(await navigation.getByRole('link').evaluateAll((links) => links.filter((link) => link.pathname.includes('/groups/'))
+      .map((link) => link.pathname)),
       [base + 'groups/' + olderGroup.id, base + 'groups/' + groupId])
     await page.keyboard.press('Escape')
     assert.equal(new URL(page.url()).pathname, base)
