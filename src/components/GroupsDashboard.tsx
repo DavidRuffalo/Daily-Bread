@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import AddIcon from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import { useGroups } from '../context/GroupsContext'
 import { useGroupActivity } from '../hooks/useGroupActivity'
 import ContentCard from './layout/ContentCard'
@@ -20,17 +22,22 @@ const tileGrid = {
 
 // My groups (home): one tile per group, plus creating a group.
 export default function GroupsDashboard({ userId }: { userId: string }) {
-  const { groups, loading, loadError, reload } = useGroups()
+  const { groups, loading, loadError, pinnedGroupIds, toggleGroupPin, reload } = useGroups()
   const { activity, loading: activityLoading, failed: activityFailed, retry: retryActivity } =
     useGroupActivity(groups.map((group) => group.id), userId)
   const [showCreate, setShowCreate] = useState(false)
   const [created, setCreated] = useState('')
+  const [search, setSearch] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
+  const query = groups.length > 1 ? search.trim().normalize('NFKC').toLocaleLowerCase() : ''
+  const visibleGroups = query ? groups.filter((group) => group.name.normalize('NFKC').toLocaleLowerCase().includes(query)) : groups
 
   const createForm = (
     <ContentCard>
       <CreateGroupForm
         onCreated={(group) => {
           setShowCreate(false)
+          setSearch('')
           setCreated(`Created ${group.name}. You are the owner.`)
         }}
         onCancel={groups.length > 0 ? () => setShowCreate(false) : undefined}
@@ -84,17 +91,33 @@ export default function GroupsDashboard({ userId }: { userId: string }) {
               Unable to load this week's activity.
             </Alert>
           )}
-          <Box sx={tileGrid}>
-            {groups.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                isOwner={group.created_by === userId}
-                activity={activity[group.id]}
-                activityLoading={activityLoading}
-              />
-            ))}
-          </Box>
+          {groups.length > 1 && (
+            <TextField id="group-search" label="Search groups" type="search" size="small" value={search}
+              inputRef={searchInput} onChange={(event) => setSearch(event.target.value)}
+              sx={{ width: { xs: '100%', sm: 320 } }} />
+          )}
+          {visibleGroups.length ? (
+            <Box sx={tileGrid}>
+              {visibleGroups.map((group) => (
+                <GroupCard
+                  key={group.id}
+                  group={group}
+                  isOwner={group.created_by === userId}
+                  pinned={pinnedGroupIds.has(group.id)}
+                  onTogglePin={() => toggleGroupPin(group.id)}
+                  activity={activity[group.id]}
+                  activityLoading={activityLoading}
+                />
+              ))}
+            </Box>
+          ) : (
+            <ContentCard>
+              <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+                <Typography role="status">No groups match your search.</Typography>
+                <Button onClick={() => { setSearch(''); searchInput.current?.focus() }}>Clear search</Button>
+              </Stack>
+            </ContentCard>
+          )}
         </>
       )}
     </Stack>

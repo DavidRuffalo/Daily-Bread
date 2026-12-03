@@ -1,11 +1,14 @@
 import { Link } from 'react-router'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
+import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded'
+import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardActions from '@mui/material/CardActions'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -16,20 +19,35 @@ import { relativeTime } from '../lib/relativeTime'
 type Props = {
   group: Group
   isOwner: boolean
+  pinned: boolean
+  onTogglePin: () => void
   activity?: GroupActivity
   activityLoading: boolean
 }
 
 // A group tile on My groups: name, role, your status today, and this week's
 // activity as counts. Check in opens the group at the check-in form.
-export default function GroupCard({ group, isOwner, activity, activityLoading }: Props) {
+export default function GroupCard({ group, isOwner, pinned, onTogglePin, activity, activityLoading }: Props) {
   const path = `/groups/${group.id}`
   return (
     <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent sx={{ flexGrow: 1, p: { xs: 2, sm: 3 } }}>
         <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-          <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>{group.name}</Typography>
-          <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
+          <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>{group.name}</Typography>
+            <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'}
+              variant="outlined" sx={{ alignSelf: 'flex-start' }} />
+          </Stack>
+          <IconButton
+            aria-label={`Pin ${group.name}`}
+            aria-pressed={pinned}
+            title={pinned ? 'Unpin group' : 'Pin group'}
+            color={pinned ? 'primary' : 'default'}
+            onClick={onTogglePin}
+            sx={{ width: 44, height: 44, flexShrink: 0 }}
+          >
+            {pinned ? <StarRoundedIcon /> : <StarBorderRoundedIcon />}
+          </IconButton>
         </Stack>
         {activityLoading ? (
           <>
