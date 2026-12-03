@@ -1,48 +1,26 @@
-# TODO
+# Daily Bread TODO
 
-PRs #1–#9 were verified merged on November 17, 2026. Pages successfully
-deployed `main` at `17278f4`. The original [app-setup.md](app-setup.md) is
-a historical setup handoff; feature notes record later validation results.
+Last verified December 2, 2026. The [shared backlog](parallel-backlog.md)
+tracks task IDs, suggested leads, acceptance checks, and follow-on work.
+Use the linked GitHub issues and PRs to claim work or record progress.
 
-## Setup (shared)
+## Shipped in the final submission
 
-- [x] Create the React + Vite app
-- [x] Create the Supabase project
-- [x] Put Supabase keys in `.env.local` (gitignored)
-- [x] Add a README with run steps
+- [x] Sign-in, signup and recovery screens, session restoration, profile editing, and protected group navigation.
+- [x] Group dashboard, group creation, owner invitations, roster and rename, and leaving a group.
+- [x] Ad hoc and weekly check-ins, owner-edited questions, and history with the question and period saved at posting.
+- [x] Local SQL and browser fixture suites, PR checks, and a published Pages build. [Release PR #49](https://github.com/DavidRuffalo/Daily-Bread/pull/49) · [Pages run](https://github.com/DavidRuffalo/Daily-Bread/actions/runs/46995931681)
 
-## Track A: Auth
+## Release checks and reviews
 
-- [x] Set up the Supabase client
-- [x] Sign-up page
-- [x] Log-in page
-- [x] Log out
-- [x] Session / auth state handling
-- [ ] Protected-route wrapper
-- [x] `profiles` table linked to `auth.users`
-- [x] Password recovery UI
-- [ ] Live reset-email and password-change verification
+- [ ] Chris verifies the signed-in Pages release with existing owner and member accounts. [Issue #54](https://github.com/DavidRuffalo/Daily-Bread/issues/54)
+- [ ] Coordinate the live signup and password recovery email checks under DB-04 and DB-06. [Hosted browser checklist](../README.md#browser-checks-against-hosted-supabase)
+- [ ] David reconciles the Supabase migration history before the next database rollout. [Issue #53](https://github.com/DavidRuffalo/Daily-Bread/issues/53)
+- [ ] Review the follow-ups in order. [Older history #50](https://github.com/DavidRuffalo/Daily-Bread/pull/50) · [Progress and navigation #51](https://github.com/DavidRuffalo/Daily-Bread/pull/51) · [Owner member removal #52](https://github.com/DavidRuffalo/Daily-Bread/pull/52)
+- [ ] Verify the deployed commit and refresh the submission package after the next approved release. [Final submission checklist](final-submission.md)
 
-## Track B: Groups + Dashboard
+## Build queue
 
-- [x] `groups` table
-- [x] `group_members` table (creator = owner)
-- [x] Basic RLS policies for groups and members
-- [x] Create-group form
-- [x] Dashboard listing my groups
-- [x] Group detail page
-- [x] Owner invite links and member joining
-- [x] Status check-ins and recent group history
-
-## Current feature: check-in questions
-
-- [x] Local migration, owner editor, member question, and historical snapshots
-- [x] Local SQL access checks and simulated browser checks
-- [x] Apply hosted migration and run hosted access checks
-- [x] Complete [live browser checks](check-in-prompts.md#live-browser-checklist)
-- [ ] Obtain collaborator review after live browser validation
-
-## Next Up
-
-- [ ] Verify the deployed auth, profiles, groups, invites, and check-in flows
-- [ ] Choose the next increment toward recurring accountability forms
+- [ ] David measures and reduces the initial app download. [Issue #55](https://github.com/DavidRuffalo/Daily-Bread/issues/55)
+- [ ] Chris improves the first group and invitation flow. [Issue #56](https://github.com/DavidRuffalo/Daily-Bread/issues/56)
+- [ ] Either can claim the [repeatable demo](https://github.com/DavidRuffalo/Daily-Bread/issues/57), [keyboard and scrolling pass](https://github.com/DavidRuffalo/Daily-Bread/issues/58), or [personal check-in export](https://github.com/DavidRuffalo/Daily-Bread/issues/59).
