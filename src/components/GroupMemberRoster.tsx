@@ -61,7 +61,8 @@ export default function GroupMemberRoster({ groupId }: { groupId: string }) {
   return (
     <ContentCard>
       <Stack component="section" spacing={2} aria-labelledby="group-members-heading" aria-busy={loading}>
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }} id="group-members-heading">
+        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }} id="group-members-heading"
+          tabIndex={-1} data-group-section>
           Members
         </Typography>
         {loading ? <Typography role="status">Loading members…</Typography> : failed ? (

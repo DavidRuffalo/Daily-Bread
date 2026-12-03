@@ -40,7 +40,7 @@ export default function CheckInFeed({
   return (
     <Stack component="section" spacing={2} aria-labelledby="feed-heading">
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 id="feed-heading">Recent check-ins</h2>
+        <h2 id="feed-heading" tabIndex={-1} data-group-section>Recent check-ins</h2>
         <Button startIcon={<RefreshIcon />} onClick={() => { setFirstOlderId(undefined); onRefresh() }}
           disabled={loading || loadingOlder}>
           Refresh

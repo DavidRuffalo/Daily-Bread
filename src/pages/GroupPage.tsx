@@ -24,6 +24,19 @@ import LeaveGroupControl from '../components/LeaveGroupControl'
 type Group = { id: string; name: string; created_by: string }
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const groupSections = [
+  { headingId: 'check-in-heading', label: 'Check in' },
+  { headingId: 'feed-heading', label: 'History' },
+  { headingId: 'group-members-heading', label: 'Members' },
+]
+const settingsSection = { headingId: 'settings-heading', label: 'Settings' }
+
+function jumpToGroupSection(headingId: string, focusTarget?: HTMLElement | null) {
+  const heading = document.getElementById(headingId)
+  heading?.scrollIntoView({ block: 'start' })
+  const target = focusTarget ?? heading
+  target?.focus({ preventScroll: true })
+}
 
 export default function GroupPage({ userId }: { userId: string }) {
   const { groupId = '' } = useParams()
@@ -140,16 +153,27 @@ function GroupDashboard({ group, userId, onNameChange }: {
   useEffect(() => {
     if (!wantsCheckIn) return
     const form = document.getElementById('check-in-form')
-    form?.scrollIntoView({ block: 'start' })
-    form?.querySelector<HTMLElement>('[role="combobox"], textarea')?.focus()
-  }, [wantsCheckIn])
+    const statusField = form?.querySelector<HTMLElement>('[role="combobox"]')
+    jumpToGroupSection('check-in-heading', statusField)
+  }, [location.key, wantsCheckIn])
+
+  const sections = isOwner ? [...groupSections, settingsSection] : groupSections
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} sx={{ '& [data-group-section]': { scrollMarginBlockStart: '80px', outlineOffset: 4 } }}>
       <PageHeading title={group.name} />
       <Box>
         <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
       </Box>
+      <Stack component="nav" aria-label="Group sections" direction="row" useFlexGap spacing={0.5}
+        sx={{ flexWrap: 'wrap' }}>
+        {sections.map(({ headingId, label }) => (
+          <Button key={headingId} variant="outlined" size="small" onClick={() => jumpToGroupSection(headingId)}
+            sx={{ minHeight: 44, minWidth: 0, px: { xs: 1, sm: 2 } }}>
+            {label}
+          </Button>
+        ))}
+      </Stack>
       <Box sx={gridSx(isOwner)}>
         <Stack sx={{ gridArea: 'checkin' }} spacing={2}>
           <ContentCard>
@@ -176,7 +200,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
           <Box sx={{ gridArea: 'settings' }}>
             <ContentCard>
               <Stack component="section" spacing={2} aria-labelledby="settings-heading">
-                <h2 id="settings-heading">Group settings</h2>
+                <h2 id="settings-heading" tabIndex={-1} data-group-section>Group settings</h2>
                 <GroupNameEditor groupId={group.id} name={group.name} onNameChange={onNameChange} />
                 <Divider />
                 <h3>Check-in question</h3>

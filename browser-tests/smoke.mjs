@@ -245,6 +245,21 @@ async function signIn(page) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
+async function assertHeadingVisible(page, headingId) {
+  assert.equal(await page.locator('#' + headingId).evaluate((heading) => {
+    const rect = heading.getBoundingClientRect()
+    return rect.top >= document.querySelector('header').getBoundingClientRect().bottom && rect.bottom <= innerHeight
+  }), true, headingId + ' should be visible below the fixed header')
+}
+
+async function jumpToSection(page, label, headingId) {
+  const sections = page.getByRole('navigation', { name: 'Group sections' })
+  await sections.getByRole('button', { name: label, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await page.waitForFunction((id) => document.activeElement?.id === id, headingId)
+  await assertHeadingVisible(page, headingId)
+}
+
 let server
 let browser
 try {
@@ -342,6 +357,16 @@ try {
     await feed.getByText('Fixture browser smoke check-in', { exact: true }).waitFor()
     assert.equal(requests.posts, 1)
 
+    await page.goto(app)
+    await page.getByRole('link', { name: 'Check in', exact: true }).click()
+    await page.waitForFunction(() => document.activeElement?.matches('#check-in-form [role="combobox"]'))
+    await assertHeadingVisible(page, 'check-in-heading')
+    assert.equal(await page.getByRole('navigation', { name: 'Group sections' })
+      .getByRole('button', { name: 'Settings', exact: true }).count(), 0)
+    await jumpToSection(page, 'History', 'feed-heading')
+    await jumpToSection(page, 'Check in', 'check-in-heading')
+    await jumpToSection(page, 'Members', 'group-members-heading')
+
     const roster = page.getByRole('region', { name: 'Members' })
     await roster.getByText('Group member (you)').waitFor()
     await page.getByRole('button', { name: 'Leave group', exact: true }).click()
@@ -350,7 +375,7 @@ try {
     await page.getByText(/Start a group and invite the people/).waitFor()
     assert.equal(await page.getByRole('heading', { name: groupName }).count(), 0)
     assert.deepEqual(errors, [])
-    console.log('Passed mobile invite, sign-in, member posting, roster, and leaving the group.')
+    console.log('Passed mobile invite, member posting, section navigation, and leaving the group.')
   } finally {
     await mobile.close()
   }
@@ -373,6 +398,7 @@ try {
     await weekly.getByRole('button', { name: 'Cancel weekly start' }).click()
     await weekly.getByText('Weekly check-ins are paused.').waitFor()
     await progress.getByText('Your completed weeks will appear here.').waitFor()
+    await jumpToSection(page, 'Settings', 'settings-heading')
     const rename = page.getByRole('form', { name: 'Rename group' })
     await enter(rename.getByLabel(/Group name/), 'Wednesday readers')
     await rename.getByRole('button', { name: 'Save group name' }).click()
@@ -493,6 +519,7 @@ try {
       assert.deepEqual(await entries.allTextContents(), history.map((post) => post.note))
       assert.equal(await feed.getByRole('listitem').count(), 43)
       assert.match(await feed.getByRole('listitem').first().innerText(), /New post while reading history/)
+      await jumpToSection(page, 'Members', 'group-members-heading')
 
       await feed.getByRole('button', { name: 'Refresh' }).click()
       await older.waitFor()

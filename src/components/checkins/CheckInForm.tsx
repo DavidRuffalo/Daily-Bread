@@ -90,7 +90,7 @@ export default function CheckInForm({ groupId, prompt, disabled, onPosted, weekl
   return (
     <Stack component="form" id={weekly ? 'weekly-answer-form' : 'check-in-form'} spacing={2} onSubmit={handleSubmit}
       aria-labelledby={weekly ? 'weekly-check-in-heading' : 'check-in-heading'} aria-busy={submitting}>
-      {!weekly && <h2 id="check-in-heading">Check in</h2>}
+      {!weekly && <h2 id="check-in-heading" tabIndex={-1} data-group-section>Check in</h2>}
       {prompt && (
         <Typography sx={{ fontWeight: 600, whiteSpace: 'pre-wrap' }}>{prompt}</Typography>
       )}
