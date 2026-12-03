@@ -384,9 +384,9 @@ try {
           id: '33000000-0000-4000-a000-' + String(position).padStart(12, '0'),
           group_id: groupId, user_id: ownerId, author_name: 'Group owner',
           status: 'on_track', note: 'History entry ' + position, prompt: question,
-          created_at: position > 2 ? '2026-11-30T12:00:00.123456+00:00' : '2026-11-30T12:00:00.123455+00:00',
+          created_at: position > 2 ? '2025-11-24T12:00:00.123456+00:00' : '2025-11-24T12:00:00.123455+00:00',
           weekly_period: !legacyHistory && position === 22 ? {
-            opens_at: '2026-11-30T00:00:00Z', closes_at: '2026-12-07T00:00:00Z', time_zone: 'UTC',
+            opens_at: '2025-11-24T00:00:00Z', closes_at: '2025-12-01T00:00:00Z', time_zone: 'UTC',
           } : null,
         }
       })
@@ -407,11 +407,12 @@ try {
       await form.getByLabel('Your update').fill('New post while reading history')
       await form.getByRole('button', { name: 'Post check-in' }).click()
       await feed.getByText('New post while reading history').waitFor()
-      await older.click()
+      await older.focus()
+      await page.keyboard.press('Enter')
       await feed.getByRole('alert').waitFor()
       assert.equal(await entries.count(), 20)
 
-      await older.focus()
+      assert.equal(await older.evaluate((button) => document.activeElement === button), true)
       await page.keyboard.press('Enter')
       const firstOlder = feed.getByRole('listitem').filter({ hasText: /History entry 22$/ })
       await firstOlder.waitFor()
@@ -420,9 +421,11 @@ try {
       assert.deepEqual(await entries.allTextContents(), history.slice(0, 40).map((post) => post.note))
 
       await older.click()
+      await feed.getByText('History entry 1', { exact: true }).waitFor()
       await older.waitFor({ state: 'hidden' })
       assert.deepEqual(await entries.allTextContents(), history.map((post) => post.note))
       assert.equal(await feed.getByRole('listitem').count(), 43)
+      assert.match(await feed.getByRole('listitem').first().innerText(), /New post while reading history/)
 
       await feed.getByRole('button', { name: 'Refresh' }).click()
       await older.waitFor()

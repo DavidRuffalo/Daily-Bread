@@ -64,11 +64,11 @@ export default function CheckInFeed({
           </Stack>
           {olderLoadError && <Alert severity="error">{olderLoadError}</Alert>}
           {hasOlder && (
-            <Button variant="outlined" loading={loadingOlder} onClick={async () => {
+            <Button variant="outlined" aria-disabled={loadingOlder} onClick={async () => {
               const firstId = await onLoadOlder()
               if (firstId) setFirstOlderId(firstId)
             }}>
-              Load older check-ins
+              {loadingOlder ? 'Loading older check-ins…' : 'Load older check-ins'}
             </Button>
           )}
         </>
