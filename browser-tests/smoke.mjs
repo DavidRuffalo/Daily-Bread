@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +36,7 @@ function authSession() {
 async function useFixture(context, appOrigin, {
   joined = true, owner = false, weekly = false, history = [], legacyHistory = false, additionalGroups = [],
   failProgressOnce = false, failSupportOnce = false, memberRemoval = false,
+  failExportOnce = false, expireExportMembership = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0, removals: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
@@ -53,6 +54,8 @@ async function useFixture(context, appOrigin, {
   let olderRequests = 0
   let progressRequests = 0
   let supportRequests = 0
+  let exportOlderRequests = 0
+  let exportMembershipChecks = 0
   const errors = []
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -125,9 +128,15 @@ async function useFixture(context, appOrigin, {
         }
         assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
         assert.equal(url.searchParams.get('order'), 'created_at.desc,id.desc')
-        assert.equal(limit, '21')
         const authorFilter = url.searchParams.get('user_id')
         const statusFilter = url.searchParams.get('status')
+        const exporting = limit === '101'
+        if (exporting) {
+          assert.equal(authorFilter, 'eq.' + userId)
+          assert.equal(statusFilter, null)
+        } else {
+          assert.equal(limit, '21')
+        }
         if (authorFilter !== null) assert.equal(authorFilter, 'eq.' + userId)
         if (statusFilter !== null) {
           assert.equal(statusFilter, 'eq.needs_support')
@@ -143,8 +152,9 @@ async function useFixture(context, appOrigin, {
           const cursor = filter.match(/^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/)
           assert.ok(cursor, 'Expected a timestamp and ID cursor')
           assert.ok(matchingPosts.some((post) => post.id === cursor[2] && post.created_at === cursor[1]))
-          olderRequests += 1
-          if (olderRequests === 1) {
+          if (exporting) exportOlderRequests += 1
+          else olderRequests += 1
+          if (exporting ? failExportOnce && exportOlderRequests === 1 : olderRequests === 1) {
             return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
           }
           data = matchingPosts.filter((post) => post.created_at < cursor[1]
@@ -163,7 +173,14 @@ async function useFixture(context, appOrigin, {
         break
       }
       case 'group_members':
-        data = joined ? [{ joined_at: joinedAt }] : []
+        if (url.searchParams.get('select') === 'group_id') {
+          assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
+          assert.equal(url.searchParams.get('user_id'), 'eq.' + userId)
+          exportMembershipChecks += 1
+          data = joined && (!expireExportMembership || exportMembershipChecks === 1) ? [{ group_id: groupId }] : []
+        } else {
+          data = joined ? [{ joined_at: joinedAt }] : []
+        }
         break
       case 'leave_group': {
         assert.equal(route.request().postDataJSON().expected_joined_at, joinedAt)
@@ -524,6 +541,8 @@ try {
     const feed = page.getByRole('region', { name: 'Recent check-ins' })
     await feed.getByRole('combobox', { name: 'Show check-ins' }).selectOption('mine')
     await feed.getByText('No check-ins match this filter.').waitFor()
+    await feed.getByRole('button', { name: 'Download my check-ins' }).click()
+    await feed.getByText('You have no check-ins in this group to download.').waitFor()
     await form.getByRole('combobox').click()
     await page.getByRole('option', { name: 'On track' }).click()
     await enter(form.getByLabel('Your update'), 'Fixture browser smoke check-in')
@@ -557,6 +576,60 @@ try {
     console.log('Passed mobile invite, member posting, section navigation, and leaving the group.')
   } finally {
     await mobile.close()
+  }
+
+  const exportContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  try {
+    const history = Array.from({ length: 104 }, (_, index) => {
+      const position = 104 - index
+      const own = position !== 103 && position !== 2
+      let note = own ? 'Personal export entry ' + position : 'Another member’s export entry'
+      if (position === 104) note = '=1+1'
+      if (position === 1) note = 'Oldest check-in with "quotes", commas,\nand a new line'
+      return {
+        id: '55000000-0000-4000-a000-' + String(position).padStart(12, '0'),
+        group_id: groupId, user_id: own ? userId : ownerId, author_name: own ? 'Member fixture' : 'Group owner',
+        status: position % 2 === 0 ? 'needs_support' : 'on_track',
+        note, prompt: position === 104 ? ' ＠context' : question,
+        created_at: '2025-11-24T12:00:00.123456+00:00',
+        weekly_period: position === 1 ? {
+          opens_at: '2025-11-24T06:00:00Z', closes_at: '2025-12-01T06:00:00Z', time_zone: 'America/Chicago',
+        } : null,
+      }
+    })
+    const { errors } = await useFixture(exportContext, origin, { history, failExportOnce: true, expireExportMembership: true })
+    const page = await exportContext.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(app + 'groups/' + groupId)
+    await signIn(page)
+    const feed = page.getByRole('region', { name: 'Recent check-ins' })
+    await feed.getByRole('combobox', { name: 'Show check-ins' }).selectOption('needs_support')
+    const exportButton = feed.getByRole('button', { name: 'Download my check-ins' })
+    let downloads = 0
+    page.on('download', () => { downloads += 1 })
+    await exportButton.click()
+    await feed.getByText('Unable to download your check-ins. Try again.').waitFor()
+    assert.equal(downloads, 0, 'A failed export never starts a partial download')
+
+    const [file] = await Promise.all([page.waitForEvent('download'), exportButton.click()])
+    assert.equal(file.suggestedFilename(), 'daily-bread-check-ins.csv')
+    const csv = await readFile(await file.path(), 'utf8')
+    const [header, ...records] = csv.trimEnd().split('\r\n')
+    assert.equal(header, '\uFEFF"Posted at","Status","Question","Answer","Week opens","Week closes","Weekly time zone"')
+    assert.equal(records.length, 102)
+    assert.match(records[0], /"Text —  ＠context","Text — =1\+1"/)
+    assert.match(records.at(-1), /"Oldest check-in with ""quotes"", commas,\nand a new line","2025-11-24T06:00:00Z","2025-12-01T06:00:00Z","America\/Chicago"/)
+    assert.match(csv, /"On track"/)
+    assert.doesNotMatch(csv, /Another member/)
+    await feed.getByText('Your check-in download started.').waitFor()
+
+    await exportButton.click()
+    await feed.getByText('Your group membership changed. Refresh the group to continue.').waitFor()
+    assert.equal(downloads, 1)
+    assert.deepEqual(errors, [])
+    console.log('Passed personal CSV export, later-page retry, weekly date preservation, and membership recheck.')
+  } finally {
+    await exportContext.close()
   }
 
   const weeklyOwner = await browser.newContext()

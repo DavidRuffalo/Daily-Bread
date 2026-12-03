@@ -1,42 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { mergeCheckIns, type CheckIn, type HistoryFilter } from '../lib/checkIns'
-
-const pageSize = 20
-type HistoryCursor = Pick<CheckIn, 'created_at' | 'id'>
-
-async function loadHistoryPage(groupId: string, userId: string, filter: HistoryFilter,
-  cursor: HistoryCursor | null, signal: AbortSignal) {
-  function loadHistory(includeWeekly: boolean) {
-    const fields = 'id, group_id, user_id, author_name, status, note, prompt, created_at'
-    const query = supabase.from(includeWeekly ? 'group_check_in_history' : 'check_ins')
-      .select(includeWeekly ? fields + ', weekly_period' : fields)
-      .eq('group_id', groupId)
-    if (filter === 'mine') query.eq('user_id', userId)
-    if (filter === 'needs_support') query.eq('status', 'needs_support')
-    if (cursor) {
-      // Use the timestamp from PostgREST verbatim, including its microseconds.
-      const timestamp = JSON.stringify(cursor.created_at)
-      const id = JSON.stringify(cursor.id)
-      query.or(`created_at.lt.${timestamp},and(created_at.eq.${timestamp},id.lt.${id})`)
-    }
-    return query
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(pageSize + 1)
-      .abortSignal(signal)
-      .returns<CheckIn[]>()
-  }
-
-  const weeklyHistory = await loadHistory(true)
-  const history = ['PGRST205', '42P01'].includes(weeklyHistory.error?.code ?? '')
-    ? await loadHistory(false)
-    : weeklyHistory
-  if (history.error) throw history.error
-  const rows = history.data.slice(0, pageSize)
-  const nextCursor = history.data.length > pageSize ? rows[pageSize - 1] : null
-  return { rows, nextCursor }
-}
+import { loadHistoryPage, type HistoryCursor } from '../lib/checkInHistory'
 
 // A group's question and check-in history, shared by the form, feed, and editor.
 export function useGroupCheckIns(groupId: string, userId: string) {
@@ -88,7 +53,7 @@ export function useGroupCheckIns(groupId: string, userId: string) {
 
     async function loadCheckIns() {
       try {
-        const history = await loadHistoryPage(groupId, userId, filter, null, controller.signal)
+        const history = await loadHistoryPage({ groupId, userId, filter, cursor: null, signal: controller.signal })
         if (controller.signal.aborted) return
         // Keep any successful post that arrived while the first page was loading.
         setCheckIns((current) => mergeCheckIns(current, history.rows))
@@ -138,7 +103,7 @@ export function useGroupCheckIns(groupId: string, userId: string) {
     setLoadingOlder(true)
     setOlderLoadError('')
     try {
-      const history = await loadHistoryPage(groupId, userId, filter, nextCursor, controller.signal)
+      const history = await loadHistoryPage({ groupId, userId, filter, cursor: nextCursor, signal: controller.signal })
       if (controller.signal.aborted) return
       setCheckIns((current) => mergeCheckIns(current, history.rows))
       setNextCursor(history.nextCursor)

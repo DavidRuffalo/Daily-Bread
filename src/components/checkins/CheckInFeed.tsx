@@ -10,9 +10,11 @@ import Typography from '@mui/material/Typography'
 import { historyFilterLabels, statusLabels, type CheckIn, type HistoryFilter } from '../../lib/checkIns'
 import { relativeTime } from '../../lib/relativeTime'
 import { weeklyDate } from '../../lib/weeklyCheckIns'
+import DownloadCheckIns from './DownloadCheckIns'
 
 type Props = {
   checkIns: CheckIn[]
+  groupId: string
   userId: string
   loading: boolean
   loadError: string
@@ -27,7 +29,7 @@ type Props = {
 
 // The group's check-ins, newest first.
 export default function CheckInFeed({
-  checkIns, userId, loading, loadError, onRefresh, filter, onFilterChange,
+  checkIns, groupId, userId, loading, loadError, onRefresh, filter, onFilterChange,
   hasOlder, loadingOlder, olderLoadError, onLoadOlder,
 }: Props) {
   const [firstOlderId, setFirstOlderId] = useState<string>()
@@ -54,6 +56,7 @@ export default function CheckInFeed({
         }}>
         {Object.entries(historyFilterLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </TextField>
+      <DownloadCheckIns groupId={groupId} userId={userId} />
       {loading ? (
         <Stack spacing={1} role="status" aria-label="Loading check-ins">
           <Skeleton variant="rounded" height={88} />

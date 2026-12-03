@@ -218,7 +218,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
         </Stack>
         <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>
-            <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload}
+            <CheckInFeed checkIns={checkIns} groupId={group.id} userId={userId} loading={loading} loadError={loadError} onRefresh={reload}
               filter={filter} onFilterChange={changeFilter}
               hasOlder={hasOlder} loadingOlder={loadingOlder} olderLoadError={olderLoadError} onLoadOlder={loadOlder} />
           </ContentCard>
