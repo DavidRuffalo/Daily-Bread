@@ -25,6 +25,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Unit tests and fixture types
+        run: npm run test:unit
       - name: Build
         env:
           # Public test settings keep the app's configured path in the PR bundle.

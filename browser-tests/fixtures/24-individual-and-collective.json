@@ -1,0 +1,178 @@
+{
+  "scenario": 24,
+  "title": "Individual and collective targets together",
+  "pages": {
+    "member": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 10,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Kilometres",
+          "unit": "km",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 1,
+                "outcome": "pending",
+                "eligible": 3,
+                "required": 3,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "combined_attainment": {
+              "met": 1,
+              "unit": "km",
+              "ratio": 0.3333,
+              "total": 25,
+              "eligible": 3,
+              "numerator": 10,
+              "denominator": 30
+            },
+            "collective_milestone_detail": {
+              "unit": "km",
+              "daily": [
+                {
+                  "amount": 25,
+                  "local_date": "2027-01-12"
+                }
+              ],
+              "ratio": 1.25,
+              "total": 25,
+              "target": 20,
+              "closes_at": "2027-01-18T06:00:00+00:00",
+              "achieved_at": null
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 1.25,
+            "state": "achieved",
+            "total": 25,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 20,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 0
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Both ways",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 0,
+            "eligible": 3,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

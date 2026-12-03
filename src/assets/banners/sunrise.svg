@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+  <rect width="1200" height="400" fill="#f6cf9a"/>
+  <path d="M600 300 L-40 0 L20 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L150 0 L210 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L340 0 L400 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L530 0 L590 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L720 0 L780 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L910 0 L970 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <path d="M600 300 L1100 0 L1160 0 Z" fill="#fbe3ae" opacity="0.55"/>
+  <circle cx="600" cy="300" r="130" fill="#f2a65a"/>
+  <path d="M0 300 C200 270 380 320 600 305 S980 265 1200 300 V400 H0 Z" fill="#8a5a2b"/>
+</svg>

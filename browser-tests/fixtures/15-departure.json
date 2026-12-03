@@ -1,0 +1,480 @@
+{
+  "scenario": 15,
+  "title": "A member departs during a period",
+  "pages": {
+    "before": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 12,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 12,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 2,
+                "outcome": "pending",
+                "eligible": 3,
+                "required": 3,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "accomplishments_group": {
+              "unit": "pages",
+              "total": 27
+            },
+            "contribution_breakdown": {
+              "unit": "pages",
+              "total": 27,
+              "former": null,
+              "members": [
+                {
+                  "amount": 12,
+                  "is_you": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 11,
+                  "is_you": false,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 4,
+                  "is_you": false,
+                  "display_name": "Casey"
+                }
+              ]
+            },
+            "members_meeting_targets": {
+              "met": 2,
+              "former": null,
+              "members": [
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 12,
+                  "is_you": true,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 11,
+                  "is_you": false,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "met": false,
+                  "state": "in_progress",
+                  "actual": 4,
+                  "is_you": false,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Casey"
+                }
+              ],
+              "eligible": 3
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": {
+            "ratio": 0.675,
+            "state": "open",
+            "total": 27,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 40,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 12
+          },
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "kind": "goal",
+            "name": "Pages",
+            "unit": "pages",
+            "draft": false,
+            "scope": "shared",
+            "method": "add",
+            "rhythm": "weekly",
+            "target": 10,
+            "widgets": [
+              "goal_streak_group",
+              "accomplishments_group",
+              "members_meeting_targets",
+              "contribution_breakdown"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "both",
+            "response_mode": "none",
+            "group_threshold": 100,
+            "pending_targets": [],
+            "collective_rhythm": "weekly",
+            "collective_target": 40
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Pages together",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-12",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-12",
+          "partial": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 3,
+            "eligible": 3,
+            "period_date": "2027-01-12"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-12T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "after": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 12,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 12,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 2,
+                "outcome": "success",
+                "eligible": 2,
+                "required": 2,
+                "provisional": true
+              },
+              "current": 1,
+              "longest": 1,
+              "threshold": 100
+            },
+            "accomplishments_group": {
+              "unit": "pages",
+              "total": 27
+            },
+            "contribution_breakdown": {
+              "unit": "pages",
+              "total": 27,
+              "former": {
+                "amount": 4
+              },
+              "members": [
+                {
+                  "amount": 12,
+                  "is_you": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 11,
+                  "is_you": false,
+                  "display_name": "Blake"
+                }
+              ]
+            },
+            "members_meeting_targets": {
+              "met": 2,
+              "former": null,
+              "members": [
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 12,
+                  "is_you": true,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 11,
+                  "is_you": false,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Blake"
+                }
+              ],
+              "eligible": 2
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": {
+            "ratio": 0.675,
+            "state": "open",
+            "total": 27,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 40,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 12
+          },
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "kind": "goal",
+            "name": "Pages",
+            "unit": "pages",
+            "draft": false,
+            "scope": "shared",
+            "method": "add",
+            "rhythm": "weekly",
+            "target": 10,
+            "widgets": [
+              "goal_streak_group",
+              "accomplishments_group",
+              "members_meeting_targets",
+              "contribution_breakdown"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "both",
+            "response_mode": "none",
+            "group_threshold": 100,
+            "pending_targets": [],
+            "collective_rhythm": "weekly",
+            "collective_target": 40
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Pages together",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

@@ -5,6 +5,15 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// Previews render these components, so they receive their actions and never
+// reach the database themselves. tests/unit/preview-isolation.test.ts also
+// follows indirect imports.
+const presentational = [
+  'src/components/{group,checkin,goals,widgets,viz,motion,community}/**/*.{ts,tsx}',
+  'src/lib/preview/**/*.ts',
+]
+const writeMessage = 'Previews render this code. Receive actions from context instead.'
+
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -18,5 +27,21 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+  },
+  {
+    files: presentational,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [
+          { regex: '(^|/)supabase(\\.ts)?$|^@supabase/', message: writeMessage, allowTypeImports: true },
+          // Everything in lib/api except the pure type and message modules.
+          { regex: '(^|/)api(/(?!(types|errors)(\\.ts)?$)[^/]*)?$', message: writeMessage, allowTypeImports: true },
+        ],
+      }],
+    },
+  },
+  {
+    files: ['tests/**/*.ts'],
+    languageOptions: { globals: globals.node },
   },
 ])

@@ -1,0 +1,240 @@
+{
+  "scenario": 1,
+  "title": "Daily quick check-in, no goals",
+  "pages": {
+    "owner": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Focus Accountability",
+        "icon_key": "mindful",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 2,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          },
+          "checkin_total_personal": {
+            "total": 2
+          },
+          "checkin_streak_personal": {
+            "today": {
+              "outcome": "success"
+            },
+            "current": 2,
+            "longest": 2
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "reactor": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Focus Accountability",
+        "icon_key": "mindful",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 2,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          },
+          "checkin_total_personal": {
+            "total": 0
+          },
+          "checkin_streak_personal": {
+            "today": {
+              "outcome": "pending"
+            },
+            "current": 0,
+            "longest": 0
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "feeds": {
+    "reactor": {
+      "items": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "body": "Starting the day with a walk.",
+          "type": "post",
+          "prompt": null,
+          "goal_id": null,
+          "replies": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005003",
+              "body": "Good to hear.",
+              "type": "reply",
+              "prompt": null,
+              "goal_id": null,
+              "group_id": "ee000000-0000-4000-8000-000000000010",
+              "parent_id": "ee000000-0000-4000-8000-000000005002",
+              "reactions": {
+                "encourage": {
+                  "mine": false,
+                  "count": 0
+                }
+              },
+              "created_at": "2027-01-13T14:30:00+00:00",
+              "author_name": "Avery",
+              "celebration": null,
+              "period_date": null,
+              "author_is_you": false
+            }
+          ],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": true,
+              "count": 1
+            }
+          },
+          "created_at": "2027-01-13T14:00:00+00:00",
+          "author_name": "Blake",
+          "celebration": null,
+          "period_date": null,
+          "author_is_you": false
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000900",
+          "body": "Kept the morning plan.",
+          "type": "legacy_check_in",
+          "prompt": "How is your week going?",
+          "status": "on_track",
+          "created_at": "2027-01-05T15:00:00+00:00",
+          "author_name": "Blake",
+          "author_is_you": false,
+          "weekly_period": null
+        }
+      ],
+      "next_cursor": null
+    }
+  }
+}

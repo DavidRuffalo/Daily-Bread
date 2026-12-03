@@ -180,6 +180,14 @@ everywhere it fits so the app stays consistent.
 - **The top bar shows the page title.** Pages use `PageHeading`: the h1 is
   for screen readers only, and page actions (like New group) sit
   right-aligned above the cards. No duplicate visible title.
+- **Widgets look like what they measure.** Keep visual variety; don't turn
+  every interaction into the same statistics card. Current illustrations and
+  animations are starting points.
+- **Community stays prominent** at every screen width.
+- **Others' personal goals are easy to open** (timeline, progress, widgets);
+  only their creator can change or record them.
+- **Visual work is approved by eye.** Review each checkpoint in the running
+  app; passing tests is not enough.
 - **Shared data loads once.** Data used in more than one place, like your
   groups (drawer, page titles, My groups), comes from a shared provider
   (`GroupsProvider` / `useGroups`), not separate fetches per component.

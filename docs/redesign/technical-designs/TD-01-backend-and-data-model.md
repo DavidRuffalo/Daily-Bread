@@ -755,3 +755,13 @@ None changes approved product behavior.
 **Return values.** `save_goal` and `set_my_goal_target` return the goal item (TD-02 §11). `record_goal_activity` returns `{activity, goal, check_in_credited, achieved_goal_ids}`. `void_goal_activity` returns `{activity_id, voided}`, `archive_goal` returns `{goal_id, archived_at, revision}`, and `arrange_goals` returns the group configuration.
 
 **Errors.** `save_goal` puts the first code in `detail` and the `[{path, code}]` list in `hint`. Further detail keys: `deadline_past`, `invalid_source`, `invalid_featured`, `invalid_member`, `invalid_range`, `invalid_kind`, `invalid_response`, `response_not_accepted`. Saving or recording on an archived goal gives `goal_closed`.
+
+### 15.3 History reads (M8)
+
+`20261203007000_redesign_history_reads.sql` implements TD-04 §10. Details settled while building it:
+
+| Topic | Behavior |
+|---|---|
+| Archived recurring aggregates | The population of an archived goal's last period is taken at the archive instant, so a later departure does not change it (TD-02 §8.4) |
+| Archived goal in history | Evaluated at `archived_at`, with no pending targets. `me` is null for a viewer who joined afterwards. The default date range ends on the archive date |
+| `get_check_in_history` | Defaults to the last 90 days, at most 1,100. Returns `first_date`, and per period `credited`, the viewer's `outcome`, and the group result |

@@ -31,7 +31,9 @@ npm exec --prefix browser-tests -- playwright-core install chromium
 
 | Command (from the repository root) | Needs Docker | What it checks |
 |---|---|---|
-| `npm test --prefix supabase/tests` | no | All migrations in an in-memory database, every SQL suite, and the upgrade fixtures. CI runs this. |
+| `npm run test:unit` | no | Frontend logic, and the fixtures against the TypeScript types. CI runs this. |
+| `npm test --prefix supabase/tests` | no | All migrations in an in-memory database, every SQL suite, the upgrade fixtures, frontend/backend parity, and fixture drift. CI runs this. |
+| `npm run fixtures --prefix supabase/tests` | no | Regenerates `browser-tests/fixtures/` after a deliberate change to what the database returns. |
 | `npm run test:concurrency:docker --prefix supabase/tests` | yes | Lock and race tests on native PostgreSQL 17. Creates a throwaway container and removes it. |
 | `npm run test:local-db --prefix supabase/tests` | local stack | The SQL suites with Supabase's real roles and default grants. Needs an empty database. |
 | `npm run test:api --prefix supabase/tests` | local stack | Sign-up and the new RPCs through the local Auth and REST APIs. |

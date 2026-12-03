@@ -1,0 +1,355 @@
+{
+  "scenario": 26,
+  "title": "A one-time completion challenge",
+  "pages": {
+    "done": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T16:02:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "completed": true,
+            "reported_incomplete_today": false
+          },
+          "kind": "independent_campaign",
+          "name": "Visit the garden",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": null,
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "contribution_breakdown": {
+              "unit": null,
+              "total": 2,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 1,
+                  "is_you": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 1,
+                  "is_you": false,
+                  "display_name": "Casey"
+                },
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Devon"
+                }
+              ]
+            },
+            "collective_milestone_detail": {
+              "unit": null,
+              "daily": [
+                {
+                  "amount": 2,
+                  "local_date": "2027-01-12"
+                }
+              ],
+              "ratio": 0.5,
+              "total": 2,
+              "target": 4,
+              "closes_at": null,
+              "achieved_at": null
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.5,
+            "state": "open",
+            "total": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:00:00+00:00",
+              "closes_at": null
+            },
+            "target": 4,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 1
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "collective",
+          "can_participate": true,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Show up once",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 0,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "open": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "records": [],
+            "completed": false,
+            "reported_incomplete_today": false
+          },
+          "kind": "independent_campaign",
+          "name": "Visit the garden",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": null,
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "contribution_breakdown": {
+              "unit": null,
+              "total": 2,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 1,
+                  "is_you": false,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 1,
+                  "is_you": false,
+                  "display_name": "Casey"
+                },
+                {
+                  "amount": 0,
+                  "is_you": true,
+                  "display_name": "Devon"
+                }
+              ]
+            },
+            "collective_milestone_detail": {
+              "unit": null,
+              "daily": [
+                {
+                  "amount": 2,
+                  "local_date": "2027-01-12"
+                }
+              ],
+              "ratio": 0.5,
+              "total": 2,
+              "target": 4,
+              "closes_at": null,
+              "achieved_at": null
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.5,
+            "state": "open",
+            "total": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:00:00+00:00",
+              "closes_at": null
+            },
+            "target": 4,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 0
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "collective",
+          "can_participate": true,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Show up once",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 0,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

@@ -43,7 +43,7 @@ begin
       'get_group_config', 'check_in', 'create_post', 'set_reaction', 'pin_post', 'unpin_post',
       'get_group_page', 'get_community_feed', 'get_my_groups_overview', 'save_goal',
       'archive_goal', 'arrange_goals', 'set_my_goal_target', 'record_goal_activity',
-      'void_goal_activity', 'get_goal_history')
+      'void_goal_activity', 'get_goal_history', 'list_archived_goals', 'get_check_in_history')
   loop
     assert fn.prosecdef, fn.proname || ' must be security definer';
     assert 'search_path=""' = any (fn.proconfig), fn.proname || ' must pin its search path';
@@ -51,13 +51,13 @@ begin
     assert has_function_privilege('authenticated', fn.oid, 'execute'),
       'members cannot run ' || fn.proname;
   end loop;
-  assert (select count(*) = 19 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  assert (select count(*) = 21 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname in (
       'validate_group_config', 'create_group_with_config', 'update_group_settings',
       'get_group_config', 'check_in', 'create_post', 'set_reaction', 'pin_post', 'unpin_post',
       'get_group_page', 'get_community_feed', 'get_my_groups_overview', 'save_goal',
       'archive_goal', 'arrange_goals', 'set_my_goal_target', 'record_goal_activity',
-      'void_goal_activity', 'get_goal_history')),
+      'void_goal_activity', 'get_goal_history', 'list_archived_goals', 'get_check_in_history')),
     'there is exactly one overload of each RPC';
 end;
 $$;

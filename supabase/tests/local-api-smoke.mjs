@@ -146,6 +146,21 @@ await rpc(owner, 'arrange_goals', {
 assert.deepEqual((await rpc(member, 'get_group_page', { group_id: groupId })).goals.map(item => item.id),
   [sprintId, goalId])
 assert.ok((await rpc(member, 'archive_goal', { goal_id: personalId, expected_revision: 1 })).archived_at)
+
+// History reads: another member's records by id, archived goals, past periods.
+const shared = await rpc(owner, 'get_goal_history', { goal_id: goalId })
+assert.equal(shared.goal.id, goalId)
+const other = shared.members.find(item => !item.is_you)
+assert.equal((await rpc(owner, 'get_goal_history', { goal_id: goalId, user_id: other.member_id })).records.length, 1)
+const archived = await rpc(owner, 'list_archived_goals', { group_id: groupId })
+assert.deepEqual(archived.map(item => [item.id, item.creator.member_id]), [[personalId, other.member_id]])
+assert.equal((await rpc(owner, 'get_goal_history', { goal_id: personalId })).goal.can_participate, false)
+const periods = (await rpc(member, 'get_check_in_history', { group_id: groupId })).periods
+assert.equal(periods.at(-1).credited, true)
+for (const name of ['list_archived_goals', 'get_check_in_history']) {
+  await refused(outsider, `/rest/v1/rpc/${name}`, { group_id: groupId }, 403, '42501')
+  await refused(null, `/rest/v1/rpc/${name}`, { group_id: groupId }, 401, '42501')
+}
 await refused(outsider, '/rest/v1/rpc/record_goal_activity',
   { ...progress, request_id: randomUUID() }, 403, '42501')
 await refused(outsider, '/rest/v1/rpc/get_goal_history', { goal_id: goalId }, 403, '42501')

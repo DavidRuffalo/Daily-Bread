@@ -1,0 +1,1015 @@
+{
+  "scenario": 18,
+  "title": "Every widget selected, and none",
+  "pages": {
+    "maximum": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000101",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 1,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005003",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000101",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T12:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000101",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T12:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000101",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": false,
+                "occurred_at": "2027-01-11T12:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": true,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Walk",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 1,
+                "outcome": "pending",
+                "eligible": 3,
+                "required": 3,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "combined_attainment": {
+              "met": 1,
+              "unit": null,
+              "ratio": 0.3333,
+              "total": 1,
+              "eligible": 3,
+              "numerator": 1,
+              "denominator": 3
+            },
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-11",
+                "2027-01-12",
+                "2027-01-13"
+              ]
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "success"
+              },
+              "current": 3,
+              "longest": 3
+            },
+            "accomplishments_group": {
+              "unit": null,
+              "total": 3
+            },
+            "contribution_breakdown": {
+              "unit": null,
+              "total": 3,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 3,
+                  "is_you": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Casey"
+                }
+              ]
+            },
+            "members_meeting_targets": {
+              "met": 1,
+              "former": null,
+              "members": [
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": 0,
+                  "is_you": false,
+                  "target": 1,
+                  "expected": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 1,
+                  "is_you": true,
+                  "target": 1,
+                  "expected": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": 0,
+                  "is_you": false,
+                  "target": 1,
+                  "expected": true,
+                  "display_name": "Casey"
+                }
+              ],
+              "eligible": 3
+            },
+            "accomplishments_personal": {
+              "unit": null,
+              "total": 3
+            },
+            "progress_history_personal": {
+              "periods": [
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 1,
+                  "target": 1,
+                  "period_date": "2027-01-11"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 1,
+                  "target": 1,
+                  "period_date": "2027-01-12"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 1,
+                  "target": 1,
+                  "period_date": "2027-01-13"
+                }
+              ]
+            },
+            "collective_milestone_detail": {
+              "unit": null,
+              "daily": [
+                {
+                  "amount": 1,
+                  "local_date": "2027-01-11"
+                },
+                {
+                  "amount": 1,
+                  "local_date": "2027-01-12"
+                },
+                {
+                  "amount": 1,
+                  "local_date": "2027-01-13"
+                }
+              ],
+              "ratio": 0.2,
+              "total": 3,
+              "target": 15,
+              "closes_at": "2027-01-18T06:00:00+00:00",
+              "achieved_at": null
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.2,
+            "state": "open",
+            "total": 3,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 15,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 3
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000102",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 12,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005006",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000102",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005005",
+                "kind": "add",
+                "amount": 4,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000102",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005004",
+                "kind": "add",
+                "amount": 3,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000102",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T13:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Miles",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 1,
+                "outcome": "pending",
+                "eligible": 3,
+                "required": 3,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "combined_attainment": {
+              "met": 1,
+              "unit": "miles",
+              "ratio": 0.3333,
+              "total": 12,
+              "eligible": 3,
+              "numerator": 10,
+              "denominator": 30
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "success"
+              },
+              "current": 1,
+              "longest": 1
+            },
+            "accomplishments_group": {
+              "unit": "miles",
+              "total": 12
+            },
+            "members_meeting_targets": {
+              "met": 1,
+              "former": null,
+              "members": [
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": 0,
+                  "is_you": false,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 12,
+                  "is_you": true,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": 0,
+                  "is_you": false,
+                  "target": 10,
+                  "expected": true,
+                  "display_name": "Casey"
+                }
+              ],
+              "eligible": 3
+            },
+            "accomplishments_personal": {
+              "unit": "miles",
+              "total": 12
+            },
+            "progress_history_personal": {
+              "periods": [
+                {
+                  "met": true,
+                  "state": "met",
+                  "actual": 12,
+                  "target": 10,
+                  "period_date": "2027-01-11"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000103",
+          "me": {
+            "met": false,
+            "ratio": 0.3529,
+            "state": "in_progress",
+            "actual": 390,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 500,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005009",
+                "kind": "update",
+                "amount": 390,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000103",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T14:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005008",
+                "kind": "update",
+                "amount": 360,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000103",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005007",
+                "kind": "update",
+                "amount": 330,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000103",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": 330,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Savings",
+          "unit": "dollars",
+          "scope": "shared",
+          "method": "update",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 0,
+                "outcome": "pending",
+                "eligible": 3,
+                "required": 3,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "measurement_history": {
+              "unit": "dollars",
+              "target": 500,
+              "entries": [
+                {
+                  "value": 330,
+                  "local_date": "2027-01-11",
+                  "occurred_at": "2027-01-11T14:00:00+00:00"
+                },
+                {
+                  "value": 360,
+                  "local_date": "2027-01-12",
+                  "occurred_at": "2027-01-12T14:00:00+00:00"
+                },
+                {
+                  "value": 390,
+                  "local_date": "2027-01-13",
+                  "occurred_at": "2027-01-13T14:00:00+00:00"
+                }
+              ],
+              "baseline": 330,
+              "direction": "increase"
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 0,
+              "longest": 0
+            },
+            "members_meeting_targets": {
+              "met": 0,
+              "former": null,
+              "members": [
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": null,
+                  "is_you": false,
+                  "target": 500,
+                  "expected": true,
+                  "display_name": "Avery"
+                },
+                {
+                  "met": false,
+                  "state": "in_progress",
+                  "actual": 390,
+                  "is_you": true,
+                  "target": 500,
+                  "expected": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": null,
+                  "is_you": false,
+                  "target": 500,
+                  "expected": true,
+                  "display_name": "Casey"
+                }
+              ],
+              "eligible": 3
+            },
+            "progress_history_personal": {
+              "periods": [
+                {
+                  "met": false,
+                  "state": "in_progress",
+                  "actual": 390,
+                  "target": 500,
+                  "period_date": "2027-01-11"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "increase",
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000100",
+        "name": "Everything",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": true
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "checkin_total_group": {
+            "total": 3
+          },
+          "checkin_streak_group": {
+            "today": {
+              "actual": 1,
+              "outcome": "pending",
+              "eligible": 3,
+              "required": 3,
+              "provisional": false
+            },
+            "current": 0,
+            "longest": 0,
+            "threshold": 100
+          },
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 1,
+            "eligible": 3,
+            "period_date": "2027-01-13"
+          },
+          "checkin_total_personal": {
+            "total": 3
+          },
+          "checkin_streak_personal": {
+            "today": {
+              "outcome": "success"
+            },
+            "current": 3,
+            "longest": 3
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "minimum": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000201",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 1,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005012",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000201",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T12:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005011",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000201",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T12:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005010",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000201",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": false,
+                "occurred_at": "2027-01-11T12:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": true,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Walk",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {},
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.2,
+            "state": "open",
+            "total": 3,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 15,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 3
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000202",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 12,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005015",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000202",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005014",
+                "kind": "add",
+                "amount": 4,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000202",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005013",
+                "kind": "add",
+                "amount": 3,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000202",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T13:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Miles",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {},
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000203",
+          "me": {
+            "met": false,
+            "ratio": 0.3529,
+            "state": "in_progress",
+            "actual": 390,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 500,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005018",
+                "kind": "update",
+                "amount": 390,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000203",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T14:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005017",
+                "kind": "update",
+                "amount": 360,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000203",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005016",
+                "kind": "update",
+                "amount": 330,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000203",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": 330,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Savings",
+          "unit": "dollars",
+          "scope": "shared",
+          "method": "update",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {},
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "increase",
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000200",
+        "name": "Nothing extra",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": true
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {},
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

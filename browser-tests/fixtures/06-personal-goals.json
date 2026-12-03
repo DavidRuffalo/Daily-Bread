@@ -1,0 +1,814 @@
+{
+  "scenario": 6,
+  "title": "Personal goals and no shared goals",
+  "pages": {
+    "creator": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Personal Growth",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": true
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 0,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 20,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 50,
+            "partial": true,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 20,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "personal",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": {
+            "is_you": true,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {},
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "kind": "goal",
+            "name": "Pages",
+            "unit": "pages",
+            "draft": false,
+            "scope": "personal",
+            "method": "add",
+            "rhythm": "weekly",
+            "target": 50,
+            "widgets": [],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "none",
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000021",
+                "response": "Easier than last week.",
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T14:05:00+00:00",
+                "response_prompt": "How did it feel?"
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Stretch",
+          "unit": null,
+          "scope": "personal",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": {
+            "is_you": true,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-12"
+              ]
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 1,
+              "longest": 1
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "required",
+            "prompt": "How did it feel?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000021",
+            "kind": "goal",
+            "name": "Stretch",
+            "draft": false,
+            "scope": "personal",
+            "method": "complete",
+            "rhythm": "daily",
+            "target": 1,
+            "widgets": [
+              "completion_calendar",
+              "goal_streak_personal"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "required",
+            "pending_targets": [],
+            "response_prompt": "How did it feel?"
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:05:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000022",
+          "me": {
+            "met": false,
+            "ratio": 0,
+            "state": "in_progress",
+            "actual": 72,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:10:00+00:00",
+              "closes_at": null
+            },
+            "report": "in_progress",
+            "target": 60,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005003",
+                "kind": "update",
+                "amount": 72,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000022",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T14:10:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": 72,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Resting pulse",
+          "unit": "bpm",
+          "scope": "personal",
+          "method": "update",
+          "rhythm": "one_time",
+          "source": null,
+          "creator": {
+            "is_you": true,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {
+            "measurement_history": {
+              "unit": "bpm",
+              "target": 60,
+              "entries": [
+                {
+                  "value": 72,
+                  "local_date": "2027-01-12",
+                  "occurred_at": "2027-01-12T14:10:00+00:00"
+                }
+              ],
+              "baseline": 72,
+              "direction": "decrease"
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "decrease",
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000022",
+            "kind": "goal",
+            "name": "Resting pulse",
+            "unit": "bpm",
+            "draft": false,
+            "scope": "personal",
+            "method": "update",
+            "rhythm": "one_time",
+            "target": 60,
+            "widgets": [
+              "measurement_history"
+            ],
+            "revision": 1,
+            "direction": "decrease",
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "none",
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:10:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ]
+    },
+    "other": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Personal Growth",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": true
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 0,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 20,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 50,
+            "partial": true,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 20,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T14:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "personal",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": {
+            "is_you": false,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {},
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": false,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000021",
+                "response": "Easier than last week.",
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T14:05:00+00:00",
+                "response_prompt": "How did it feel?"
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Stretch",
+          "unit": null,
+          "scope": "personal",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": {
+            "is_you": false,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-12"
+              ]
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 1,
+              "longest": 1
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "required",
+            "prompt": "How did it feel?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:05:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": false,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000022",
+          "me": {
+            "met": false,
+            "ratio": 0,
+            "state": "in_progress",
+            "actual": 72,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:10:00+00:00",
+              "closes_at": null
+            },
+            "report": "in_progress",
+            "target": 60,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005003",
+                "kind": "update",
+                "amount": 72,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000022",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T14:10:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": 72,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Resting pulse",
+          "unit": "bpm",
+          "scope": "personal",
+          "method": "update",
+          "rhythm": "one_time",
+          "source": null,
+          "creator": {
+            "is_you": false,
+            "member_id": "ee000000-0000-4000-8000-000000000002",
+            "display_name": "Blake"
+          },
+          "widgets": {
+            "measurement_history": {
+              "unit": "bpm",
+              "target": 60,
+              "entries": [
+                {
+                  "value": 72,
+                  "local_date": "2027-01-12",
+                  "occurred_at": "2027-01-12T14:10:00+00:00"
+                }
+              ],
+              "baseline": 72,
+              "direction": "decrease"
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "decrease",
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:10:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": false,
+          "collective_rhythm": null
+        }
+      ]
+    }
+  },
+  "histories": {
+    "otherViewsCreator": {
+      "to": "2027-01-13",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000021",
+        "me": {
+          "met": false,
+          "ratio": null,
+          "state": "unreported",
+          "actual": 0,
+          "period": {
+            "date": "2027-01-13",
+            "opens_at": "2027-01-13T06:00:00+00:00",
+            "closes_at": "2027-01-14T06:00:00+00:00"
+          },
+          "report": "unreported",
+          "target": 1,
+          "partial": false,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005002",
+              "kind": "complete",
+              "amount": null,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000021",
+              "response": "Easier than last week.",
+              "local_date": "2027-01-12",
+              "can_correct": false,
+              "occurred_at": "2027-01-12T14:05:00+00:00",
+              "response_prompt": "How did it feel?"
+            }
+          ],
+          "baseline": null,
+          "completed": false,
+          "can_set_target": false,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Stretch",
+        "unit": null,
+        "scope": "personal",
+        "method": "complete",
+        "rhythm": "daily",
+        "source": null,
+        "creator": {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        },
+        "widgets": {
+          "completion_calendar": {
+            "to": "2027-01-13",
+            "from": "2027-01-11",
+            "dates": [
+              "2027-01-12"
+            ]
+          },
+          "goal_streak_personal": {
+            "today": {
+              "outcome": "pending"
+            },
+            "current": 1,
+            "longest": 1
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "required",
+          "prompt": "How did it feel?"
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": false,
+        "collective": null,
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T14:05:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": false,
+        "collective_rhythm": null
+      },
+      "member": {
+        "is_you": false,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000021",
+      "members": null,
+      "periods": [
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 1,
+          "outcome": "neutral",
+          "partial": true,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-12T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        },
+        {
+          "met": true,
+          "state": "met",
+          "actual": 1,
+          "target": 1,
+          "outcome": "success",
+          "partial": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T06:00:00+00:00",
+          "period_date": "2027-01-12"
+        },
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 1,
+          "outcome": "pending",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00",
+          "period_date": "2027-01-13"
+        }
+      ],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "kind": "complete",
+          "amount": null,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000021",
+          "response": "Easier than last week.",
+          "local_date": "2027-01-12",
+          "can_correct": false,
+          "occurred_at": "2027-01-12T14:05:00+00:00",
+          "response_prompt": "How did it feel?"
+        }
+      ],
+      "group_periods": [],
+      "collective_periods": []
+    }
+  }
+}
