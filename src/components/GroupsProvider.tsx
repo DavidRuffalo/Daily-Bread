@@ -1,51 +1,46 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { GroupsContext, type Group } from '../context/GroupsContext'
-import { supabase } from '../lib/supabase'
+import { api } from '../lib/api'
 
 // Loads the signed-in user's groups once and shares them (see GroupsContext).
 // Key it by user id so switching accounts starts fresh.
 export default function GroupsProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const [groups, setGroups] = useState<Group[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadAttempt, setLoadAttempt] = useState(0)
   const [loadError, setLoadError] = useState('')
+  const sequence = useRef(0)
+
+  // Only the newest read is applied.
+  const load = useCallback(async () => {
+    const turn = ++sequence.current
+    const result = await api.getMyGroupsOverview()
+    if (turn !== sequence.current) return
+    if (result.ok) {
+      // The overview lists the oldest membership first; show the newest first.
+      setGroups(result.data.map((overview) => ({
+        id: overview.group_id, name: overview.name, role: overview.role, iconKey: overview.icon_key, overview,
+      })).reverse())
+      setLoadError('')
+    } else {
+      setLoadError('Unable to load your groups. Check your connection and try again.')
+    }
+    setLoading(false)
+  }, [])
 
   useEffect(() => {
-    let ignore = false
-    const controller = new AbortController()
-
-    async function loadGroups() {
-      try {
-        const { data, error } = await supabase
-          .from('groups')
-          .select('id, name, created_by, created_at')
-          .order('created_at', { ascending: false })
-          .order('id')
-          .abortSignal(controller.signal)
-          .returns<Group[]>()
-
-        if (ignore) return
-        if (error) throw error
-        setGroups(data)
-      } catch {
-        if (!ignore) setLoadError('Unable to load your groups. Check your connection and try again.')
-      } finally {
-        if (!ignore) setLoading(false)
-      }
+    async function start() {
+      await load()
     }
-
-    void loadGroups()
-    return () => {
-      ignore = true
-      controller.abort()
-    }
-  }, [userId, loadAttempt])
+    void start()
+  }, [load, userId])
 
   const reload = useCallback(() => {
     setLoading(true)
     setLoadError('')
-    setLoadAttempt((attempt) => attempt + 1)
-  }, [])
+    void load()
+  }, [load])
+
+  const refresh = useCallback(() => void load(), [load])
 
   const addGroup = useCallback((group: Group) => {
     setGroups((current) => [group, ...current.filter((existing) => existing.id !== group.id)])
@@ -53,12 +48,12 @@ export default function GroupsProvider({ userId, children }: { userId: string; c
 
   const updateGroupName = useCallback((id: string, name: string) => {
     setGroups((current) => current.map((group) => group.id === id ? { ...group, name } : group))
-    reload()
-  }, [reload])
+    refresh()
+  }, [refresh])
 
   const value = useMemo(
-    () => ({ groups, loading, loadError, reload, addGroup, updateGroupName }),
-    [groups, loading, loadError, reload, addGroup, updateGroupName],
+    () => ({ groups, loading, loadError, reload, refresh, addGroup, updateGroupName }),
+    [groups, loading, loadError, reload, refresh, addGroup, updateGroupName],
   )
   return <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>
 }

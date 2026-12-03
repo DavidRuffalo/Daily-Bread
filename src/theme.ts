@@ -49,6 +49,14 @@ export const theme = createTheme({
       styleOverrides: {
         // Long names and emails wrap instead of widening the page (#18).
         body: { overflowWrap: 'anywhere' },
+        // Nothing moves for someone who asked for less motion; results still appear.
+        '@media (prefers-reduced-motion: reduce)': {
+          '*, *::before, *::after': {
+            animationDuration: '1ms !important', animationDelay: '0ms !important',
+            animationIterationCount: '1 !important', transitionDuration: '1ms !important',
+            transitionDelay: '0ms !important', scrollBehavior: 'auto !important',
+          },
+        },
       },
     },
     MuiButton: { defaultProps: { disableElevation: true } },

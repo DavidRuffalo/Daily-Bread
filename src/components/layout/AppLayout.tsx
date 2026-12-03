@@ -5,7 +5,6 @@ import Box from '@mui/material/Box'
 import Toolbar from '@mui/material/Toolbar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useTheme } from '@mui/material/styles'
-import { useGroups } from '../../context/GroupsContext'
 import NavDrawer from './NavDrawer'
 import TopBar from './TopBar'
 
@@ -70,12 +69,12 @@ export default function AppLayout({ children, email, onSignOut, signingOut, logo
   )
 }
 
+// A group's own header carries its name, so the bar names the kind of page.
 function usePageTitle(): string {
   const { pathname } = useLocation()
-  const { groups } = useGroups()
   if (pathname === '/') return 'My groups'
   if (pathname === '/account') return 'Account'
-  const groupMatch = matchPath('/groups/:groupId', pathname)
-  if (groupMatch) return groups.find((group) => group.id === groupMatch.params.groupId)?.name ?? 'Group'
+  if (matchPath('/groups/:groupId', pathname)) return 'Group'
+  if (matchPath('/groups/:groupId/history', pathname)) return 'Check-in history'
   return 'Daily Bread'
 }

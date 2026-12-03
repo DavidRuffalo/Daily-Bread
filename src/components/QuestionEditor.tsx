@@ -3,7 +3,7 @@ import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '../lib/supabase'
 
 type Props = {
   groupId: string

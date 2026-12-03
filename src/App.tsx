@@ -16,6 +16,7 @@ import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
 import GroupsDashboard from './components/GroupsDashboard'
 import AccountPage from './pages/AccountPage'
+import CheckInHistoryPage from './pages/CheckInHistoryPage'
 import GroupPage from './pages/GroupPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
@@ -150,6 +151,7 @@ function AppContent() {
         } />
         <Route path="/" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId" element={<RedirectToSignIn />} />
+        <Route path="/groups/:groupId/history" element={<RedirectToSignIn />} />
         <Route path="/account" element={<RedirectToSignIn />} />
         <Route path="*" element={<CenteredLayout><NotFoundPage signedIn={false} /></CenteredLayout>} />
       </Routes>
@@ -187,8 +189,9 @@ function AppContent() {
         />
       ) : (
         <Routes>
-          <Route path="/" element={<GroupsDashboard key={userId} userId={userId} />} />
+          <Route path="/" element={<GroupsDashboard key={userId} />} />
           <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
+          <Route path="/groups/:groupId/history" element={<CheckInHistoryPage userId={userId} />} />
           <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
 
           <Route path="*" element={<NotFoundPage signedIn />} />

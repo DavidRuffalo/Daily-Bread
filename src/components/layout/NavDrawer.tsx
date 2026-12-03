@@ -12,6 +12,8 @@ import ListSubheader from '@mui/material/ListSubheader'
 import Toolbar from '@mui/material/Toolbar'
 import Tooltip from '@mui/material/Tooltip'
 import { useGroups } from '../../context/GroupsContext'
+import { toIconKey } from '../../lib/identity.ts'
+import { groupIcons } from '../../lib/identityAssets.ts'
 
 const drawerWidth = 240
 const collapsedDrawerWidth = 72
@@ -79,11 +81,7 @@ function NavItems({ expanded, onNavigate }: { expanded: boolean; onNavigate?: ()
           key={group.id}
           to={`/groups/${group.id}`}
           label={group.name}
-          icon={(
-            <Avatar sx={{ width: 30, height: 30, fontSize: 13, bgcolor: 'secondary.main' }}>
-              {initials(group.name)}
-            </Avatar>
-          )}
+          icon={<GroupAvatar iconKey={group.iconKey} />}
           expanded={expanded}
           onNavigate={onNavigate}
         />
@@ -127,8 +125,11 @@ function NavItem({ to, end, label, icon, expanded, onNavigate }: NavItemProps) {
   )
 }
 
-// Up to two initials for a group with no icon, e.g. "Smoke A" -> "SA".
-function initials(name: string): string {
-  const letters = name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0] ?? '')
-  return letters.join('').toUpperCase() || '?'
+function GroupAvatar({ iconKey }: { iconKey: string }) {
+  const Icon = groupIcons[toIconKey(iconKey)]
+  return (
+    <Avatar aria-hidden="true" sx={{ width: 30, height: 30, bgcolor: 'sprout.main' }}>
+      <Icon sx={{ fontSize: 18 }} />
+    </Avatar>
+  )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AddIcon from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -6,7 +6,6 @@ import Button from '@mui/material/Button'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import { useGroups } from '../context/GroupsContext'
-import { useGroupActivity } from '../hooks/useGroupActivity'
 import ContentCard from './layout/ContentCard'
 import PageHeading from './layout/PageHeading'
 import CreateGroupForm from './CreateGroupForm'
@@ -19,19 +18,25 @@ const tileGrid = {
 } as const
 
 // My groups (home): one tile per group, plus creating a group.
-export default function GroupsDashboard({ userId }: { userId: string }) {
-  const { groups, loading, loadError, reload } = useGroups()
-  const { activity, loading: activityLoading, failed: activityFailed, retry: retryActivity } =
-    useGroupActivity(groups.map((group) => group.id), userId)
+export default function GroupsDashboard() {
+  const { groups, loading, loadError, reload, refresh } = useGroups()
   const [showCreate, setShowCreate] = useState(false)
   const [created, setCreated] = useState('')
+
+  // Check-in status may have changed since the list was read, here or elsewhere.
+  useEffect(() => {
+    refresh()
+    const visible = () => { if (document.visibilityState === 'visible') refresh() }
+    document.addEventListener('visibilitychange', visible)
+    return () => document.removeEventListener('visibilitychange', visible)
+  }, [refresh])
 
   const createForm = (
     <ContentCard>
       <CreateGroupForm
-        onCreated={(group) => {
+        onCreated={(group, note) => {
           setShowCreate(false)
-          setCreated(`Created ${group.name}. You are the owner.`)
+          setCreated(`Created ${group.name}. You are the owner.${note}`)
         }}
         onCancel={groups.length > 0 ? () => setShowCreate(false) : undefined}
       />
@@ -56,7 +61,7 @@ export default function GroupsDashboard({ userId }: { userId: string }) {
           <Skeleton variant="rounded" height={170} />
           <Skeleton variant="rounded" height={170} />
         </Box>
-      ) : loadError ? (
+      ) : loadError && groups.length === 0 ? (
         <ContentCard>
           <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
             <p role="alert">{loadError}</p>
@@ -79,21 +84,13 @@ export default function GroupsDashboard({ userId }: { userId: string }) {
       ) : (
         <>
           {showCreate && createForm}
-          {activityFailed && (
-            <Alert severity="warning" action={<Button color="inherit" onClick={retryActivity}>Try again</Button>}>
-              Unable to load this week's activity.
+          {loadError && (
+            <Alert severity="warning" action={<Button color="inherit" onClick={refresh}>Try again</Button>}>
+              {loadError}
             </Alert>
           )}
           <Box sx={tileGrid}>
-            {groups.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                isOwner={group.created_by === userId}
-                activity={activity[group.id]}
-                activityLoading={activityLoading}
-              />
-            ))}
+            {groups.map((group) => <GroupCard key={group.id} group={group} />)}
           </Box>
         </>
       )}

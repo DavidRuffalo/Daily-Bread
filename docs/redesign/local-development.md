@@ -27,6 +27,27 @@ npm ci --prefix browser-tests
 npm exec --prefix browser-tests -- playwright-core install chromium
 ```
 
+## Demo groups
+
+With the stack running:
+
+```sh
+npm run seed:demo
+```
+
+It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.example.com`) with one shared password, printed and saved to `supabase/.temp/demo-accounts.txt` (ignored by Git; set `DEMO_PASSWORD` to choose it). Avery sees every group:
+
+| Group | Shows |
+|---|---|
+| Focus Accountability | Daily, one tap, all five check-in widgets, a pinned discussion, older posts |
+| 1% Better | Daily guided question; Avery is a member |
+| Study Accountability | Selected weekdays; the seeding day is a rest day |
+| Sunday Table | Weekly, with a change to a guided question starting next week |
+| Just a name | A new group with default settings and an empty community |
+| Reading Campaign | No check-in widgets; a completed campaign in the community |
+
+Dates are relative to the day you seed, so seed again for "today" states. Seeding refuses to run twice; reset first (this erases local data).
+
 ## Tests
 
 | Command (from the repository root) | Needs Docker | What it checks |

@@ -118,6 +118,9 @@ Placeholder styling for now, built to change easily later:
 
 ## Group page
 
+Replaced by [TD-04](redesign/technical-designs/TD-04-group-composition-and-widgets.md);
+the layout below is the earlier one.
+
 Top to bottom, each section in its own card:
 
 1. **Header:** group name and role tag.
@@ -179,7 +182,9 @@ everywhere it fits so the app stays consistent.
   `App.tsx` only decides what to show.
 - **The top bar shows the page title.** Pages use `PageHeading`: the h1 is
   for screen readers only, and page actions (like New group) sit
-  right-aligned above the cards. No duplicate visible title.
+  right-aligned above the cards. No duplicate visible title. Group pages are
+  the exception: the identity header holds the visible h1, and the bar reads
+  Group.
 - **Widgets look like what they measure.** Keep visual variety; don't turn
   every interaction into the same statistics card. Current illustrations and
   animations are starting points.
