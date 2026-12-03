@@ -5,339 +5,40 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { account, authSession, base, createFixture, group, groupId, groupName, invite, ownerId, question, userId } from './fixture.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const temporaryRoot = tmpdir()
 const output = await mkdtemp(join(temporaryRoot, 'daily-bread-browser-'))
 const mockOrigin = 'https://daily-bread-fixture.invalid'
-const base = '/Daily-Bread/'
-const userId = '11000000-0000-4000-a000-000000000001'
-const ownerId = '11000000-0000-4000-a000-000000000002'
-const groupId = '22000000-0000-4000-a000-000000000001'
-const groupName = 'Morning readers'
-const question = 'What encouraged you this week?'
-const invite = '1'.repeat(64)
-const account = { id: userId, aud: 'authenticated', role: 'authenticated', email: 'member@example.invalid',
-  app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [] }
-const group = { id: groupId, name: groupName, created_by: ownerId, created_at: '2026-11-05T00:00:00Z' }
 
-function authSession() {
-  const now = Math.floor(Date.now() / 1000)
-  const encode = (part) => Buffer.from(JSON.stringify(part)).toString('base64url')
-  const accessToken = [
-    encode({ alg: 'HS256', typ: 'JWT' }),
-    encode({ sub: userId, role: account.role, iat: now, exp: now + 3600 }),
-    encode('fixture'),
-  ].join('.')
-  return { access_token: accessToken, refresh_token: 'fixture-refresh', expires_in: 3600,
-    expires_at: now + 3600, token_type: 'bearer', user: account }
-}
-
-async function useFixture(context, appOrigin, {
-  joined = true, owner = false, weekly = false, history = [], legacyHistory = false, additionalGroups = [],
-  failProgressOnce = false, failSupportOnce = false, memberRemoval = false,
-  failExportOnce = false, expireExportMembership = false,
-  todayRoutine = false, scriptureChallenge = false,
-} = {}) {
-  const requests = { joins: 0, posts: 0, weeklyPosts: 0, removals: 0 }
-  const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
-  const joinedAt = '2026-11-05T14:20:00.123456+00:00'
-  const memberId = '11000000-0000-4000-a000-000000000003'
-  let memberJoinedAt = joinedAt
-  let hasMember = true
-  const period = { opens_at: '2026-11-30T00:00:00Z', closes_at: '2026-12-07T00:00:00Z', time_zone: 'UTC' }
-  let view = {
-    can_manage: owner, state: weekly ? 'open' : 'unscheduled', time_zone: weekly ? 'UTC' : null,
-    revision: weekly ? 1 : null, next_opens_at: null, pauses_at: null,
-    period: weekly ? period : null, prompt: question, my_check_in_id: null,
-  }
-  const posts = [...history]
-  let olderRequests = 0
-  let progressRequests = 0
-  let supportRequests = 0
-  let exportOlderRequests = 0
-  let exportMembershipChecks = 0
-  let routineDay = '2026-12-02'
-  const routineDays = new Map([['2026-12-01', ['read']]])
-  let routineWriteFailed = false
-  let challengeJoinedOn = null
-  let challengeWriteFailed = false
-  function challengeSnapshot() {
-    const completedDays = challengeJoinedOn ? [...routineDays.entries()].filter(([day, habits]) =>
-      day >= challengeJoinedOn && day <= routineDay && habits.includes('read')).length : 0
-    return { joined_on: challengeJoinedOn, completed_days: completedDays }
-  }
-  function routineSnapshot() {
-    const days = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(routineDay)
-      date.setUTCDate(date.getUTCDate() - 6 + index)
-      const day = date.toISOString().slice(0, 10)
-      return { day, habits: routineDays.get(day) ?? [] }
-    })
-    const next = new Date(routineDay + 'T06:00:00Z')
-    next.setUTCDate(next.getUTCDate() + 1)
-    return { day: routineDay, time_zone: 'America/Chicago', days, checked_in_today: routineDay === '2026-12-02',
-      server_now: routineDay + 'T18:00:00Z', next_day_at: next.toISOString() }
-  }
+async function useFixture(context, appOrigin, options) {
+  const { requests, respond } = createFixture(options)
   const errors = []
   await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url())
+    const request = route.request()
+    const url = new URL(request.url())
     if (url.origin === appOrigin) return route.continue()
     if (url.origin !== mockOrigin) {
       errors.push('Unexpected request to ' + url.hostname)
       return route.abort()
     }
 
-
+    const headers = request.headers()
     const cors = {
       'access-control-allow-origin': appOrigin,
-      'access-control-allow-headers': route.request().headers()['access-control-request-headers'] ?? '*',
+      'access-control-allow-headers': headers['access-control-request-headers'] ?? '*',
       'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
       'access-control-expose-headers': 'Content-Range',
     }
-    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-    let data
-    const endpoint = url.pathname.split('/').at(-1)
-    switch (endpoint) {
-      case 'token':
-        data = authSession()
-        break
-      case 'user':
-        data = account
-        break
-      case 'logout':
-        return route.fulfill({ status: 204, headers: cors })
-      case 'profiles':
-        assert.equal(url.searchParams.get('id'), 'eq.' + userId)
-        data = { display_name: 'Fixture member' }
-        break
-      case 'get_today_routine':
-        if (!todayRoutine) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
-        assert.equal(route.request().postDataJSON().time_zone_hint, 'America/Chicago')
-        data = routineSnapshot()
-        break
-      case 'set_today_habit': {
-        assert.ok(todayRoutine)
-        const change = route.request().postDataJSON()
-        assert.equal(change.expected_day, routineDay)
-        if (!routineWriteFailed) {
-          routineWriteFailed = true
-          return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture write failed' } })
-        }
-        if (change.habit_key === 'reflect' && routineDay === '2026-12-02') {
-          routineDay = '2026-12-03'
-          return route.fulfill({ status: 409, headers: cors, json: { code: 'PT409', details: 'routine_day_changed' } })
-        }
-        const habits = new Set(routineDays.get(routineDay) ?? [])
-        if (change.is_completed) habits.add(change.habit_key)
-        else habits.delete(change.habit_key)
-        routineDays.set(routineDay, [...habits])
-        data = routineSnapshot()
-        break
-      }
-      case 'get_scripture_challenge':
-        if (!scriptureChallenge) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
-        data = challengeSnapshot()
-        break
-      case 'set_scripture_challenge': {
-        assert.ok(scriptureChallenge)
-        const change = route.request().postDataJSON()
-        assert.equal(change.expected_day, routineDay)
-        if (!challengeWriteFailed) {
-          challengeWriteFailed = true
-          return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture enrollment failed' } })
-        }
-        challengeJoinedOn = change.joined ? (challengeJoinedOn ?? routineDay) : null
-        data = challengeSnapshot()
-        break
-      }
-      case 'groups': {
-        const groups = joined ? [fixtureGroup, ...additionalGroups] : additionalGroups
-        const selectedId = url.searchParams.get('id')
-        data = url.searchParams.get('select') === 'check_in_prompt'
-          ? { check_in_prompt: question }
-          : selectedId ? groups.filter((item) => 'eq.' + item.id === selectedId) : groups
-        break
-      }
-      case 'group_check_in_history':
-      case 'check_ins': {
-        if (url.searchParams.get('select') === 'weekly_opens_at,weekly_time_zone') {
-          assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
-          assert.equal(url.searchParams.get('user_id'), 'eq.' + userId)
-          assert.equal(url.searchParams.get('weekly_opens_at'), 'not.is.null')
-          assert.equal(url.searchParams.get('order'), 'weekly_opens_at.desc')
-          assert.equal(url.searchParams.get('limit'), '4')
-          assert.match(route.request().headers().prefer, /count=exact/)
-          progressRequests += 1
-          if (failProgressOnce && progressRequests === 1) {
-            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
-          }
-          const completed = posts.filter((post) => post.group_id === groupId && post.user_id === userId && post.weekly_period)
-            .map((post) => ({ weekly_opens_at: post.weekly_period.opens_at, weekly_time_zone: post.weekly_period.time_zone }))
-            .sort((first, second) => Date.parse(second.weekly_opens_at) - Date.parse(first.weekly_opens_at))
-          const recent = completed.slice(0, 4)
-          return route.fulfill({ json: recent, headers: {
-            ...cors,
-            'content-range': recent.length ? '0-' + (recent.length - 1) + '/' + completed.length : '*/0',
-          } })
-        }
-        if (endpoint === 'group_check_in_history' && legacyHistory) {
-          return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST205' } })
-        }
-        const limit = url.searchParams.get('limit')
-        if (!limit) {
-          data = posts
-          break
-        }
-        assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
-        assert.equal(url.searchParams.get('order'), 'created_at.desc,id.desc')
-        const authorFilter = url.searchParams.get('user_id')
-        const statusFilter = url.searchParams.get('status')
-        const exporting = limit === '101'
-        if (exporting) {
-          assert.equal(authorFilter, 'eq.' + userId)
-          assert.equal(statusFilter, null)
-        } else {
-          assert.equal(limit, '21')
-        }
-        if (authorFilter !== null) assert.equal(authorFilter, 'eq.' + userId)
-        if (statusFilter !== null) {
-          assert.equal(statusFilter, 'eq.needs_support')
-          supportRequests += 1
-          if (failSupportOnce && supportRequests === 1) {
-            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
-          }
-        }
-        const matchingPosts = posts.filter((post) =>
-          (!authorFilter || post.user_id === userId) && (!statusFilter || post.status === 'needs_support'))
-        const filter = url.searchParams.get('or')
-        if (filter) {
-          const cursor = filter.match(/^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/)
-          assert.ok(cursor, 'Expected a timestamp and ID cursor')
-          assert.ok(matchingPosts.some((post) => post.id === cursor[2] && post.created_at === cursor[1]))
-          if (exporting) exportOlderRequests += 1
-          else olderRequests += 1
-          if (exporting ? failExportOnce && exportOlderRequests === 1 : olderRequests === 1) {
-            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
-          }
-          data = matchingPosts.filter((post) => post.created_at < cursor[1]
-            || (post.created_at === cursor[1] && post.id < cursor[2])).slice(0, Number(limit))
-        } else {
-          data = matchingPosts.slice(0, Number(limit))
-        }
-        break
-      }
-      case 'rename_group': {
-        const rename = route.request().postDataJSON()
-        assert.ok(owner)
-        assert.equal(rename.expected_name, fixtureGroup.name)
-        fixtureGroup.name = rename.new_name
-        data = fixtureGroup.name
-        break
-      }
-      case 'group_members':
-        if (url.searchParams.get('select') === 'group_id') {
-          assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
-          assert.equal(url.searchParams.get('user_id'), 'eq.' + userId)
-          exportMembershipChecks += 1
-          data = joined && (!expireExportMembership || exportMembershipChecks === 1) ? [{ group_id: groupId }] : []
-        } else {
-          data = joined ? [{ joined_at: joinedAt }] : []
-        }
-        break
-      case 'leave_group': {
-        assert.equal(route.request().postDataJSON().expected_joined_at, joinedAt)
-        data = joined
-        joined = false
-        break
-      }
-      case 'list_group_members_for_owner':
-        assert.ok(owner)
-        assert.equal(route.request().postDataJSON().target_group_id, groupId)
-        if (!memberRemoval) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202' } })
-        data = [{ display_name: 'Group owner', role: 'owner', is_you: true, member_id: null, joined_at: null }]
-        if (hasMember) data.push({ display_name: 'Casey', role: 'member', is_you: false, member_id: memberId, joined_at: memberJoinedAt })
-        break
-      case 'remove_group_member':
-        assert.ok(owner && memberRemoval)
-        assert.deepEqual(route.request().postDataJSON(), {
-          target_group_id: groupId, target_member_id: memberId, expected_joined_at: memberJoinedAt,
-        })
-        requests.removals += 1
-        if (requests.removals === 1) {
-          memberJoinedAt = '2026-11-05T14:20:00.123457+00:00'
-          return route.fulfill({ status: 409, headers: cors, json: { code: 'PT409', details: 'group_membership_changed' } })
-        }
-        data = hasMember
-        hasMember = false
-        break
-      case 'list_group_members':
-        data = [
-          { display_name: 'Group owner', role: 'owner', is_you: owner },
-          { display_name: null, role: 'member', is_you: !owner },
-        ]
-        break
-      case 'get_weekly_check_in':
-        data = view
-        break
-      case 'set_weekly_check_in_schedule': {
-        const action = route.request().postDataJSON().action
-        assert.ok(owner)
-        assert.ok(['enable', 'pause'].includes(action))
-        view = action === 'enable'
-          ? { ...view, state: 'scheduled', time_zone: 'UTC', revision: 1, next_opens_at: period.opens_at }
-          : { ...view, state: 'paused', next_opens_at: null, revision: 2 }
-        data = view
-        break
-      }
-      case 'submit_weekly_check_in': {
-        requests.weeklyPosts += 1
-        const posted = route.request().postDataJSON()
-        assert.equal(posted.expected_opens_at, period.opens_at)
-        if (requests.weeklyPosts === 1) {
-          view = { ...view, prompt: 'What helped you this week?' }
-          return route.fulfill({
-            status: 409,
-            headers: cors,
-            json: { code: 'PT409', details: 'weekly_prompt_changed', message: 'Question changed' },
-          })
-        }
-        assert.equal(posted.expected_prompt, view.prompt)
-        data = { id: posted.check_in_id, group_id: groupId, user_id: userId, author_name: 'Member fixture',
-          status: posted.check_in_status, note: posted.check_in_note, prompt: view.prompt,
-          created_at: new Date().toISOString(), weekly_period: period }
-        posts.unshift(data)
-        view = { ...view, state: 'submitted', my_check_in_id: posted.check_in_id }
-        break
-      }
-      case 'preview_group_invite':
-        data = { group_id: groupId, group_name: groupName, expires_at: '2099-12-31T00:00:00Z', already_member: joined }
-        break
-      case 'join_group_by_invite':
-        requests.joins += 1
-        joined = true
-        data = { id: groupId }
-        break
-      case 'submit_check_in': {
-        requests.posts += 1
-        const posted = route.request().postDataJSON()
-        assert.equal(posted.target_group_id, groupId)
-        assert.equal(posted.expected_prompt, question)
-        data = { id: posted.check_in_id, group_id: groupId, user_id: userId, author_name: 'Member fixture',
-          status: posted.check_in_status, note: posted.check_in_note, prompt: question, created_at: new Date().toISOString() }
-        posts.unshift(data)
-        break
-      }
-      default:
-        errors.push('Unexpected API endpoint ' + endpoint)
-        return route.abort()
-    }
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
 
-    assert.ok(data !== undefined)
-    return route.fulfill({ json: data, headers: {
-      ...cors,
-      'content-range': posts.length ? '0-' + (posts.length - 1) + '/' + posts.length : '*/0',
-    } })
+    const response = respond({ url, headers, readJson: () => request.postDataJSON() })
+    if (!response) {
+      errors.push('Unexpected API endpoint ' + url.pathname)
+      return route.abort()
+    }
+    return route.fulfill({ ...response, headers: { ...cors, ...response.headers } })
   })
   return { requests, errors }
 }

@@ -7,6 +7,31 @@ Built with React, TypeScript, Vite, Material UI, and Supabase.
 
 [Final submission and verification](docs/final-submission.md)
 
+## Run the sample demo
+
+From a fresh checkout with Node.js 24, run these commands in the repository root.
+
+```powershell
+npm.cmd ci
+npm.cmd run demo
+```
+
+Open the [owner demo](http://127.0.0.1:5177/Daily-Bread/today). The demo
+starts signed in as Alex with a partly completed Today routine, the
+Scripture challenge, and two sample groups. In **Morning readers**, you can
+submit the open weekly check-in, view previous weeks, load older history,
+try the history filters, and try owner controls such as renaming the group
+or removing a sample member.
+
+Run `npm.cmd run demo -- --member` in another terminal and open the
+[member demo](http://127.0.0.1:5178/Daily-Bread/today) to view the same
+starting data as Casey with member permissions. The two previews keep
+independent in-memory records. Supabase credentials and email are unnecessary.
+
+Press Ctrl+C in either terminal to stop that preview. Restart it and reload
+the page to restore the seed data and sample account. On macOS or Linux,
+use `npm` in place of `npm.cmd`.
+
 ## Current functionality
 
 - Email/password signup with confirmation-email instructions
