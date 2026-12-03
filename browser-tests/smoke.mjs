@@ -33,7 +33,9 @@ function authSession() {
     expires_at: now + 3600, token_type: 'bearer', user: account }
 }
 
-async function useFixture(context, appOrigin, { joined = true, owner = false, weekly = false } = {}) {
+async function useFixture(context, appOrigin, {
+  joined = true, owner = false, weekly = false, history = [], legacyHistory = false,
+} = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
   const joinedAt = '2026-11-05T14:20:00.123456+00:00'
@@ -43,7 +45,8 @@ async function useFixture(context, appOrigin, { joined = true, owner = false, we
     revision: weekly ? 1 : null, next_opens_at: null, pauses_at: null,
     period: weekly ? period : null, prompt: question, my_check_in_id: null,
   }
-  const posts = []
+  const posts = [...history]
+  let olderRequests = 0
   const errors = []
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -75,11 +78,36 @@ async function useFixture(context, appOrigin, { joined = true, owner = false, we
           ? { check_in_prompt: question }
           : joined ? [fixtureGroup] : []
         break
-case 'group_check_in_history':
-      case 'check_ins':
-        data = posts
+      case 'group_check_in_history':
+      case 'check_ins': {
+        if (endpoint === 'group_check_in_history' && legacyHistory) {
+          return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST205' } })
+        }
+        const limit = url.searchParams.get('limit')
+        if (!limit) {
+          data = posts
+          break
+        }
+        assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
+        assert.equal(url.searchParams.get('order'), 'created_at.desc,id.desc')
+        assert.equal(limit, '21')
+        const filter = url.searchParams.get('or')
+        if (filter) {
+          const cursor = filter.match(/^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/)
+          assert.ok(cursor, 'Expected a timestamp and ID cursor')
+          assert.ok(posts.some((post) => post.id === cursor[2] && post.created_at === cursor[1]))
+          olderRequests += 1
+          if (olderRequests === 1) {
+            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
+          }
+          data = posts.filter((post) => post.created_at < cursor[1]
+            || (post.created_at === cursor[1] && post.id < cursor[2])).slice(0, Number(limit))
+        } else {
+          data = posts.slice(0, Number(limit))
+        }
         break
-case 'rename_group': {
+      }
+      case 'rename_group': {
         const rename = route.request().postDataJSON()
         assert.ok(owner)
         assert.equal(rename.expected_name, fixtureGroup.name)
@@ -345,6 +373,66 @@ try {
     console.log('Passed member weekly posting, stale-question recovery, and saved week history.')
   } finally {
     await weeklyMember.close()
+  }
+
+  for (const legacyHistory of [false, true]) {
+    const historyContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    try {
+      const history = Array.from({ length: 42 }, (_, index) => {
+        const position = 42 - index
+        return {
+          id: '33000000-0000-4000-a000-' + String(position).padStart(12, '0'),
+          group_id: groupId, user_id: ownerId, author_name: 'Group owner',
+          status: 'on_track', note: 'History entry ' + position, prompt: question,
+          created_at: position > 2 ? '2026-11-30T12:00:00.123456+00:00' : '2026-11-30T12:00:00.123455+00:00',
+          weekly_period: !legacyHistory && position === 22 ? {
+            opens_at: '2026-11-30T00:00:00Z', closes_at: '2026-12-07T00:00:00Z', time_zone: 'UTC',
+          } : null,
+        }
+      })
+      const { errors } = await useFixture(historyContext, origin, { history, legacyHistory })
+      const page = await historyContext.newPage()
+      page.setDefaultTimeout(10000)
+      await page.goto(app + 'groups/' + groupId)
+      await signIn(page)
+      const feed = page.getByRole('region', { name: 'Recent check-ins' })
+      const older = feed.getByRole('button', { name: 'Load older check-ins' })
+      const entries = feed.getByText(/^History entry \d+$/)
+      await older.waitFor()
+      assert.deepEqual(await entries.allTextContents(), history.slice(0, 20).map((post) => post.note))
+
+      const form = page.locator('#check-in-form')
+      await form.getByRole('combobox').click()
+      await page.getByRole('option', { name: 'On track' }).click()
+      await form.getByLabel('Your update').fill('New post while reading history')
+      await form.getByRole('button', { name: 'Post check-in' }).click()
+      await feed.getByText('New post while reading history').waitFor()
+      await older.click()
+      await feed.getByRole('alert').waitFor()
+      assert.equal(await entries.count(), 20)
+
+      await older.focus()
+      await page.keyboard.press('Enter')
+      const firstOlder = feed.getByRole('listitem').filter({ hasText: /History entry 22$/ })
+      await firstOlder.waitFor()
+      await page.waitForFunction(() => document.activeElement?.textContent?.includes('History entry 22'))
+      if (!legacyHistory) await firstOlder.getByText(/^Week of /).waitFor()
+      assert.deepEqual(await entries.allTextContents(), history.slice(0, 40).map((post) => post.note))
+
+      await older.click()
+      await older.waitFor({ state: 'hidden' })
+      assert.deepEqual(await entries.allTextContents(), history.map((post) => post.note))
+      assert.equal(await feed.getByRole('listitem').count(), 43)
+
+      await feed.getByRole('button', { name: 'Refresh' }).click()
+      await older.waitFor()
+      assert.deepEqual(await entries.allTextContents(), history.slice(0, 19).map((post) => post.note))
+      assert.deepEqual(errors, [])
+      console.log('Passed history paging, newer posts, and retry using the ' +
+        (legacyHistory ? 'legacy table.' : 'weekly history view.'))
+    } finally {
+      await historyContext.close()
+    }
   }
 } catch (error) {
   console.error(error.message)

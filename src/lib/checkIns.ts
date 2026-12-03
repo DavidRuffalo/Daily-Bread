@@ -15,11 +15,18 @@ export type CheckIn = {
   weekly_period?: WeeklyPeriod | null
 }
 
-export const feedLimit = 20
+export function mergeCheckIns(current: CheckIn[], incoming: CheckIn[]): CheckIn[] {
+  const byId = new Map(current.map((checkIn) => [checkIn.id, checkIn]))
+  for (const checkIn of incoming) byId.set(checkIn.id, checkIn)
+  return [...byId.values()].sort((first, second) =>
+    Date.parse(second.created_at) - Date.parse(first.created_at)
+    || submillisecond(second.created_at) - submillisecond(first.created_at)
+    || second.id.localeCompare(first.id),
+  )
+}
 
-// Newest first, ties broken by id, keeping the latest feedLimit check-ins.
-export function withCheckIn(current: CheckIn[], added: CheckIn): CheckIn[] {
-  return [added, ...current.filter((checkIn) => checkIn.id !== added.id)]
-    .sort((first, second) => second.created_at.localeCompare(first.created_at) || second.id.localeCompare(first.id))
-    .slice(0, feedLimit)
+// PostgreSQL retains microseconds, while Date.parse truncates to milliseconds.
+function submillisecond(timestamp: string) {
+  const fraction = timestamp.match(/\.(\d+)/)?.[1] ?? ''
+  return Number(fraction.padEnd(6, '0').slice(3, 6))
 }

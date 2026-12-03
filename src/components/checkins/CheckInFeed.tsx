@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type Ref } from 'react'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
@@ -5,7 +6,7 @@ import Chip from '@mui/material/Chip'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { feedLimit, statusLabels, type CheckIn } from '../../lib/checkIns'
+import { statusLabels, type CheckIn } from '../../lib/checkIns'
 import { relativeTime } from '../../lib/relativeTime'
 import { weeklyDate } from '../../lib/weeklyCheckIns'
 
@@ -15,15 +16,32 @@ type Props = {
   loading: boolean
   loadError: string
   onRefresh: () => void
+  hasOlder: boolean
+  loadingOlder: boolean
+  olderLoadError: string
+  onLoadOlder: () => Promise<string | undefined>
 }
 
-// The group's latest check-ins, newest first.
-export default function CheckInFeed({ checkIns, userId, loading, loadError, onRefresh }: Props) {
+// The group's check-ins, newest first.
+export default function CheckInFeed({
+  checkIns, userId, loading, loadError, onRefresh,
+  hasOlder, loadingOlder, olderLoadError, onLoadOlder,
+}: Props) {
+  const [firstOlderId, setFirstOlderId] = useState<string>()
+  const firstOlderItem = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    firstOlderItem.current?.focus()
+  }, [firstOlderId])
+
   return (
     <Stack component="section" spacing={2} aria-labelledby="feed-heading">
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 id="feed-heading">Recent check-ins</h2>
-        <Button startIcon={<RefreshIcon />} onClick={onRefresh} disabled={loading}>Refresh</Button>
+        <Button startIcon={<RefreshIcon />} onClick={() => { setFirstOlderId(undefined); onRefresh() }}
+          disabled={loading || loadingOlder}>
+          Refresh
+        </Button>
       </Stack>
       {loading ? (
         <Stack spacing={1} role="status" aria-label="Loading check-ins">
@@ -39,19 +57,31 @@ export default function CheckInFeed({ checkIns, userId, loading, loadError, onRe
       ) : (
         <>
           <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-            {checkIns.map((checkIn) => <FeedItem key={checkIn.id} checkIn={checkIn} isYou={checkIn.user_id === userId} />)}
+            {checkIns.map((checkIn) => (
+              <FeedItem key={checkIn.id} checkIn={checkIn} isYou={checkIn.user_id === userId}
+                focusRef={checkIn.id === firstOlderId ? firstOlderItem : undefined} />
+            ))}
           </Stack>
-          <Typography variant="body2" color="text.secondary">Showing the latest {feedLimit} check-ins.</Typography>
+          {olderLoadError && <Alert severity="error">{olderLoadError}</Alert>}
+          {hasOlder && (
+            <Button variant="outlined" loading={loadingOlder} onClick={async () => {
+              const firstId = await onLoadOlder()
+              if (firstId) setFirstOlderId(firstId)
+            }}>
+              Load older check-ins
+            </Button>
+          )}
         </>
       )}
     </Stack>
   )
 }
 
-function FeedItem({ checkIn, isYou }: { checkIn: CheckIn; isYou: boolean }) {
+function FeedItem({ checkIn, isYou, focusRef }: { checkIn: CheckIn; isYou: boolean; focusRef?: Ref<HTMLLIElement> }) {
   const onTrack = checkIn.status === 'on_track'
   return (
-    <Stack component="li" spacing={1} sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2 }}>
+    <Stack component="li" ref={focusRef} tabIndex={focusRef ? -1 : undefined} spacing={1}
+      sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 2 }}>
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography sx={{ fontWeight: 600 }}>{checkIn.author_name}{isYou ? ' (you)' : ''}</Typography>
         <Chip size="small" label={statusLabels[checkIn.status]} color={onTrack ? 'secondary' : 'warning'} variant="outlined" />

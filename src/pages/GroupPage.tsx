@@ -127,7 +127,10 @@ function GroupDashboard({ group, userId, onNameChange }: {
   onNameChange: (name: string) => void
 }) {
   const isOwner = group.created_by === userId
-  const { prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload } = useGroupCheckIns(group.id)
+  const {
+    prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload,
+    hasOlder, loadingOlder, olderLoadError, loadOlder,
+  } = useGroupCheckIns(group.id)
   const [questionSaved, setQuestionSaved] = useState(false)
 
   // Arriving from a group tile's Check in button: jump to the check-in form.
@@ -155,7 +158,8 @@ function GroupDashboard({ group, userId, onNameChange }: {
         </Stack>
         <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>
-            <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload} />
+            <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload}
+              hasOlder={hasOlder} loadingOlder={loadingOlder} olderLoadError={olderLoadError} onLoadOlder={loadOlder} />
           </ContentCard>
           <GroupMemberRoster groupId={group.id} />
         </Stack>
