@@ -34,7 +34,8 @@ function authSession() {
 }
 
 async function useFixture(context, appOrigin, {
-  joined = true, owner = false, weekly = false, history = [], legacyHistory = false, failProgressOnce = false,
+  joined = true, owner = false, weekly = false, history = [], legacyHistory = false,
+  failProgressOnce = false, failSupportOnce = false,
 } = {}) {
   const requests = { joins: 0, posts: 0, weeklyPosts: 0 }
   const fixtureGroup = { ...group, created_by: owner ? userId : ownerId }
@@ -48,6 +49,7 @@ async function useFixture(context, appOrigin, {
   const posts = [...history]
   let olderRequests = 0
   let progressRequests = 0
+  let supportRequests = 0
   const errors = []
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -112,19 +114,31 @@ async function useFixture(context, appOrigin, {
         assert.equal(url.searchParams.get('group_id'), 'eq.' + groupId)
         assert.equal(url.searchParams.get('order'), 'created_at.desc,id.desc')
         assert.equal(limit, '21')
+        const authorFilter = url.searchParams.get('user_id')
+        const statusFilter = url.searchParams.get('status')
+        if (authorFilter !== null) assert.equal(authorFilter, 'eq.' + userId)
+        if (statusFilter !== null) {
+          assert.equal(statusFilter, 'eq.needs_support')
+          supportRequests += 1
+          if (failSupportOnce && supportRequests === 1) {
+            return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
+          }
+        }
+        const matchingPosts = posts.filter((post) =>
+          (!authorFilter || post.user_id === userId) && (!statusFilter || post.status === 'needs_support'))
         const filter = url.searchParams.get('or')
         if (filter) {
           const cursor = filter.match(/^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/)
           assert.ok(cursor, 'Expected a timestamp and ID cursor')
-          assert.ok(posts.some((post) => post.id === cursor[2] && post.created_at === cursor[1]))
+          assert.ok(matchingPosts.some((post) => post.id === cursor[2] && post.created_at === cursor[1]))
           olderRequests += 1
           if (olderRequests === 1) {
             return route.fulfill({ status: 500, headers: cors, json: { code: 'XX000', message: 'Fixture query failed' } })
           }
-          data = posts.filter((post) => post.created_at < cursor[1]
+          data = matchingPosts.filter((post) => post.created_at < cursor[1]
             || (post.created_at === cursor[1] && post.id < cursor[2])).slice(0, Number(limit))
         } else {
-          data = posts.slice(0, Number(limit))
+          data = matchingPosts.slice(0, Number(limit))
         }
         break
       }
@@ -317,12 +331,15 @@ try {
     assert.equal(await page.getByRole('heading', { name: 'Group settings' }).count(), 0)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
 
+    const feed = page.getByRole('region', { name: 'Recent check-ins' })
+    await feed.getByRole('combobox', { name: 'Show check-ins' }).selectOption('mine')
+    await feed.getByText('No check-ins match this filter.').waitFor()
     await form.getByRole('combobox').click()
     await page.getByRole('option', { name: 'On track' }).click()
     await enter(form.getByLabel('Your update'), 'Fixture browser smoke check-in')
     await form.getByRole('button', { name: 'Post check-in' }).click()
     await page.getByText('Check-in posted.').waitFor()
-    await page.getByText('Fixture browser smoke check-in', { exact: true }).waitFor()
+    await feed.getByText('Fixture browser smoke check-in', { exact: true }).waitFor()
     assert.equal(requests.posts, 1)
 
     const roster = page.getByRole('region', { name: 'Members' })
@@ -430,15 +447,17 @@ try {
         const position = 42 - index
         return {
           id: '33000000-0000-4000-a000-' + String(position).padStart(12, '0'),
-          group_id: groupId, user_id: ownerId, author_name: 'Group owner',
-          status: 'on_track', note: 'History entry ' + position, prompt: question,
+          group_id: groupId, user_id: position % 3 === 0 ? userId : ownerId,
+          author_name: position % 3 === 0 ? 'Member fixture' : 'Group owner',
+          status: position % 2 === 0 ? 'needs_support' : 'on_track',
+          note: 'History entry ' + position, prompt: question,
           created_at: position > 2 ? '2025-11-24T12:00:00.123456+00:00' : '2025-11-24T12:00:00.123455+00:00',
           weekly_period: !legacyHistory && position === 22 ? {
             opens_at: '2025-11-24T00:00:00Z', closes_at: '2025-12-01T00:00:00Z', time_zone: 'UTC',
           } : null,
         }
       })
-      const { errors } = await useFixture(historyContext, origin, { history, legacyHistory })
+      const { errors } = await useFixture(historyContext, origin, { history, legacyHistory, failSupportOnce: true })
       const page = await historyContext.newPage()
       page.setDefaultTimeout(10000)
       await page.goto(app + 'groups/' + groupId)
@@ -478,8 +497,35 @@ try {
       await feed.getByRole('button', { name: 'Refresh' }).click()
       await older.waitFor()
       assert.deepEqual(await entries.allTextContents(), history.slice(0, 19).map((post) => post.note))
+
+      const filter = feed.getByRole('combobox', { name: 'Show check-ins' })
+      await filter.selectOption('mine')
+      await feed.getByText('History entry 3', { exact: true }).waitFor()
+      assert.deepEqual(await entries.allTextContents(),
+        history.filter((post) => post.user_id === userId).map((post) => post.note))
+      await feed.getByText('New post while reading history').waitFor()
+
+      await filter.selectOption('needs_support')
+      await feed.getByText('Unable to load check-ins. Check your connection and try again.').waitFor()
+      assert.equal(await form.getByLabel('Your update').isEnabled(), true)
+      await form.getByRole('combobox').click()
+      await page.getByRole('option', { name: 'On track' }).click()
+      await form.getByLabel('Your update').fill('Posted while the history request failed')
+      await form.getByRole('button', { name: 'Post check-in' }).click()
+      await form.getByText('Check-in posted.').waitFor()
+      await feed.getByRole('button', { name: 'Try again' }).click()
+      await older.waitFor()
+      await older.click()
+      await feed.getByText('History entry 2', { exact: true }).waitFor()
+      assert.deepEqual(await entries.allTextContents(),
+        history.filter((post) => post.status === 'needs_support').map((post) => post.note))
+      assert.equal(await feed.getByText('Posted while the history request failed').count(), 0)
+
+      await filter.selectOption('all')
+      await feed.getByText('Posted while the history request failed').waitFor()
+      assert.equal(await feed.getByRole('listitem').count(), 20)
       assert.deepEqual(errors, [])
-      console.log('Passed history paging, newer posts, and retry using the ' +
+      console.log('Passed history paging, filters, and posting during a feed failure using the ' +
         (legacyHistory ? 'legacy table.' : 'weekly history view.'))
     } finally {
       await historyContext.close()

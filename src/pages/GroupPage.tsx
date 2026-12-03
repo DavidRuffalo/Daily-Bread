@@ -128,9 +128,10 @@ function GroupDashboard({ group, userId, onNameChange }: {
 }) {
   const isOwner = group.created_by === userId
   const {
-    prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload,
+    prompt, setPrompt, promptLoading, promptFailed, reloadPrompt, checkIns, addCheckIn,
+    filter, changeFilter, loading, loadError, reload,
     hasOlder, loadingOlder, olderLoadError, loadOlder,
-  } = useGroupCheckIns(group.id)
+  } = useGroupCheckIns(group.id, userId)
   const [questionSaved, setQuestionSaved] = useState(false)
 
   // Arriving from a group tile's Check in button: jump to the check-in form.
@@ -152,13 +153,21 @@ function GroupDashboard({ group, userId, onNameChange }: {
       <Box sx={gridSx(isOwner)}>
         <Stack sx={{ gridArea: 'checkin' }} spacing={2}>
           <ContentCard>
-            <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
+            <Stack spacing={2}>
+              <CheckInForm groupId={group.id} prompt={prompt} disabled={promptLoading || promptFailed} onPosted={addCheckIn} />
+              {promptFailed && (
+                <Alert severity="error" action={<Button color="inherit" onClick={reloadPrompt}>Try again</Button>}>
+                  Unable to load the check-in question.
+                </Alert>
+              )}
+            </Stack>
           </ContentCard>
           <WeeklyCheckIn groupId={group.id} userId={userId} question={prompt} onPosted={addCheckIn} />
         </Stack>
         <Stack sx={{ gridArea: 'feed' }} spacing={2}>
           <ContentCard>
             <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload}
+              filter={filter} onFilterChange={changeFilter}
               hasOlder={hasOlder} loadingOlder={loadingOlder} olderLoadError={olderLoadError} onLoadOlder={loadOlder} />
           </ContentCard>
           <GroupMemberRoster groupId={group.id} />
@@ -172,7 +181,7 @@ function GroupDashboard({ group, userId, onNameChange }: {
                 <Divider />
                 <h3>Check-in question</h3>
                 {prompt && (
-                  <QuestionEditor key={prompt} groupId={group.id} prompt={prompt} disabled={loading || !!loadError}
+                  <QuestionEditor key={prompt} groupId={group.id} prompt={prompt} disabled={promptLoading || promptFailed}
                     onSaved={(saved) => { setPrompt(saved); setQuestionSaved(true) }} />
                 )}
                 {questionSaved && (

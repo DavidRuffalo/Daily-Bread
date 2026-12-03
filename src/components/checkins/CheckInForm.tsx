@@ -11,7 +11,7 @@ import { statusLabels, type CheckIn, type CheckInStatus } from '../../lib/checkI
 type Props = {
   groupId: string
   prompt: string
-  // True while the question and feed are loading or failed to load.
+  // True until the question is available.
   disabled: boolean
   onPosted: (checkIn: CheckIn) => void
   weekly?: { opensAt: string | null; reload: () => void }

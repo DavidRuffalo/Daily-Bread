@@ -1,6 +1,8 @@
 import type { WeeklyPeriod } from './weeklyCheckIns'
 
 export const statusLabels = { on_track: 'On track', needs_support: 'Need support' }
+export const historyFilterLabels = { all: 'All check-ins', mine: 'My check-ins', needs_support: 'Needs support' }
+export type HistoryFilter = keyof typeof historyFilterLabels
 export type CheckInStatus = keyof typeof statusLabels
 
 export type CheckIn = {

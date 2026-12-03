@@ -5,8 +5,9 @@ import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { statusLabels, type CheckIn } from '../../lib/checkIns'
+import { historyFilterLabels, statusLabels, type CheckIn, type HistoryFilter } from '../../lib/checkIns'
 import { relativeTime } from '../../lib/relativeTime'
 import { weeklyDate } from '../../lib/weeklyCheckIns'
 
@@ -16,6 +17,8 @@ type Props = {
   loading: boolean
   loadError: string
   onRefresh: () => void
+  filter: HistoryFilter
+  onFilterChange: (filter: HistoryFilter) => void
   hasOlder: boolean
   loadingOlder: boolean
   olderLoadError: string
@@ -24,7 +27,7 @@ type Props = {
 
 // The group's check-ins, newest first.
 export default function CheckInFeed({
-  checkIns, userId, loading, loadError, onRefresh,
+  checkIns, userId, loading, loadError, onRefresh, filter, onFilterChange,
   hasOlder, loadingOlder, olderLoadError, onLoadOlder,
 }: Props) {
   const [firstOlderId, setFirstOlderId] = useState<string>()
@@ -43,6 +46,14 @@ export default function CheckInFeed({
           Refresh
         </Button>
       </Stack>
+      <TextField id="check-in-history-filter" select size="small" label="Show check-ins" value={filter}
+        slotProps={{ select: { native: true } }} sx={{ alignSelf: 'flex-start', minWidth: 180 }}
+        onChange={(event) => {
+          setFirstOlderId(undefined)
+          onFilterChange(event.target.value as HistoryFilter)
+        }}>
+        {Object.entries(historyFilterLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </TextField>
       {loading ? (
         <Stack spacing={1} role="status" aria-label="Loading check-ins">
           <Skeleton variant="rounded" height={88} />
@@ -53,7 +64,9 @@ export default function CheckInFeed({
           {loadError}
         </Alert>
       ) : checkIns.length === 0 ? (
-        <Typography color="text.secondary">No check-ins yet. Be the first to share an update.</Typography>
+        <Typography color="text.secondary" role="status">
+          {filter === 'all' ? 'No check-ins yet. Be the first to share an update.' : 'No check-ins match this filter.'}
+        </Typography>
       ) : (
         <>
           <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
