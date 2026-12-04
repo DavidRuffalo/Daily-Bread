@@ -2,7 +2,9 @@
 import type { Call } from './client.ts'
 import type { CommunityFeed, Instant, PinResult, PostView, ReactionResult } from './types.ts'
 
-export type PrayerRequest = {
+export type PrayerResponse = { prayer_count: number; prayed: boolean }
+
+export type PrayerRequest = PrayerResponse & {
   id: string
   author_name: string
   body: string
@@ -15,6 +17,8 @@ export function communityApi(call: Call) {
       signal?: AbortSignal) => call<PrayerRequest[]>('get_group_prayer_requests', args, signal),
     postGroupPrayerRequest: (args: { target_group_id: string; request_id: string; request_body: string }) =>
       call<PrayerRequest>('post_group_prayer_request', args),
+    setGroupPrayerResponse: (args: { target_request_id: string; active: boolean }) =>
+      call<PrayerResponse>('set_group_prayer_response', args),
     getCommunityFeed: (args: {
       group_id: string; before_created_at?: Instant; before_id?: string; page_size?: number
     }) => call<CommunityFeed>('get_community_feed', args),

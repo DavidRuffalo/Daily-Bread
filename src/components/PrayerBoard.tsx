@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import VolunteerActivism from '@mui/icons-material/VolunteerActivism'
+import VolunteerActivismOutlined from '@mui/icons-material/VolunteerActivismOutlined'
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import AccordionSummary from '@mui/material/AccordionSummary'
@@ -41,7 +43,10 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   const [posting, setPosting] = useState(false)
   const [postError, setPostError] = useState('')
   const [notice, setNotice] = useState('')
+  const [respondingTo, setRespondingTo] = useState<string | null>(null)
+  const [responseError, setResponseError] = useState<string | null>(null)
   const draft = useDraft(null, 'prayer-request')
+  const busy = loading || posting || respondingTo !== null
 
   const load = useCallback((before: PrayerRequest | null = null, signal?: AbortSignal) => {
     return api.getGroupPrayerRequests({
@@ -81,7 +86,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   async function post(event: FormEvent) {
     event.preventDefault()
     const body = draft.current().text.trim()
-    if (posting || loading || !body || body.length > bodyLimit) return
+    if (busy || !body || body.length > bodyLimit) return
     setPosting(true)
     setPostError('')
     setNotice('')
@@ -103,6 +108,23 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
       }
     }
     setPosting(false)
+  }
+
+  async function togglePrayer(request: PrayerRequest) {
+    if (busy) return
+    setRespondingTo(request.id)
+    setResponseError(null)
+    const result = await api.setGroupPrayerResponse({ target_request_id: request.id, active: !request.prayed })
+    if (result.ok) {
+      setRequests(previous => previous?.map(item => item.id === request.id ? { ...item, ...result.data } : item) ?? null)
+    } else if (result.error.kind === 'forbidden' || result.error.kind === 'signed_out') {
+      setRequests(null)
+      setNext(null)
+      setLoadError(result.error.message)
+    } else {
+      setResponseError(request.id)
+    }
+    setRespondingTo(null)
   }
 
   return (
@@ -128,7 +150,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
               required
               helperText={`Members of ${groupName} can read your request and see your name.`}
             />
-            <Button type="submit" variant="contained" disabled={posting || loading || !draft.text.trim()} sx={{ alignSelf: 'start' }}>
+            <Button type="submit" variant="contained" disabled={busy || !draft.text.trim()} sx={{ alignSelf: 'start' }}>
               {posting ? 'Sharing…' : 'Share request'}
             </Button>
             {postError && <Alert severity="error">{postError}</Alert>}
@@ -145,13 +167,28 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
                       {formatDateTime(request.created_at, timeZone)}
                     </Typography>
                     <Typography sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{request.body}</Typography>
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
+                      <Button aria-disabled={busy} aria-pressed={request.prayed} onClick={() => void togglePrayer(request)}
+                        startIcon={request.prayed ? <VolunteerActivism /> : <VolunteerActivismOutlined />}
+                        color={request.prayed ? 'secondary' : 'inherit'} sx={{ minHeight: 44 }}>
+                        I prayed
+                      </Button>
+                      <Typography variant="body2" color="text.secondary" role="status">
+                        {request.prayer_count} {request.prayer_count === 1 ? 'prayer' : 'prayers'}
+                      </Typography>
+                    </Stack>
+                    {responseError === request.id && (
+                      <Typography color="error" variant="body2" role="alert">
+                        Could not confirm your response. Try again.
+                      </Typography>
+                    )}
                   </ContentCard>
                 </li>
               ))}
             </Stack>
           )}
           {next && !loadError && (
-            <Button disabled={loading || posting} onClick={loadNextPage} sx={{ alignSelf: 'start' }}>
+            <Button disabled={busy} onClick={loadNextPage} sx={{ alignSelf: 'start' }}>
               Load older requests
             </Button>
           )}
@@ -159,7 +196,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
       )}
       {loading && <Typography role="status">Loading prayer requests…</Typography>}
       {loadError && (
-        <Alert severity="error" action={<Button color="inherit" disabled={posting} onClick={loadNextPage}>Retry</Button>}>
+        <Alert severity="error" action={<Button color="inherit" disabled={busy} onClick={loadNextPage}>Retry</Button>}>
           {loadError}
         </Alert>
       )}

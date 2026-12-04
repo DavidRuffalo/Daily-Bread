@@ -514,6 +514,7 @@ async function prayerBoard() {
   const state = groupWorld(19, 'owner')
   const group = state.page.group
   let saved
+  let dropResponse = true
   state.handlers.get_group_prayer_requests = () => saved ? [saved] : []
   state.handlers.post_group_prayer_request = ({ target_group_id, request_id, request_body }) => {
     assert.equal(target_group_id, group.id)
@@ -521,8 +522,19 @@ async function prayerBoard() {
       assert.equal(request_id, saved.id)
       return saved
     }
-    saved = { id: request_id, body: request_body, author_name: 'Member fixture', created_at: state.page.server_now }
+    saved = { id: request_id, body: request_body, author_name: 'Member fixture', created_at: state.page.server_now,
+      prayer_count: 0, prayed: false }
     return lost
+  }
+  state.handlers.set_group_prayer_response = ({ target_request_id, active }) => {
+    assert.equal(target_request_id, saved.id)
+    saved.prayed = active
+    saved.prayer_count = Number(active)
+    if (dropResponse) {
+      dropResponse = false
+      return lost
+    }
+    return { prayed: saved.prayed, prayer_count: saved.prayer_count }
   }
   const body = 'Please pray for my interview.'
   await using(state, { viewport: { width: 360, height: 740 } }, async (page) => {
@@ -539,13 +551,26 @@ async function prayerBoard() {
     await board.getByText('Prayer request shared.').waitFor()
     await board.getByRole('list').getByText(body).waitFor()
     assert.equal(await text.inputValue(), '')
+    const prayed = board.getByRole('button', { name: 'I prayed' })
+    await prayed.click()
+    await board.getByRole('alert').filter({ hasText: 'Could not confirm your response' }).waitFor()
+    assert.equal(await prayed.getAttribute('aria-pressed'), 'false')
+    await prayed.click()
+    await board.getByText('1 prayer', { exact: true }).waitFor()
+    assert.equal(await prayed.getAttribute('aria-pressed'), 'true')
     await page.reload()
     await page.getByRole('button', { name: 'Prayer board' }).click()
     await board.getByRole('list').getByText(body).waitFor()
+    await board.getByText('1 prayer', { exact: true }).waitFor()
+    assert.equal(await prayed.getAttribute('aria-pressed'), 'true')
+    await prayed.click()
+    await board.getByText('0 prayers', { exact: true }).waitFor()
+    assert.equal(await prayed.getAttribute('aria-pressed'), 'false')
     await accessible(page, 'Prayer board at phone width')
     assert.equal(called(state, 'post_group_prayer_request').length, 2)
+    assert.deepEqual(called(state, 'set_group_prayer_response').map(call => call.args.active), [true, true, false])
   })
-  console.log('Passed prayer request audience notice, safe retry, and reload.')
+  console.log('Passed prayer sharing, audience notice, response retry, reload, and undo.')
 }
 
 async function community() {

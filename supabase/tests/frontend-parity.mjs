@@ -216,6 +216,7 @@ const prayer = await ok(api.postGroupPrayerRequest({ target_group_id: group, req
 const prayers = await ok(api.getGroupPrayerRequests({ target_group_id: group }))
 assert.equal(prayers[0].id, prayer.id)
 assert.equal(prayers[0].body, prayer.body)
+assert.deepEqual(await ok(api.setGroupPrayerResponse({ target_request_id: prayer.id, active: true })), { prayed: true, prayer_count: 1 })
 await ok(api.saveGoal({
   goal_id: goal, group_id: group, expected_revision: null,
   definition: { name: 'Pages', method: 'add', unit: 'pages', rhythm: 'weekly', target: 10, personalized: true },

@@ -29,6 +29,7 @@ async function verifyRollback(db) {
     union all select 'public.community_reactions' where exists (select 1 from public.community_reactions)
     union all select 'public.community_pins' where exists (select 1 from public.community_pins)
     union all select 'public.group_prayer_requests' where exists (select 1 from public.group_prayer_requests)
+    union all select 'public.group_prayer_responses' where exists (select 1 from public.group_prayer_responses)
     union all select 'public.goals' where exists (select 1 from public.goals)
     union all select 'public.goal_target_versions' where exists (select 1 from public.goal_target_versions)
     union all select 'public.goal_member_targets' where exists (select 1 from public.goal_member_targets)

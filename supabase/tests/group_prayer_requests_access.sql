@@ -10,6 +10,7 @@ do $$
 begin
   assert not has_function_privilege(current_user, 'public.get_group_prayer_requests(uuid,timestamptz,uuid)', 'execute');
   assert not has_function_privilege(current_user, 'public.post_group_prayer_request(uuid,uuid,text)', 'execute');
+  assert not has_function_privilege(current_user, 'public.set_group_prayer_response(uuid,boolean)', 'execute');
 end;
 $$;
 reset role;
@@ -20,7 +21,6 @@ declare
   owner_id constant uuid := 'dd000017-0000-4000-8000-000000000001';
   member_account constant uuid := 'dd000017-0000-4000-8000-000000000002';
   outsider_id constant uuid := 'dd000017-0000-4000-8000-000000000003';
-  joined_at constant timestamptz := '2020-01-01T00:00:00Z';
   prayer_group constant uuid := 'dd000017-0000-4000-8000-000000000010';
   other_group constant uuid := 'dd000017-0000-4000-8000-000000000011';
   prayer_id constant uuid := 'dd000017-0000-4000-8000-000000000020';
@@ -31,6 +31,8 @@ declare
 begin
   assert not has_table_privilege(current_user, 'public.group_prayer_requests', 'select');
   assert not has_table_privilege(current_user, 'public.group_prayer_requests', 'insert');
+  assert not has_table_privilege(current_user, 'public.group_prayer_responses', 'select');
+  assert not has_table_privilege(current_user, 'public.group_prayer_responses', 'insert');
 
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   perform public.create_group('Prayer group', prayer_group);
@@ -55,6 +57,7 @@ begin
   posted := public.post_group_prayer_request(prayer_group, prayer_id, '  Pray for my interview.  ');
   assert posted->>'body' = 'Pray for my interview.';
   assert posted->>'author_name' = 'Group member';
+  assert posted @> '{"prayer_count":0,"prayed":false}';
   assert posted = public.post_group_prayer_request(prayer_group, prayer_id, 'Pray for my interview.');
   assert (select count(*) from public.get_group_prayer_requests(prayer_group)) = 1;
   begin
@@ -62,6 +65,9 @@ begin
     assert false, 'an existing id cannot change the request';
   exception when sqlstate 'PT409' then null;
   end;
+  assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":1,"prayed":true}';
+  assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":1,"prayed":true}',
+    'repeating a prayer response cannot count twice';
 
   perform set_config('request.jwt.claim.sub', outsider_id::text, true);
   begin
@@ -74,10 +80,21 @@ begin
     assert false, 'a non-member cannot post or replay a known request';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.set_group_prayer_response(prayer_id, true);
+    assert false, 'an outsider cannot respond to a known prayer request';
+  exception when insufficient_privilege then null;
+  end;
 
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   assert (select count(*) from public.get_group_prayer_requests(prayer_group)) = 1;
-  assert exists (select 1 from public.get_group_prayer_requests(prayer_group) r where r.id = prayer_id);
+  assert exists (
+    select 1 from public.get_group_prayer_requests(prayer_group) r where r.id = prayer_id and r.prayer_count = 1 and not r.prayed
+  ), 'another member sees the count and their own response state';
+  assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":2,"prayed":true}';
+  assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}';
+  assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}',
+    'undo only clears the caller response, even when retried';
   for i in 1..21 loop
     perform public.post_group_prayer_request(prayer_group, gen_random_uuid(), 'Follow-up ' || i);
   end loop;
@@ -93,6 +110,11 @@ begin
   begin
     perform public.get_group_prayer_requests(prayer_group);
     assert false, 'a removed member cannot read the board';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.set_group_prayer_response(prayer_id, false);
+    assert false, 'a removed member cannot change a prior response';
   exception when insufficient_privilege then null;
   end;
   begin
