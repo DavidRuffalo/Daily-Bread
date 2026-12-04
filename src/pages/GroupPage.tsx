@@ -7,6 +7,7 @@ import GroupPageView from '../components/group/GroupPageView'
 import { ActionsContext, checkInId, goTo } from '../components/group/actions.ts'
 import { GoalActionsContext } from '../components/goals/actions.ts'
 import GroupSettingsDialog from '../components/GroupSettingsDialog'
+import PrayerBoard from '../components/PrayerBoard'
 import { GroupError, GroupLoading, GroupMissing } from '../components/GroupUnavailable'
 import { useGroups } from '../context/GroupsContext'
 import { useCommunityFeed } from '../hooks/useCommunityFeed.ts'
@@ -89,6 +90,7 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
             </Alert>
           )}
           <GroupPageView page={shown} focusCheckIn={focusCheckIn} focusComposer={focusComposer} onOpenMembers={() => setDialogOpen(true)}
+            prayerBoard={<PrayerBoard groupId={groupId} groupName={shown.group.name} timeZone={shown.time_zone} />}
             community={{
               status: feed.status, items: feed.items, hasOlder: feed.hasOlder, loadingOlder: feed.loadingOlder,
               refreshing: feed.refreshing, error: feed.error, highlight,

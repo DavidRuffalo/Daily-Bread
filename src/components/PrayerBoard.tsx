@@ -1,0 +1,168 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import Accordion from '@mui/material/Accordion'
+import AccordionDetails from '@mui/material/AccordionDetails'
+import AccordionSummary from '@mui/material/AccordionSummary'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+import { useDraft } from '../hooks/useDraft'
+import { api } from '../lib/api'
+import type { PrayerRequest } from '../lib/api/community'
+import { needsNewRequestId } from '../lib/api/errors'
+import { formatDateTime } from '../lib/page/format'
+import ContentCard from './layout/ContentCard'
+
+type Props = { groupId: string; groupName: string; timeZone: string }
+const pageSize = 20
+const bodyLimit = 2000
+
+export default function PrayerBoard(props: Props) {
+  return (
+    <Accordion variant="outlined" disableGutters slotProps={{ transition: { mountOnEnter: true } }}>
+      <AccordionSummary id="prayer-board-heading" aria-controls="prayer-board-content" expandIcon={<ExpandMoreIcon />}>
+        <Typography variant="h6" component="span">Prayer board</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <PrayerRequests {...props} />
+      </AccordionDetails>
+    </Accordion>
+  )
+}
+
+function PrayerRequests({ groupId, groupName, timeZone }: Props) {
+  const [requests, setRequests] = useState<PrayerRequest[] | null>(null)
+  const [next, setNext] = useState<PrayerRequest | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [postError, setPostError] = useState('')
+  const [notice, setNotice] = useState('')
+  const draft = useDraft(null, 'prayer-request')
+
+  const load = useCallback((before: PrayerRequest | null = null, signal?: AbortSignal) => {
+    return api.getGroupPrayerRequests({
+      target_group_id: groupId,
+      ...(before && { before_created_at: before.created_at, before_id: before.id }),
+    }, signal).then(result => {
+      if (signal?.aborted) return
+      if (result.ok) {
+        const page = result.data.slice(0, pageSize)
+        setRequests(previous => before ? [...(previous ?? []), ...page] : page)
+        setNext(result.data.length > pageSize ? page[page.length - 1] : null)
+      } else {
+        if (result.error.kind === 'forbidden' || result.error.kind === 'signed_out') {
+          setRequests(null)
+          setNext(null)
+        }
+        setLoadError(result.error.key === 'rpc_unavailable'
+          ? 'The prayer board will be available after the database update.'
+          : result.error.message)
+      }
+      setLoading(false)
+    })
+  }, [groupId])
+
+  useEffect(() => {
+    const request = new AbortController()
+    void load(null, request.signal)
+    return () => request.abort()
+  }, [load])
+
+  function loadNextPage() {
+    setLoading(true)
+    setLoadError('')
+    void load(next)
+  }
+
+  async function post(event: FormEvent) {
+    event.preventDefault()
+    const body = draft.current().text.trim()
+    if (posting || loading || !body || body.length > bodyLimit) return
+    setPosting(true)
+    setPostError('')
+    setNotice('')
+    const result = await api.postGroupPrayerRequest({
+      target_group_id: groupId, request_id: draft.begin(body), request_body: body,
+    })
+    if (result.ok) {
+      setRequests(previous => [result.data, ...(previous ?? []).filter(request => request.id !== result.data.id)])
+      draft.clear()
+      setNotice('Prayer request shared.')
+    } else {
+      if (needsNewRequestId(result.error)) draft.renew()
+      if (result.error.kind === 'forbidden' || result.error.kind === 'signed_out') {
+        setRequests(null)
+        setNext(null)
+        setLoadError(result.error.message)
+      } else {
+        setPostError(result.error.message)
+      }
+    }
+    setPosting(false)
+  }
+
+  return (
+    <Stack spacing={2}>
+      {requests && (
+        <>
+          <Stack component="form" onSubmit={post} spacing={1.5}>
+            <TextField
+              label="Prayer request"
+              value={draft.text}
+              onChange={event => {
+                draft.setText(event.target.value)
+                setPostError('')
+                setNotice('')
+              }}
+              slotProps={{
+                htmlInput: { maxLength: bodyLimit, readOnly: posting },
+                formHelperText: { sx: { overflowWrap: 'anywhere' } },
+              }}
+              multiline
+              minRows={3}
+              maxRows={8}
+              required
+              helperText={`Members of ${groupName} can read your request and see your name.`}
+            />
+            <Button type="submit" variant="contained" disabled={posting || loading || !draft.text.trim()} sx={{ alignSelf: 'start' }}>
+              {posting ? 'Sharing…' : 'Share request'}
+            </Button>
+            {postError && <Alert severity="error">{postError}</Alert>}
+            {notice && <Typography role="status">{notice}</Typography>}
+          </Stack>
+          {requests.length === 0 && <Typography color="text.secondary">No prayer requests yet.</Typography>}
+          {requests.length > 0 && (
+            <Stack component="ul" aria-label="Prayer requests" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+              {requests.map(request => (
+                <li key={request.id}>
+                  <ContentCard tint="sprout.soft">
+                    <Typography variant="subtitle2" sx={{ overflowWrap: 'anywhere' }}>{request.author_name}</Typography>
+                    <Typography component="time" dateTime={request.created_at} variant="body2" color="text.secondary">
+                      {formatDateTime(request.created_at, timeZone)}
+                    </Typography>
+                    <Typography sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{request.body}</Typography>
+                  </ContentCard>
+                </li>
+              ))}
+            </Stack>
+          )}
+          {next && !loadError && (
+            <Button disabled={loading || posting} onClick={loadNextPage} sx={{ alignSelf: 'start' }}>
+              Load older requests
+            </Button>
+          )}
+        </>
+      )}
+      {loading && <Typography role="status">Loading prayer requests…</Typography>}
+      {loadError && (
+        <Alert severity="error" action={<Button color="inherit" disabled={posting} onClick={loadNextPage}>Retry</Button>}>
+          {loadError}
+        </Alert>
+      )}
+    </Stack>
+  )
+}

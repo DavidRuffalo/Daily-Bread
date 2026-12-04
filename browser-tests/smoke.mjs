@@ -510,6 +510,44 @@ async function guidedCheckIn() {
   console.log('Passed a guided answer whose response was lost: recognized as sent, not repeated.')
 }
 
+async function prayerBoard() {
+  const state = groupWorld(19, 'owner')
+  const group = state.page.group
+  let saved
+  state.handlers.get_group_prayer_requests = () => saved ? [saved] : []
+  state.handlers.post_group_prayer_request = ({ target_group_id, request_id, request_body }) => {
+    assert.equal(target_group_id, group.id)
+    if (saved) {
+      assert.equal(request_id, saved.id)
+      return saved
+    }
+    saved = { id: request_id, body: request_body, author_name: 'Member fixture', created_at: state.page.server_now }
+    return lost
+  }
+  const body = 'Please pray for my interview.'
+  await using(state, { viewport: { width: 360, height: 740 } }, async (page) => {
+    await openGroup(page, state)
+    await page.getByRole('button', { name: 'Prayer board' }).click()
+    const board = page.getByRole('region', { name: 'Prayer board' })
+    await board.getByText(`Members of ${group.name} can read your request and see your name.`).waitFor()
+    const text = board.getByRole('textbox', { name: 'Prayer request' })
+    await text.fill(body)
+    await board.getByRole('button', { name: 'Share request' }).click()
+    await board.getByRole('alert').filter({ hasText: 'trying again is safe' }).waitFor()
+    assert.equal(await text.inputValue(), body)
+    await board.getByRole('button', { name: 'Share request' }).click()
+    await board.getByText('Prayer request shared.').waitFor()
+    await board.getByRole('list').getByText(body).waitFor()
+    assert.equal(await text.inputValue(), '')
+    await page.reload()
+    await page.getByRole('button', { name: 'Prayer board' }).click()
+    await board.getByRole('list').getByText(body).waitFor()
+    await accessible(page, 'Prayer board at phone width')
+    assert.equal(called(state, 'post_group_prayer_request').length, 2)
+  })
+  console.log('Passed prayer request audience notice, safe retry, and reload.')
+}
+
 async function community() {
   const pinned = groupWorld(1, 'reactor')
   const thread = structuredClone(pinned.feed.items[0])
@@ -751,6 +789,7 @@ try {
   await composition()
   await quickCheckIn()
   await guidedCheckIn()
+  await prayerBoard()
   await community()
   await periods()
   await historyAndCreation()
