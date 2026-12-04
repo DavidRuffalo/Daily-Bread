@@ -1,5 +1,6 @@
 // The group page. It draws what it is given and acts only through
 // ActionsContext, so previews can show it with sample data.
+import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import type { GroupPage } from '../../lib/api/types.ts'
@@ -18,13 +19,14 @@ type Props = {
   // Arrived here with text waiting in the composer.
   focusComposer?: boolean
   onOpenMembers: () => void
+  prayerBoard?: ReactNode
   // One column whatever the screen, for a preview in part of it.
   stacked?: boolean
 }
 
 // One column below 1200 px; above it, community sits beside participation.
 // The DOM keeps the one-column order at every width.
-export default function GroupPageView({ page, community, focusCheckIn, focusComposer, onOpenMembers, stacked }: Props) {
+export default function GroupPageView({ page, community, focusCheckIn, focusComposer, onOpenMembers, prayerBoard, stacked }: Props) {
   const layout = compose(page)
   return (
     <LiveAnnouncer>
@@ -39,6 +41,7 @@ export default function GroupPageView({ page, community, focusCheckIn, focusComp
           <Box data-region="accountability">
             <AccountabilityRegion page={page} layout={layout} community={community} focusCheckIn={focusCheckIn} />
           </Box>
+          {prayerBoard}
           <GoalRegions page={page} layout={layout} />
         </Stack>
         <Box data-region="community">

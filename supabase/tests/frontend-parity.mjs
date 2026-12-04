@@ -212,6 +212,20 @@ await ok(api.setReaction({ post_id: post.id, kind: 'encourage', active: true }))
 await ok(api.pinPost({ post_id: post.id }))
 await ok(api.unpinPost({ group_id: group }))
 await ok(api.getCommunityFeed({ group_id: group, before_created_at: post.created_at, before_id: post.id, page_size: 5 }))
+const prayer = await ok(api.postGroupPrayerRequest({ target_group_id: group, request_id: randomUUID(), request_body: 'Pray for my interview.' }))
+const prayers = await ok(api.getGroupPrayerRequests({ target_group_id: group }))
+assert.equal(prayers[0].id, prayer.id)
+assert.equal(prayers[0].body, prayer.body)
+assert.deepEqual(await ok(api.setGroupPrayerResponse({ target_request_id: prayer.id, active: true })), { prayed: true, prayer_count: 1 })
+assert.equal(prayers[0].mine, true)
+const prayerUpdate = await ok(api.postGroupPrayerUpdate({
+  target_request_id: prayer.id, update_id: randomUUID(), update_body: 'The interview went well.',
+}))
+assert.equal(prayerUpdate.body, 'The interview went well.')
+const answeredPrayer = await ok(api.setGroupPrayerAnswered({ target_request_id: prayer.id, answered: true }))
+assert.ok(answeredPrayer.answered_at)
+assert.equal(await ok(api.withdrawGroupPrayerRequest({ target_request_id: prayer.id })), true)
+assert.deepEqual(await ok(api.getGroupPrayerRequests({ target_group_id: group })), [])
 await ok(api.saveGoal({
   goal_id: goal, group_id: group, expected_revision: null,
   definition: { name: 'Pages', method: 'add', unit: 'pages', rhythm: 'weekly', target: 10, personalized: true },

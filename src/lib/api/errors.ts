@@ -52,6 +52,7 @@ export const errorMessages: Record<string, string> = {
   question_changed: 'The check-in question changed. Review it and submit again.',
   routine_day_changed: 'A new day started. Review your routine before saving.',
   group_membership_changed: 'This membership changed. Review the member list before trying again.',
+  prayer_request_withdrawn: 'This prayer request was withdrawn.',
   request_reused: 'This could not be saved as sent. Submit it again.',
   response_not_accepted: 'This goal does not take a written response.',
   response_required: 'Answer the goal question to record this.',
