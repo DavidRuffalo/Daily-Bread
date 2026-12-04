@@ -35,7 +35,7 @@ With the stack running:
 npm run seed:demo
 ```
 
-It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.example.com`) with one shared password, printed and saved to `supabase/.temp/demo-accounts.txt` (ignored by Git; set `DEMO_PASSWORD` to choose it). Avery sees every group:
+It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.example.com`) with one shared password, printed and saved to `supabase/.temp/demo-accounts.txt` (ignored by Git; set `DEMO_PASSWORD` to choose it). Avery sees every group but one:
 
 | Group | Shows |
 |---|---|
@@ -43,7 +43,7 @@ It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.ex
 | 1% Better | Daily guided question and a daily goal; Avery is a member |
 | Study Accountability | Selected weekdays (the seeding day is a rest day) and weekly study hours, each and together |
 | Sunday Table | Weekly, with a change to a guided question starting next week |
-| Just a name | A new group with default settings and an empty community |
+| Just a name | A new group with default settings and an empty community; sign in as Emery |
 | Reading Campaign | No check-in widgets; a completed campaign in the community |
 | Iron Pumpers | Adding up: weekly workouts with personal targets, a measurement, a sprint on the same records, and personal goals |
 | Seek First | Checking off: daily reading (each and together), a weekly target, and a required response |
@@ -57,7 +57,7 @@ Dates are relative to the day you seed, so seed again for "today" states. Seedin
 | Command (from the repository root) | Needs Docker | What it checks |
 |---|---|---|
 | `npm run test:unit` | no | Frontend logic, and the fixtures against the TypeScript types. CI runs this. |
-| `npm test --prefix supabase/tests` | no | All migrations in an in-memory database, every SQL suite, the upgrade fixtures, frontend/backend parity, and fixture drift. CI runs this. |
+| `npm test --prefix supabase/tests` | no | All migrations in an in-memory database, every SQL suite, the upgrade fixtures, frontend/backend parity, every scenario group round-tripped through the editors, and fixture drift. CI runs this. |
 | `npm run fixtures --prefix supabase/tests` | no | Regenerates `browser-tests/fixtures/` after a deliberate change to what the database returns. |
 | `npm run test:concurrency:docker --prefix supabase/tests` | yes | Lock and race tests on native PostgreSQL 17. Creates a throwaway container and removes it. |
 | `npm run test:local-db --prefix supabase/tests` | local stack | The SQL suites with Supabase's real roles and default grants. Needs an empty database. |

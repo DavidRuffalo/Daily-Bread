@@ -188,7 +188,7 @@ async function retries(h) {
   await h.using(lost, {}, async (page) => {
     await h.openGroup(page, lost)
     const card = article(page, goal)
-    const one = card.getByRole('button', { name: 'Add 1 workouts' })
+    const one = card.getByRole('button', { name: 'Add 1 workout' })
     await one.click()
     await card.getByText(/could not confirm/).waitFor()
     await page.reload()
@@ -201,7 +201,7 @@ async function retries(h) {
     online = true
     await card.getByLabel('Other amount').fill('')
     await one.click()
-    await card.getByText('Saved: +1 workouts.').waitFor()
+    await card.getByText('Saved: +1 workout.').waitFor()
     const calls = h.called(lost, 'record_goal_activity')
     assert.equal(calls.length, 2)
     assert.equal(calls[1].args.request_id, calls[0].args.request_id)
@@ -222,8 +222,8 @@ async function retries(h) {
   await h.using(committed, {}, async (page) => {
     await h.openGroup(page, committed)
     const card = article(page, workouts)
-    await card.getByRole('button', { name: 'Add 1 workouts' }).click()
-    await card.getByText('Saved: +1 workouts.').waitFor()
+    await card.getByRole('button', { name: 'Add 1 workout' }).click()
+    await card.getByText('Saved: +1 workout.').waitFor()
     assert.equal(await card.getByText(/could not confirm/).count(), 0)
     assert.equal(h.called(committed, 'record_goal_activity').length, 1)
   })

@@ -45,6 +45,9 @@ test('widgets follow the defaults until someone chooses, then only misfits drop'
   const chosen = changeGoal(added, { widgets: ['accomplishments_group', 'goal_streak_personal'] }, [])
   const completed = changeGoal(chosen, { method: 'complete' }, [])
   assert.deepEqual(serializeGoal(completed, []).widgets, ['goal_streak_personal', 'accomplishments_group'])
+  // Every widget can be deselected, and stays so.
+  const none = changeGoal(chosen, { widgets: [] }, [])
+  assert.deepEqual(serializeGoal(changeGoal(none, { method: 'complete' }, []), []).widgets, [])
   // A measurement is suggested as one-time, where no streak or total fits.
   const measured = changeGoal(chosen, { method: 'update' }, [])
   assert.deepEqual([measured.rhythm, serializeGoal(measured, []).widgets], ['one_time', []])

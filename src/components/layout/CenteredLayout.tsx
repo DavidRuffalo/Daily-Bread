@@ -6,7 +6,6 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ContentCard from './ContentCard'
 import Logo from './Logo'
-import Placeholder from './Placeholder'
 
 type Props = {
   children: ReactNode
@@ -36,7 +35,7 @@ export default function CenteredLayout({ children, notice }: Props) {
           <Stack spacing={0.5} sx={{ alignItems: 'center' }}>
             <Logo size="large" />
             <Typography>
-              <Placeholder>Stay consistent, together.</Placeholder>
+              Stay consistent, together.
             </Typography>
           </Stack>
           {notice}

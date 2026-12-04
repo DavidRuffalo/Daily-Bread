@@ -47,9 +47,16 @@ export function formatNumber(value: number): string {
   return numbers.format(value)
 }
 
-// "6 miles". Completions have no unit of their own.
+// Units are the words people typed, so only a plain plural "s" is dropped for
+// one of something; anything doubtful is left as written.
+function unitFor(value: number, unit: string): string {
+  const plain = /[a-z]{2}s$/i.test(unit) && !/(s|i|u|ie|se|xe|che|she)s$/i.test(unit)
+  return value === 1 && plain ? unit.slice(0, -1) : unit
+}
+
+// "6 miles", "1 mile". Completions have no unit of their own.
 export function quantity(value: number, unit: string | null): string {
-  return unit ? `${formatNumber(value)} ${unit}` : formatNumber(value)
+  return unit ? `${formatNumber(value)} ${unitFor(value, unit)}` : formatNumber(value)
 }
 
 export function completions(value: number): string {

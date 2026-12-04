@@ -304,8 +304,9 @@ values (gen_random_uuid(), ${group('focus')}, ${who(blake)}, 'Blake', 'needs_sup
   ${json({ check_in: { mode: 'guided', question: 'What are you grateful for this week?' } })}, now())
 from public.groups g where g.id = ${group('weekly')};`)
 
-  // 5. A new group with only a name: defaults and an empty community.
-  create('fresh', avery, earlier(30), { name: 'Just a name' })
+  // 5. A new group with only a name: defaults and an empty community. It is
+  // Emery's, so it does not lead the home screen of the account used to present.
+  create('fresh', emery, earlier(30), { name: 'Just a name' })
 
   // 6. No check-in widgets, and a campaign the group completed yesterday.
   create('reading', avery, ago(8, '08:00'), {

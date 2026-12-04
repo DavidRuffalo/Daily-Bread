@@ -8,7 +8,7 @@ import { goalWidgetKeys } from '../../src/lib/config/compatibility.ts'
 import { blockSize, calendarCells, paddedDomain, percent, runningTotals, timePositions } from '../../src/lib/page/chart.ts'
 import {
   applyGoal, closedReason, collectiveStatus, findGoal, goalAccent, goalSummary, ownStatus, parseAmount, parseTarget,
-  periodRange,
+  periodRange, quantity,
 } from '../../src/lib/page/goals.ts'
 import { scenario, scenarios } from '../support/fixtures.ts'
 
@@ -105,4 +105,12 @@ test('chart arithmetic stays honest at the edges', () => {
   assert.ok(flat.min < 5 && flat.max > 5)
   assert.equal(paddedDomain([0, 10]).min, 0)
   for (const total of [0, 13, 50, 51, 600, 123456]) assert.ok(total / blockSize(total) <= 50)
+})
+
+test('one of something is singular only when that is safe', () => {
+  const one = (unit: string) => quantity(1, unit)
+  assert.deepEqual(['workouts', 'push-ups', 'miles', 'dollars'].map(one), ['1 workout', '1 push-up', '1 mile', '1 dollar'])
+  assert.deepEqual(['glasses', 'calories', 'bpm', 'bags of litter'].map(one),
+    ['1 glasses', '1 calories', '1 bpm', '1 bags of litter'])
+  assert.equal(quantity(2, 'miles'), '2 miles')
 })

@@ -363,6 +363,23 @@ async function configured(app) {
   for (const name of ['Weekly miles', 'Mile push', 'Five trails']) await goalNamed(name).waitFor()
   console.log('Passed a group created with a guided question, a goal, a sprint, and a challenge.')
 
+  // Featuring moves a goal to the top; clearing it moves it back, never copying.
+  const featured = page.locator('[data-region="featured"] article[data-goal]')
+  const feature = async (name) => {
+    await page.getByRole('link', { name: 'Manage group' }).click()
+    await save(name)
+    await page.getByText('Saved.', { exact: true }).waitFor()
+    await page.goto(groupUrl)
+    await goalNamed('Weekly miles').waitFor()
+    assert.equal(await goalNamed('Weekly miles').count(), 1)
+  }
+  assert.equal(await featured.count(), 1)
+  await feature('Stop featuring Weekly miles')
+  assert.equal(await featured.count(), 0)
+  await feature('Feature Weekly miles')
+  assert.equal(await featured.count(), 1)
+  console.log('Passed featuring and clearing a goal: it moves and never doubles.')
+
   await page.getByRole('link', { name: 'Add your goal' }).click()
   await page.getByLabel(/Goal name/).fill('Savings')
   await radio(/^Track a changing value/).check()

@@ -169,10 +169,9 @@ everywhere it fits so the app stays consistent.
 - **Signed-in pages look like a dashboard.** Comfortably full width on
   desktop, with cards and tiles in a grid. Avoid the generic single
   centered column.
-- **Placeholder copy is marked.** Copy that isn't final, like the tagline,
-  is wrapped in `Placeholder` so it's visibly temporary and easy to find
-  later. The logo is a placeholder kept in one component (`Logo`), so the
-  real logo only replaces that file.
+- **No placeholder markers on screen.** The tagline and logo are still
+  provisional; the logo is kept in one component (`Logo`), so the real one
+  only replaces that file.
 - **The layout sets width, not the components.** Forms and sections fill
   their card. Widths and page padding come from layout components.
 - **Theme values only.** Colors, fonts, and corner radius come from

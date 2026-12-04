@@ -2,7 +2,7 @@
   "name": "daily-bread-sql-tests",
   "private": true,
   "scripts": {
-    "test": "node run.mjs && node frontend-parity.mjs && node export-fixtures.mjs --check",
+    "test": "node run.mjs && node frontend-parity.mjs && node scenario-editors.mjs && node export-fixtures.mjs --check",
     "fixtures": "node export-fixtures.mjs",
     "test:concurrency": "node run-concurrency.mjs",
     "test:concurrency:docker": "node run-concurrency-docker.mjs",

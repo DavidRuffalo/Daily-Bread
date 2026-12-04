@@ -1,6 +1,6 @@
 # TD-06 — Roadmap and verification
 
-**Status:** Approved 2026-12-03. F0 and F1 are built. F2 to F4 are built and approved. F5 and F6 are built and approved. The visual design is provisional.
+**Status:** Approved 2026-12-03. F0 and F1 are built. F2 to F4 are built and approved. F5 and F6 are built and approved. F7 is built for demonstration and approved. The visual design is provisional.
 **Scope:** build order for [TD-03](TD-03-configuration-experiences.md), [TD-04](TD-04-group-composition-and-widgets.md), and [TD-05](TD-05-community.md). No approved requirement is dropped or deferred.
 
 ## 1. Working rules
@@ -37,6 +37,8 @@ Differences from TD-03 in F5 and F6, kept to finish core features: previews are 
 F2 and F3 ship back to back: the old feed cannot show new guided answers. Until F5, groups are created by the current form, the current name, question, invite, and member controls stay on the group page, and other settings come from the local seed script.
 
 **Demo and test data** (F2 onward): `scripts/seed-demo.mjs` creates demo accounts and the 07 example groups. It refuses non-loopback targets, using `scripts/local-stack.mjs`. History that the public RPCs cannot backdate is inserted through the private timed functions inside the local database container.
+
+F7 was narrowed to demonstration readiness: a refinement pass over art and layout was left out. Every screen was checked at 320 and 1280 pixels for accessibility violations, overflow and console errors, and all 27 scenarios round-trip through the editors. The full keyboard-only and screen-reader walks, a 200% zoom pass, and the human review on desktop and phone are still to do. The walkthrough is in [demo.md](../demo.md).
 
 Accessibility and reduced motion are part of every increment's exit, not only F7.
 
@@ -103,9 +105,9 @@ Deploying the frontend first would break the live site. Demonstrating from the l
 | Client copies of compatibility rules drift | Parity test in CI |
 | Hand-written types drift from SQL | Fixtures generated from the real functions; drift fails CI |
 | Hand-built charts take longer than expected | Small shared `viz/` set; adding a library needs approval (D2) |
-| Page payload grows with many goals | Widgets are computed only when selected; measure in F7 |
-| Illustration and copy not final | Isolated in `theme.ts`, `lib/identity.ts`, assets, and `Placeholder` |
+| Page payload grows with many goals | Widgets are computed only when selected. Measured in F7: the largest demo group is 24 kB (3.8 kB compressed) |
+| Illustration and copy not final | Isolated in `theme.ts`, `lib/identity.ts`, assets, and `Logo` |
 
 ## 7. Next
 
-F2 and F3, as one integration checkpoint with a visual review. The `axe-core` dependency (D3) arrives with the rewritten browser tests in F2.
+The release gate (§5), so the demonstration runs on the deployed site.
