@@ -2,6 +2,7 @@
 // target, and its selected widgets. Read-only when the viewer may not record.
 import { useState } from 'react'
 import ChevronRight from '@mui/icons-material/ChevronRight'
+import Edit from '@mui/icons-material/Edit'
 import ExpandLess from '@mui/icons-material/ExpandLess'
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import Star from '@mui/icons-material/Star'
@@ -40,7 +41,7 @@ type Props = {
 }
 
 export default function GoalContainer({ goal, today, zone, heading = 'h3', sourceHere = false, detailed = false }: Props) {
-  const { groupId } = useGoalActions()
+  const { groupId, mode } = useGoalActions()
   const color = goalAccent(goal)
   const Icon = accentIcons[color]
   const linked = goal.kind === 'linked_campaign'
@@ -124,11 +125,21 @@ export default function GoalContainer({ goal, today, zone, heading = 'h3', sourc
           {!detailed && <RecentRecords goal={goal} today={today} zone={zone} />}
           <GoalWidgetGrid goal={goal} today={today} zone={zone} heading={heading === 'h2' ? 'h3' : 'h4'} />
 
-          {!detailed && (
-            <Button component={Link} to={`/groups/${groupId}/goals/${goal.id}`} endIcon={<ChevronRight />} color={color}
-              aria-label={`Details and history for ${goal.name}`} sx={{ alignSelf: 'flex-start', minHeight: 44 }}>
-              Details and history
-            </Button>
+          {mode === 'live' && (
+            <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
+              {!detailed && (
+                <Button component={Link} to={`/groups/${groupId}/goals/${goal.id}`} endIcon={<ChevronRight />} color={color}
+                  aria-label={`Details and history for ${goal.name}`} sx={{ minHeight: 44 }}>
+                  Details and history
+                </Button>
+              )}
+              {goal.can_manage && !goal.archived_at && (
+                <Button component={Link} to={`/groups/${groupId}/goals/${goal.id}/edit`} startIcon={<Edit />} color="inherit"
+                  aria-label={`Edit ${goal.name}`} sx={{ minHeight: 44 }}>
+                  Edit
+                </Button>
+              )}
+            </Stack>
           )}
         </Stack>
       </CardContent>

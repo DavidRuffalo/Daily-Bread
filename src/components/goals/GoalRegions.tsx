@@ -1,5 +1,6 @@
 // The goal regions of a group page, in the order compose() decided. A region
 // with nothing in it is not drawn.
+import Add from '@mui/icons-material/Add'
 import History from '@mui/icons-material/History'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -14,7 +15,7 @@ import MemberGoals from './MemberGoals.tsx'
 import { useGoalActions } from './actions.ts'
 
 export default function GoalRegions({ page, layout }: { page: GroupPage; layout: PageLayout }) {
-  const { groupId } = useGoalActions()
+  const { groupId, mode } = useGoalActions()
   const { featured, shared, personal } = layout
   const here = new Set([...page.goals, ...page.personal_goals].map((goal) => goal.id))
   const context = { today: page.today, zone: page.time_zone }
@@ -25,14 +26,15 @@ export default function GoalRegions({ page, layout }: { page: GroupPage; layout:
   const others = personal?.others ?? []
   const hasPersonal = own.length > 0 || others.length > 0
 
-  if (!featured && !shared.length && !hasPersonal) return null
+  const canAdd = personal?.canAdd ?? false
+  if (!featured && !shared.length && !hasPersonal && !canAdd) return null
   return (
     <>
       {featured && <Region region="featured" title="Featured">{container(featured)}</Region>}
       {shared.length > 0 && (
         <Region region="shared" title={featured ? 'More shared goals' : 'Shared goals'}>{shared.map(container)}</Region>
       )}
-      {hasPersonal && (
+      {(hasPersonal || canAdd) && (
         <Region region="personal" title="Personal goals">
           {own.length > 0 && (
             <Stack component="section" spacing={1} aria-label="Your goals">
@@ -40,13 +42,21 @@ export default function GoalRegions({ page, layout }: { page: GroupPage; layout:
               <Stack spacing={2}>{own.map(container)}</Stack>
             </Stack>
           )}
+          {canAdd && (
+            <Button component={Link} to={`/groups/${groupId}/goals/new?variant=personal`} variant="outlined" startIcon={<Add />}
+              sx={{ alignSelf: 'flex-start', minHeight: 44 }}>
+              Add your goal
+            </Button>
+          )}
           {others.map((member) => <MemberGoals key={member.creator.member_id} member={member} {...context} />)}
         </Region>
       )}
-      <Button component={Link} to={`/groups/${groupId}/goals/archive`} startIcon={<History />}
-        sx={{ alignSelf: 'flex-start', minHeight: 44 }}>
-        Past goals and campaigns
-      </Button>
+      {mode === 'live' && (
+        <Button component={Link} to={`/groups/${groupId}/goals/archive`} startIcon={<History />}
+          sx={{ alignSelf: 'flex-start', minHeight: 44 }}>
+          Past goals and campaigns
+        </Button>
+      )}
     </>
   )
 }

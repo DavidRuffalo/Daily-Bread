@@ -42,18 +42,14 @@ export default function GroupsProvider({ userId, children }: { userId: string; c
 
   const refresh = useCallback(() => void load(), [load])
 
-  const addGroup = useCallback((group: Group) => {
-    setGroups((current) => [group, ...current.filter((existing) => existing.id !== group.id)])
-  }, [])
-
   const updateGroupName = useCallback((id: string, name: string) => {
     setGroups((current) => current.map((group) => group.id === id ? { ...group, name } : group))
     refresh()
   }, [refresh])
 
   const value = useMemo(
-    () => ({ groups, loading, loadError, reload, refresh, addGroup, updateGroupName }),
-    [groups, loading, loadError, reload, refresh, addGroup, updateGroupName],
+    () => ({ groups, loading, loadError, reload, refresh, updateGroupName }),
+    [groups, loading, loadError, reload, refresh, updateGroupName],
   )
   return <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>
 }

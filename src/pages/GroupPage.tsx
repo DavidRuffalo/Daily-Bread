@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
@@ -28,11 +28,23 @@ export default function GroupPage({ userId }: { userId: string }) {
 const answerCheckIn = () => goTo(checkInId)
 
 function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
-  const { reload: reloadGroups, updateGroupName } = useGroups()
+  const { reload: reloadGroups } = useGroups()
   const group = useGroupPage(groupId)
   const feed = useCommunityFeed(groupId)
   const [highlight, setHighlight] = useState<string | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  // A group just created opens on its invitation.
+  const location = useLocation()
+  const arrival = location.state as
+    { checkIn?: boolean; compose?: boolean; invite?: boolean; zoneFallback?: boolean } | null
+  const [dialogOpen, setDialogOpen] = useState(arrival?.invite === true)
+  const [welcome] = useState(() => arrival?.invite ? { zoneFallback: !!arrival.zoneFallback } : null)
+  const navigate = useNavigate()
+  // Only once: a reload or a return does not reopen the invitation.
+  const invited = arrival?.invite === true
+  const { pathname } = location
+  useEffect(() => {
+    if (invited) navigate(pathname, { replace: true, state: null })
+  }, [invited, navigate, pathname])
   const shareBox = useShareBox()
   const actions = useGroupActions({
     userId, groupId, group, feed, onAnswer: setHighlight, onShared: shareBox.listen,
@@ -40,8 +52,6 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
 
   // Arriving from a group tile's Check in button, or from a goal's page with
   // something to share.
-  const location = useLocation()
-  const arrival = location.state as { checkIn?: boolean; compose?: boolean } | null
   const focusCheckIn = arrival?.checkIn === true
   const focusComposer = arrival?.compose === true
 
@@ -94,8 +104,8 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
         </Stack>
       </GoalActionsContext.Provider>
       <GroupSettingsDialog page={shown} open={dialogOpen} onClose={() => setDialogOpen(false)}
-        onChanged={reloadAll}
-        onRenamed={(name) => { updateGroupName(groupId, name); void refreshPage() }} />
+        notice={welcome ? `${shown.group.name} is ready. Invite people to join you.${
+          welcome.zoneFallback ? ' Your time zone was not recognized, so dates follow America/Chicago.' : ''}` : null} />
     </ActionsContext.Provider>
   )
 }

@@ -18,17 +18,19 @@ type Props = {
   // Arrived here with text waiting in the composer.
   focusComposer?: boolean
   onOpenMembers: () => void
+  // One column whatever the screen, for a preview in part of it.
+  stacked?: boolean
 }
 
 // One column below 1200 px; above it, community sits beside participation.
 // The DOM keeps the one-column order at every width.
-export default function GroupPageView({ page, community, focusCheckIn, focusComposer, onOpenMembers }: Props) {
+export default function GroupPageView({ page, community, focusCheckIn, focusComposer, onOpenMembers, stacked }: Props) {
   const layout = compose(page)
   return (
     <LiveAnnouncer>
       <Box sx={{
         display: 'grid', gap: 2, alignItems: 'start',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 8fr) minmax(0, 4fr)' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: stacked ? 'minmax(0, 1fr)' : 'minmax(0, 8fr) minmax(0, 4fr)' },
       }}>
         <Box data-region="identity" sx={{ gridColumn: '1 / -1' }}>
           <IdentityHeader page={page} onOpenMembers={onOpenMembers} />

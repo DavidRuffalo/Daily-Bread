@@ -9,7 +9,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 // reach the database themselves. tests/unit/preview-isolation.test.ts also
 // follows indirect imports.
 const presentational = [
-  'src/components/{group,checkin,goals,widgets,viz,motion,community}/**/*.{ts,tsx}',
+  'src/components/{group,checkin,goals,widgets,viz,motion,community,config}/**/*.{ts,tsx}',
   'src/lib/preview/**/*.ts',
 ]
 const writeMessage = 'Previews render this code. Receive actions from context instead.'

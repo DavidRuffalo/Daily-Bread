@@ -1,66 +1,50 @@
-// Members, and the controls that stay here until the manage page arrives (F5).
-import { useState } from 'react'
+// Members, and for the owner a quick way to invite and into the group's settings.
+import { Link } from 'react-router'
+import SettingsIcon from '@mui/icons-material/Settings'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
-import Divider from '@mui/material/Divider'
 import Stack from '@mui/material/Stack'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useTheme } from '@mui/material/styles'
 import type { GroupPage } from '../lib/api/types.ts'
 import GroupInviteControls from './GroupInviteControls'
 import GroupMemberRoster from './GroupMemberRoster'
-import GroupNameEditor from './GroupNameEditor'
 import LeaveGroupControl from './LeaveGroupControl'
-import QuestionEditor from './QuestionEditor'
 
 type Props = {
   page: GroupPage
   open: boolean
+  // Shown once, to the owner of a group just created.
+  notice?: string | null
   onClose: () => void
-  onRenamed: (name: string) => void
-  onChanged: () => void
 }
 
-export default function GroupSettingsDialog({ page, open, onClose, onRenamed, onChanged }: Props) {
+export default function GroupSettingsDialog({ page, open, notice, onClose }: Props) {
   const theme = useTheme()
   const small = useMediaQuery(theme.breakpoints.down('sm'))
-  const { group, viewer, check_in: checkIn } = page
-  const [saved, setSaved] = useState(false)
+  const { group, viewer } = page
   const owner = viewer.can_manage
   return (
     <Dialog open={open} onClose={onClose} fullScreen={small} fullWidth maxWidth="sm" aria-labelledby="group-dialog-title">
-      <DialogTitle id="group-dialog-title">{owner ? 'Members and settings' : 'Members'}</DialogTitle>
+      <DialogTitle id="group-dialog-title">{owner ? 'Members and invitations' : 'Members'}</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={3}>
+          {notice && <Alert severity="success" role="status">{notice}</Alert>}
+          {owner && <GroupInviteControls groupId={group.id} />}
           <GroupMemberRoster groupId={group.id} />
-          {owner ? (
-            <>
-              <GroupInviteControls groupId={group.id} />
-              <Divider />
-              <GroupNameEditor groupId={group.id} name={group.name} onNameChange={onRenamed} />
-              {checkIn.question && (
-                <>
-                  <Divider />
-                  <QuestionEditor key={checkIn.question} groupId={group.id} prompt={checkIn.question} disabled={false}
-                    onSaved={() => { setSaved(true); onChanged() }} />
-                </>
-              )}
-              {saved && (
-                <Alert severity="success" role="status" onClose={() => setSaved(false)}>
-                  Question saved. Earlier answers keep the question they answered.
-                </Alert>
-              )}
-            </>
-          ) : (
-            <LeaveGroupControl groupId={group.id} name={group.name} />
-          )}
+          {!owner && <LeaveGroupControl groupId={group.id} name={group.name} />}
         </Stack>
       </DialogContent>
       <DialogActions>
+        {owner && (
+          <Button component={Link} to={`/groups/${group.id}/manage`} startIcon={<SettingsIcon />} sx={{ mr: 'auto' }}>
+            Manage group
+          </Button>
+        )}
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>

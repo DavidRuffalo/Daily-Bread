@@ -1,6 +1,6 @@
 # TD-06 — Roadmap and verification
 
-**Status:** Approved 2026-12-03. F0 and F1 are built. F2 to F4 are built and approved; the visual design is provisional.
+**Status:** Approved 2026-12-03. F0 and F1 are built. F2 to F4 are built and approved. F5 and F6 are built and approved. The visual design is provisional.
 **Scope:** build order for [TD-03](TD-03-configuration-experiences.md), [TD-04](TD-04-group-composition-and-widgets.md), and [TD-05](TD-05-community.md). No approved requirement is dropped or deferred.
 
 ## 1. Working rules
@@ -31,6 +31,8 @@ Requirements added at approval:
 | F5 | Creation and management | Studio, identity and check-in editors, preview, manage page | A group can be created and edited without SQL |
 | F6 | Goal editors | Shared, personal, sprint, challenge, galleries, order, feature, archive | All 27 scenarios can be configured in the UI |
 | F7 | Polish and demonstration | Animation and responsive pass, accessibility pass, demo data, copy review, full scenario walk | §4 complete; reviewed on desktop and phone |
+
+Differences from TD-03 in F5 and F6, kept to finish core features: previews are inert rather than interactive; widget tiles are described and the preview draws them; the studio shows field problems without calling `validate_group_config` while typing; leaving with unsaved edits does not ask; and a goal with history offers Archive, not a prefilled replacement.
 
 F2 and F3 ship back to back: the old feed cannot show new guided answers. Until F5, groups are created by the current form, the current name, question, invite, and member controls stay on the group page, and other settings come from the local seed script.
 

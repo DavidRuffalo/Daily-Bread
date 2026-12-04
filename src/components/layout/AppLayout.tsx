@@ -74,7 +74,11 @@ function usePageTitle(): string {
   const { pathname } = useLocation()
   if (pathname === '/') return 'My groups'
   if (pathname === '/account') return 'Account'
+  if (pathname === '/groups/new') return 'Create a group'
   if (matchPath('/groups/:groupId', pathname)) return 'Group'
+  if (matchPath('/groups/:groupId/manage', pathname)) return 'Manage group'
+  if (matchPath('/groups/:groupId/goals/new', pathname)) return 'Add goal'
+  if (matchPath('/groups/:groupId/goals/:goalId/edit', pathname)) return 'Edit goal'
   if (matchPath('/groups/:groupId/history', pathname)) return 'Check-in history'
   if (matchPath('/groups/:groupId/goals/archive', pathname)) return 'Past goals'
   if (matchPath('/groups/:groupId/goals/:goalId', pathname)) return 'Goal'

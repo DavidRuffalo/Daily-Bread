@@ -54,7 +54,8 @@ export default function ResponsePanel({ goal, entry, text, sending, onChange, on
         onChange={(event) => onChange(event.target.value)}
         helperText={length > limit - 200 ? `${length} of ${limit} characters` : 'Saved with this goal. Not posted to the community.'}
         slotProps={{ htmlInput: { 'aria-describedby': labelId, 'aria-required': required } }}
-        sx={{ '& .MuiInputBase-root': { bgcolor: 'background.paper' } }} />
+        // The lighter method color is too faint for a label on its own tint.
+        sx={{ '& .MuiInputBase-root': { bgcolor: 'background.paper' }, '& .MuiInputLabel-root.Mui-focused': { color: `${color}.dark` } }} />
       <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
         <Button type="submit" variant="contained" color={color} disabled={sending || !ready} sx={{ minHeight: 44 }}>
           {sending ? 'Saving…' : confirmLabel(goal, entry)}

@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 const source = join(root, 'src')
 const presentational = [
   'components/group', 'components/checkin', 'components/goals', 'components/widgets', 'components/viz',
-  'components/motion', 'components/community', 'lib/preview',
+  'components/motion', 'components/community', 'components/config', 'lib/preview',
 ]
 
 test('no presentational code reaches the database', () => {

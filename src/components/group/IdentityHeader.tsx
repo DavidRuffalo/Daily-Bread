@@ -1,4 +1,5 @@
 // Who this group is: banner, icon, name, description, and members.
+import { Link } from 'react-router'
 import GroupIcon from '@mui/icons-material/Group'
 import SettingsIcon from '@mui/icons-material/Settings'
 import Box from '@mui/material/Box'
@@ -23,7 +24,7 @@ export default function IdentityHeader({ page, onOpenMembers }: Props) {
     <Card variant="outlined" component="header">
       <Box component="img" src={groupBanners[toBannerKey(group.banner_key)]} alt=""
         sx={{ display: 'block', width: '100%', height: { xs: 112, sm: 168 }, objectFit: 'cover', objectPosition: `center ${group.banner_focus_y}%` }} />
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ px: { xs: 2, sm: 3 }, pb: 2.5, alignItems: { sm: 'flex-start' } }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap sx={{ px: { xs: 2, sm: 3 }, pb: 2.5, alignItems: { sm: 'flex-start' }, flexWrap: { sm: 'wrap' } }}>
         <Box aria-hidden="true" sx={{
           width: { xs: 64, sm: 88 }, height: { xs: 64, sm: 88 }, mt: { xs: -4, sm: -5 }, borderRadius: 4, flexShrink: 0,
           display: 'grid', placeItems: 'center', bgcolor: 'sprout.main', color: 'sprout.contrastText',
@@ -31,7 +32,7 @@ export default function IdentityHeader({ page, onOpenMembers }: Props) {
         }}>
           <Icon sx={{ fontSize: { xs: 32, sm: 44 } }} />
         </Box>
-        <Box sx={{ flexGrow: 1, minWidth: 0, pt: { sm: 1.5 } }}>
+        <Box sx={{ flex: { sm: '1 1 240px' }, minWidth: 0, pt: { sm: 1.5 } }}>
           <Typography component="h1" variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', sm: '2rem' }, lineHeight: 1.2 }}>
             {group.name}
           </Typography>
@@ -44,10 +45,16 @@ export default function IdentityHeader({ page, onOpenMembers }: Props) {
         <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', pt: { sm: 1.5 } }}>
           <Chip size="small" variant="outlined" label={viewer.role === 'owner' ? 'Owner' : 'Member'}
             color={viewer.role === 'owner' ? 'primary' : 'default'} />
-          <Button variant="outlined" startIcon={viewer.can_manage ? <SettingsIcon /> : <GroupIcon />} onClick={onOpenMembers}
+          <Button variant="outlined" startIcon={<GroupIcon />} onClick={onOpenMembers}
             aria-haspopup="dialog" sx={{ minHeight: 44 }}>
-            {count(group.member_count, 'member')}{viewer.can_manage && ' · invite & settings'}
+            {count(group.member_count, 'member')}{viewer.can_manage && ' · invite'}
           </Button>
+          {viewer.can_manage && (
+            <Button component={Link} to={`/groups/${group.id}/manage`} variant="contained" startIcon={<SettingsIcon />}
+              sx={{ minHeight: 44 }}>
+              Manage group
+            </Button>
+          )}
         </Stack>
       </Stack>
     </Card>

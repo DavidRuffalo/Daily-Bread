@@ -8,6 +8,8 @@ import { createApi } from '../../src/lib/api/create.ts'
 import { errorMessages, fieldMessages } from '../../src/lib/api/errors.ts'
 import { checkInWidgetKeys, goalWidgetKeys, isGoalWidgetCompatible } from '../../src/lib/config/compatibility.ts'
 import { defaultCheckInWidgets, defaultGoalWidgets } from '../../src/lib/config/defaults.ts'
+import { groupConfig, newGroupDraft } from '../../src/lib/config/draft.ts'
+import { changeGoal, newGoalDraft, serializeGoal, sourcesOf } from '../../src/lib/config/goalDraft.ts'
 import { bannerKeys, defaultBannerKey, defaultIconKey, iconKeys } from '../../src/lib/identity.ts'
 import { createDatabase, testId } from './helpers/database.mjs'
 
@@ -72,6 +74,51 @@ assert.equal(untouched.banner_key, defaultBannerKey)
 for (const icon_key of iconKeys) assert.deepEqual((await normalize({ name: 'A', icon_key })).errors, [], icon_key)
 for (const banner_key of bannerKeys) {
   assert.deepEqual((await normalize({ name: 'A', banner_key })).errors, [], banner_key)
+}
+
+// Everything the goal editor can send is accepted -------------------------------
+
+const source = { id: testId(90), name: 'Source', method: 'add', unit: 'miles' }
+const drafts = []
+for (const variant of ['shared', 'personal', 'sprint', 'challenge']) {
+  for (const method of variant === 'sprint' ? [''] : variant === 'challenge' ? ['complete', 'add'] : ['complete', 'add', 'update']) {
+    for (const participation of ['individual', 'collective', 'both']) {
+      for (const rhythm of rhythms.slice(1)) {
+        for (const collectiveRhythm of rhythms.slice(1)) {
+          let draft = newGoalDraft(testId(91), variant, source.id)
+          // Fill every field, so ones that do not apply must be left out.
+          draft = changeGoal(draft, { name: 'Shape', ...(method && { method }) }, [source])
+          draft = changeGoal(draft, {
+            participation, rhythm, collectiveRhythm, personalized: true, unit: 'miles', direction: 'increase',
+            target: '3', collectiveTarget: '20', responseMode: 'optional', responsePrompt: 'How?',
+            deadlineDate: '2099-01-01',
+          }, [source])
+          draft = changeGoal(draft, { widgets: [...goalWidgetKeys] }, [source])
+          drafts.push(draft)
+        }
+      }
+    }
+  }
+}
+const checked = await db.query(`
+  select s.n::integer as n, private.normalize_goal_definition(
+    s.d, case when s.d ->> 'kind' = 'linked_campaign' then $2::jsonb end) -> 'errors' as errors
+  from jsonb_array_elements($1::jsonb) with ordinality as s(d, n) order by s.n`, [
+  JSON.stringify(drafts.map((draft) => serializeGoal(draft, [source]))),
+  JSON.stringify({ method: source.method, unit: source.unit }),
+])
+checked.rows.forEach((row, index) => assert.deepEqual(row.errors, [], JSON.stringify(drafts[index])))
+
+const full = newGroupDraft(testId(92))
+Object.assign(full, { name: 'Full', personalGoalsAllowed: true })
+Object.assign(full.checkIn, { schedule: 'weekdays', weekdayMask: 5, mode: 'guided', question: 'What helped?', widgets: [...checkInWidgetKeys] })
+const first = changeGoal(newGoalDraft(testId(93), 'shared'), { name: 'Miles', method: 'add', unit: 'miles', target: '5' }, [])
+const second = changeGoal(newGoalDraft(testId(94), 'sprint', first.id), { name: 'Push', collectiveTarget: '30' }, sourcesOf([first]))
+Object.assign(full, { goals: [second, first], featuredGoalId: first.id })
+for (const draft of [{ ...newGroupDraft(testId(95)), name: 'Just a name' }, full]) {
+  const config = JSON.parse(JSON.stringify(groupConfig(draft, 'America/Chicago')))
+  const result = await value('select private.normalize_group_config($1::jsonb) as r', [JSON.stringify(config)])
+  assert.deepEqual(result.errors, [], draft.name)
 }
 
 // Every error the redesign can raise has a message ------------------------------
@@ -181,5 +228,5 @@ assert.equal(refused.ok, false)
 assert.equal(refused.error.kind, 'forbidden')
 
 await db.close()
-console.log(`Passed frontend parity: ${shapes.length} goal shapes, ${detailKeys.length + fieldCodes.length} `
+console.log(`Passed frontend parity: ${shapes.length} goal shapes, ${drafts.length} editor drafts, ${detailKeys.length + fieldCodes.length} `
   + `error codes, ${called.size} RPCs.`)

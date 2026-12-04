@@ -6,7 +6,7 @@ export type Group = {
   name: string
   role: Role
   iconKey: string
-  // Absent until the overview has been read, such as just after creation.
+  // Absent until the overview has been read.
   overview?: GroupOverview
 }
 
@@ -18,7 +18,6 @@ export type GroupsState = {
   reload: () => void
   // Loads again behind what is already shown.
   refresh: () => void
-  addGroup: (group: Group) => void
   updateGroupName: (id: string, name: string) => void
 }
 

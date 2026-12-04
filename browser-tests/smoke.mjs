@@ -252,7 +252,7 @@ async function signInAndAccountFlows() {
     await page.getByRole('button', { name: /members$/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Members' })
     await dialog.getByText('Group member (you)').waitFor()
-    assert.equal(await dialog.getByRole('form', { name: 'Rename group' }).count(), 0)
+    assert.equal(await dialog.getByRole('link', { name: 'Manage group' }).count(), 0)
     await dialog.getByRole('button', { name: 'Leave group', exact: true }).click()
     await page.getByRole('button', { name: 'Leave this group' }).click()
     await page.getByRole('heading', { name: 'My groups' }).waitFor()
@@ -277,10 +277,7 @@ async function composition() {
           pages += 1
           const regions = await page.locator('[data-region]').evaluateAll((nodes) => nodes.map((node) => node.dataset.region))
           const layout = compose(state.page)
-          // Until goals can be created here, an empty personal region is left out.
-          const drawn = layout.regions.filter((region) => region !== 'personal'
-            || layout.personal.yours.length + layout.personal.others.length > 0)
-          assert.deepEqual(regions, drawn, label)
+          assert.deepEqual(regions, layout.regions, label)
           assert.equal(await page.locator('h1').count(), 1, label)
           const widgets = state.page.check_in.widgets
           assert.deepEqual(await page.locator('[data-region="accountability"] [data-widget]')
@@ -597,19 +594,57 @@ async function historyAndCreation() {
   }
   await using(created, {}, async (page) => {
     await page.goto(app)
+    await page.getByRole('link', { name: 'Create a group' }).click()
     await enter(page.getByLabel(/Group name/), 'Just a name')
+    // The preview is the real page, and touching nothing in it writes anything.
+    await page.getByRole('region', { name: 'Preview' }).getByText('Just a name').first().waitFor()
+    await accessible(page, 'studio')
+    assert.deepEqual(writes(created), [])
     await page.getByRole('button', { name: 'Create group', exact: true }).click()
-    await page.getByRole('alert').filter({ hasText: 'name has been kept' }).waitFor()
+    await page.getByRole('alert').filter({ hasText: 'could not confirm' }).waitFor()
+    // The draft and its id survive a reload, so trying again creates once.
+    await page.reload()
     await page.getByRole('button', { name: 'Create group', exact: true }).click()
-    await page.getByText('Created Just a name. You are the owner.').waitFor()
+    await page.getByRole('dialog').getByText(/Just a name is ready/).waitFor()
     const [first, second] = called(created, 'create_group_with_config')
     assert.equal(second.args.group_id, first.args.group_id)
-    assert.deepEqual(second.args.config, { name: 'Just a name', time_zone: 'America/Chicago' })
-    await accessible(page, 'My groups')
-    await page.getByRole('link', { name: /Open group/ }).click()
+    assert.deepEqual(second.args.config, {
+      name: 'Just a name', description: '', icon_key: 'sprout', banner_key: 'default', banner_focus_y: 50,
+      time_zone: 'America/Chicago', personal_goals_allowed: false,
+      check_in: { schedule: 'daily', mode: 'quick', group_threshold: 100, widgets: ['participation_current'] },
+    })
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     await page.getByRole('heading', { name: 'Today’s participation' }).waitFor()
   })
-  console.log('Passed creating a group by name, with participation shown by default.')
+  console.log('Passed creating a group from a name, with a read-only preview and a safe retry.')
+
+  const phone = world({ groups: [] })
+  await using(phone, { viewport: { width: 360, height: 740 } }, async (page) => {
+    await page.goto(`${app}groups/new`)
+    await enter(page.getByLabel(/Group name/), 'Choices')
+    // Tiles are radios: the arrow keys move between them and reveal what applies.
+    await page.getByRole('radio', { name: /^One tap/ }).focus()
+    await page.keyboard.press('ArrowRight')
+    await page.getByRole('textbox', { name: 'Question' }).waitFor()
+    await page.getByRole('radio', { name: /^Selected days/ }).check()
+    await page.getByRole('button', { name: 'Create group', exact: true }).click()
+    await page.getByText('Choose at least one day.').first().waitFor()
+    await page.getByRole('button', { name: 'Add goal', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Add a goal' })
+    await dialog.getByRole('textbox', { name: /Goal name/ }).fill('Pages')
+    await dialog.getByRole('radio', { name: /^Build up a total/ }).check()
+    await dialog.getByRole('textbox', { name: /^Unit/ }).fill('pages')
+    await dialog.getByRole('textbox', { name: /^Target/ }).fill('20')
+    assert.ok(await overflow(page) <= 0)
+    await accessible(page, 'goal editor')
+    await dialog.getByRole('button', { name: 'Preview' }).click()
+    await dialog.getByRole('region', { name: 'Preview' }).getByText('Pages', { exact: true }).waitFor()
+    await dialog.getByRole('button', { name: 'Add to group' }).click()
+    await page.getByRole('button', { name: 'Edit Pages' }).waitFor()
+    assert.ok(await overflow(page) <= 0)
+    assert.deepEqual(writes(phone), [])
+  })
+  console.log('Passed choosing by keyboard, field problems, and adding a goal before the group exists.')
 
   const removed = groupWorld(1, 'reactor')
   removed.handlers.get_group_page = () => refused(403, '42501', null)

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { Link } from 'react-router'
 import AddIcon from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -8,7 +9,6 @@ import Stack from '@mui/material/Stack'
 import { useGroups } from '../context/GroupsContext'
 import ContentCard from './layout/ContentCard'
 import PageHeading from './layout/PageHeading'
-import CreateGroupForm from './CreateGroupForm'
 import GroupCard from './GroupCard'
 
 const tileGrid = {
@@ -17,11 +17,9 @@ const tileGrid = {
   gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
 } as const
 
-// My groups (home): one tile per group, plus creating a group.
+// My groups (home): one tile per group, plus the way to create one.
 export default function GroupsDashboard() {
   const { groups, loading, loadError, reload, refresh } = useGroups()
-  const [showCreate, setShowCreate] = useState(false)
-  const [created, setCreated] = useState('')
 
   // Check-in status may have changed since the list was read, here or elsewhere.
   useEffect(() => {
@@ -31,16 +29,8 @@ export default function GroupsDashboard() {
     return () => document.removeEventListener('visibilitychange', visible)
   }, [refresh])
 
-  const createForm = (
-    <ContentCard>
-      <CreateGroupForm
-        onCreated={(group, note) => {
-          setShowCreate(false)
-          setCreated(`Created ${group.name}. You are the owner.${note}`)
-        }}
-        onCancel={groups.length > 0 ? () => setShowCreate(false) : undefined}
-      />
-    </ContentCard>
+  const createButton = (variant: 'contained' | 'outlined', label: string) => (
+    <Button component={Link} to="/groups/new" variant={variant} startIcon={<AddIcon />}>{label}</Button>
   )
 
   return (
@@ -48,13 +38,8 @@ export default function GroupsDashboard() {
       <PageHeading
         id="groups-heading"
         title="My groups"
-        actions={groups.length > 0 && !showCreate && (
-          <Button variant="outlined" startIcon={<AddIcon />} onClick={() => { setCreated(''); setShowCreate(true) }}>
-            New group
-          </Button>
-        )}
+        actions={groups.length > 0 && createButton('outlined', 'New group')}
       />
-      {created && <Alert severity="success" role="status" onClose={() => setCreated('')}>{created}</Alert>}
 
       {loading ? (
         <Box sx={tileGrid} role="status" aria-label="Loading your groups">
@@ -69,21 +54,18 @@ export default function GroupsDashboard() {
           </Stack>
         </ContentCard>
       ) : groups.length === 0 ? (
-        <>
-          <ContentCard>
-            <Stack spacing={1}>
-              <h2>Welcome to Daily Bread</h2>
-              <p>
-                Start a group and invite the people you want to stay consistent with,
-                or open an invite link from a friend to join theirs.
-              </p>
-            </Stack>
-          </ContentCard>
-          {createForm}
-        </>
+        <ContentCard>
+          <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+            <h2>Welcome to Daily Bread</h2>
+            <p>
+              Start a group and invite the people you want to stay consistent with,
+              or open an invite link from a friend to join theirs.
+            </p>
+            {createButton('contained', 'Create a group')}
+          </Stack>
+        </ContentCard>
       ) : (
         <>
-          {showCreate && createForm}
           {loadError && (
             <Alert severity="warning" action={<Button color="inherit" onClick={refresh}>Try again</Button>}>
               {loadError}

@@ -203,6 +203,9 @@ everywhere it fits so the app stays consistent.
   only their creator can change or record them.
 - **Visual work is approved by eye.** Review each checkpoint in the running
   app; passing tests is not enough.
+- **Choices are picture tiles.** Setting something up uses tiles, switches,
+  and sliders, not dropdowns, with only the fields that apply, beside a
+  preview of the real page.
 - **Shared data loads once.** Data used in more than one place, like your
   groups (drawer, page titles, My groups), comes from a shared provider
   (`GroupsProvider` / `useGroups`), not separate fetches per component.

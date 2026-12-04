@@ -27,13 +27,15 @@ export default function AccountabilityRegion({ page, layout, community, focusChe
     <Stack spacing={2}>
       <ContentCard>
         <Stack spacing={2.5}>
-          <Box sx={{
-            display: 'grid', gap: 3, alignItems: 'start',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: layout.participation ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' },
-          }}>
-            <CheckInCard checkIn={checkIn} today={page.today} zone={page.time_zone} focusOnArrival={focusCheckIn}
-              answerId={answer?.id ?? null} sentBody={(id) => findPost(community.items, id)?.body ?? undefined} />
-            {layout.participation && <Participation checkIn={checkIn} />}
+          <Box sx={{ containerType: 'inline-size', containerName: 'accountability' }}>
+            <Box sx={{
+              display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)',
+              ...(layout.participation && { '@container accountability (min-width: 560px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } }),
+            }}>
+              <CheckInCard checkIn={checkIn} today={page.today} zone={page.time_zone} focusOnArrival={focusCheckIn}
+                answerId={answer?.id ?? null} sentBody={(id) => findPost(community.items, id)?.body ?? undefined} />
+              {layout.participation && <Participation checkIn={checkIn} />}
+            </Box>
           </Box>
           <DiscussionShortcut pinned={pinned} latest={community.items[0] ?? null} />
           {mode === 'live' && (
