@@ -1,6 +1,6 @@
 # Demo guide
 
-A walkthrough of the redesign on the local stack, sized for the 5–8 minute recording. The steps use only seeded data and were rehearsed on a fresh seed.
+A walkthrough of the redesign, sized for the 5–8 minute recording. The steps use only seeded data and were rehearsed on a fresh local seed. To run it on the deployed site, set that up with [deploy.md](deploy.md) and skip the commands below.
 
 ## Before recording
 

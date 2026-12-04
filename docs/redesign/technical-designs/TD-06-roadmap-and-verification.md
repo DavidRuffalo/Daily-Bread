@@ -110,4 +110,4 @@ Deploying the frontend first would break the live site. Demonstrating from the l
 
 ## 7. Next
 
-The release gate (§5), so the demonstration runs on the deployed site.
+The release gate (§5), so the demonstration runs on the deployed site. Follow [deploy.md](../deploy.md).

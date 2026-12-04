@@ -1,21 +1,24 @@
 // `npm run seed:demo`: demo accounts and example groups in the local stack.
 //
-// Local only. The API address must be loopback (local-stack.mjs refuses
-// anything else) and the SQL runs inside the local database container by name.
+// Running this file writes to the local stack only. The API address must be
+// loopback (local-stack.mjs refuses anything else) and the SQL runs inside the
+// local database container by name. For another database, hosted-sql.mjs writes
+// the same example groups to a file that a person reviews and runs.
 // History that the public RPCs cannot backdate goes through the private timed
 // functions, so credits, streaks, and posts follow the real rules.
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { localStack, root } from './local-stack.mjs'
 
 const container = 'supabase_db_daily-bread'
-const domain = 'demo.example.com'
-const people = ['Avery', 'Blake', 'Casey', 'Devon', 'Emery']
+export const domain = 'demo.example.com'
+export const people = ['Avery', 'Blake', 'Casey', 'Devon', 'Emery']
 const accountsFile = 'supabase/.temp/demo-accounts.txt'
 
-const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago'
+export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago'
 
 function psql(sql) {
   const result = spawnSync('docker', ['exec', '--interactive', container, 'psql', '--username', 'postgres',
@@ -27,7 +30,7 @@ function psql(sql) {
   return result.stdout.trim()
 }
 
-const text = (value) => value === null ? 'null' : `'${String(value).replaceAll("'", "''")}'`
+export const text = (value) => value === null ? 'null' : `'${String(value).replaceAll("'", "''")}'`
 const json = (value) => `${text(JSON.stringify(value))}::jsonb`
 
 async function createAccount(stack, name, password) {
@@ -130,7 +133,7 @@ function story([avery, blake, casey, devon, emery]) {
   }
   const sql = []
   const run = (statement) => sql.push(`select ${statement};`)
-  const who = (person) => `'${person.id}'::uuid`
+  const who = (person) => person.ref
   const group = (key) => `'${ids[key]}'::uuid`
   const create = (key, owner, created, config) =>
     run(`pg_temp.new_group(${group(key)}, ${who(owner)}, ${created}, ${json(config)})`)
@@ -551,7 +554,17 @@ function goalStories({
   record(hours, emery, thisWeek(1, 2), 'add', 3)
 }
 
-try {
+// The statements that build the example groups. Each account is a name and an
+// SQL expression for its user id. Run them inside one transaction.
+export function demoSql(accounts) {
+  const names = accounts.map((account) => `(${account.ref}, ${text(account.name)})`).join(', ')
+  return `${helpers}
+insert into public.profiles (id, display_name) values ${names}
+on conflict (id) do update set display_name = excluded.display_name;
+${story(accounts)}`
+}
+
+async function seedLocal() {
   const stack = localStack()
   const existing = psql(`select count(*) from auth.users where email like '%@${domain}';`)
   if (existing !== '0') {
@@ -560,13 +573,12 @@ try {
   }
   const password = process.env.DEMO_PASSWORD || `Demo-${randomBytes(6).toString('base64url')}`
   const accounts = []
-  for (const name of people) accounts.push(await createAccount(stack, name, password))
-  const names = accounts.map((account) => `(${text(account.id)}::uuid, ${text(account.name)})`).join(', ')
+  for (const name of people) {
+    const account = await createAccount(stack, name, password)
+    accounts.push({ ...account, ref: `${text(account.id)}::uuid` })
+  }
   psql(`begin;
-${helpers}
-insert into public.profiles (id, display_name) values ${names}
-on conflict (id) do update set display_name = excluded.display_name;
-${story(accounts)}
+${demoSql(accounts)}
 commit;`)
   const summary = [
     `Local demo accounts (${stack.url}). Password for all: ${password}`,
@@ -575,7 +587,13 @@ commit;`)
   await mkdir(dirname(join(root, accountsFile)), { recursive: true })
   await writeFile(join(root, accountsFile), `${summary}\n`, { mode: 0o600 })
   console.log(`${summary}\nSaved to ${accountsFile} (not tracked by git). Sign in as ${accounts[0].email}.`)
-} catch (error) {
-  console.error(error.message)
-  process.exitCode = 1
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await seedLocal()
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
 }

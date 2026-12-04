@@ -592,7 +592,7 @@ Repeatability: E0 rebuilds the whole schema from the migrations on every run, an
 
 **Project.**
 - `.env.local` points to project ref **`ozbrlldzchfxqohjrayg`** [O]; only the URL host was read.
-- [Unknown] Whether the Pages Actions variables use the same ref. Please confirm in the repository settings.
+- The deployed site's bundle uses the same ref (checked 2026-12-03). The steps for this inspection and the upgrade are in [deploy.md](../deploy.md).
 
 **Command** (the CLI form the team already uses, from `supabase/README.md` [O]):
 

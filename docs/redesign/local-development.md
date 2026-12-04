@@ -50,7 +50,7 @@ It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.ex
 | Creek Keepers | Together only: a weekly total and two challenges, one nearly reached |
 | Savings Circle | Measuring: values rising and falling, personal goals, and an archived goal; Avery is a member |
 
-Dates are relative to the day you seed, so seed again for "today" states. Seeding refuses to run twice; reset first (this erases local data).
+To put the same groups on the hosted project, see [deploy.md](deploy.md). Dates are relative to the day you seed, so seed again for "today" states. Seeding refuses to run twice; reset first (this erases local data).
 
 ## Tests
 
