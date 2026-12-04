@@ -11,6 +11,8 @@ begin
   assert not has_function_privilege(current_user, 'public.get_group_prayer_requests(uuid,timestamptz,uuid)', 'execute');
   assert not has_function_privilege(current_user, 'public.post_group_prayer_request(uuid,uuid,text)', 'execute');
   assert not has_function_privilege(current_user, 'public.set_group_prayer_response(uuid,boolean)', 'execute');
+  assert not has_function_privilege(current_user, 'public.post_group_prayer_update(uuid,uuid,text)', 'execute');
+  assert not has_function_privilege(current_user, 'public.set_group_prayer_answered(uuid,boolean)', 'execute');
 end;
 $$;
 reset role;
@@ -24,7 +26,10 @@ declare
   prayer_group constant uuid := 'dd000017-0000-4000-8000-000000000010';
   other_group constant uuid := 'dd000017-0000-4000-8000-000000000011';
   prayer_id constant uuid := 'dd000017-0000-4000-8000-000000000020';
+  update_id constant uuid := 'dd000017-0000-4000-8000-000000000021';
   posted jsonb;
+  posted_update jsonb;
+  answered jsonb;
   invitation text;
   membership_date timestamptz;
   oldest record;
@@ -33,6 +38,8 @@ begin
   assert not has_table_privilege(current_user, 'public.group_prayer_requests', 'insert');
   assert not has_table_privilege(current_user, 'public.group_prayer_responses', 'select');
   assert not has_table_privilege(current_user, 'public.group_prayer_responses', 'insert');
+  assert not has_table_privilege(current_user, 'public.group_prayer_updates', 'select');
+  assert not has_table_privilege(current_user, 'public.group_prayer_updates', 'insert');
 
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   perform public.create_group('Prayer group', prayer_group);
@@ -58,6 +65,7 @@ begin
   assert posted->>'body' = 'Pray for my interview.';
   assert posted->>'author_name' = 'Group member';
   assert posted @> '{"prayer_count":0,"prayed":false}';
+  assert posted @> '{"mine":true,"answered_at":null,"updates":[]}';
   assert posted = public.post_group_prayer_request(prayer_group, prayer_id, 'Pray for my interview.');
   assert (select count(*) from public.get_group_prayer_requests(prayer_group)) = 1;
   begin
@@ -68,6 +76,20 @@ begin
   assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":1,"prayed":true}';
   assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":1,"prayed":true}',
     'repeating a prayer response cannot count twice';
+  posted_update := public.post_group_prayer_update(prayer_id, update_id, '  The interview went well. ');
+  assert posted_update->>'body' = 'The interview went well.';
+  assert posted_update = public.post_group_prayer_update(prayer_id, update_id, 'The interview went well.'),
+    'the same update is returned when a response needs to be retried';
+  begin
+    perform public.post_group_prayer_update(prayer_id, update_id, 'An edited update');
+    assert false, 'a reused ID cannot replace an update';
+  exception when sqlstate 'PT409' then null;
+  end;
+  answered := public.set_group_prayer_answered(prayer_id, true);
+  assert answered->>'answered_at' is not null;
+  assert answered = public.set_group_prayer_answered(prayer_id, true), 'retry preserves the original answered date';
+  assert public.set_group_prayer_answered(prayer_id, false) = '{"answered_at":null}';
+  perform public.set_group_prayer_answered(prayer_id, true);
 
   perform set_config('request.jwt.claim.sub', outsider_id::text, true);
   begin
@@ -89,8 +111,20 @@ begin
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   assert (select count(*) from public.get_group_prayer_requests(prayer_group)) = 1;
   assert exists (
-    select 1 from public.get_group_prayer_requests(prayer_group) r where r.id = prayer_id and r.prayer_count = 1 and not r.prayed
-  ), 'another member sees the count and their own response state';
+    select 1 from public.get_group_prayer_requests(prayer_group) r
+    where r.id = prayer_id and r.prayer_count = 1 and not r.prayed and not r.mine
+      and r.answered_at is not null and r.updates = jsonb_build_array(posted_update)
+  ), 'another member sees the update, status, count and their own response state';
+  begin
+    perform public.post_group_prayer_update(prayer_id, gen_random_uuid(), 'An owner update');
+    assert false, 'a group owner cannot add updates to another member request';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.set_group_prayer_answered(prayer_id, false);
+    assert false, 'a group owner cannot change another member request status';
+  exception when insufficient_privilege then null;
+  end;
   assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":2,"prayed":true}';
   assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}';
   assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}',
@@ -107,6 +141,16 @@ begin
     where r.member_id = member_account;
   assert public.remove_group_member(prayer_group, member_account, membership_date);
   perform set_config('request.jwt.claim.sub', member_account::text, true);
+  begin
+    perform public.post_group_prayer_update(prayer_id, update_id, 'The interview went well.');
+    assert false, 'a removed author cannot replay an update';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.set_group_prayer_answered(prayer_id, false);
+    assert false, 'a removed author cannot reopen the request';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.get_group_prayer_requests(prayer_group);
     assert false, 'a removed member cannot read the board';

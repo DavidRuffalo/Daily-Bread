@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import VolunteerActivism from '@mui/icons-material/VolunteerActivism'
-import VolunteerActivismOutlined from '@mui/icons-material/VolunteerActivismOutlined'
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import AccordionSummary from '@mui/material/AccordionSummary'
@@ -13,14 +11,14 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useDraft } from '../hooks/useDraft'
 import { api } from '../lib/api'
+import type { Result } from '../lib/api/client'
+import { prayerBodyLimit } from '../lib/api/community'
 import type { PrayerRequest } from '../lib/api/community'
 import { needsNewRequestId } from '../lib/api/errors'
-import { formatDateTime } from '../lib/page/format'
-import ContentCard from './layout/ContentCard'
+import PrayerRequestCard from './PrayerRequestCard'
 
 type Props = { groupId: string; groupName: string; timeZone: string }
 const pageSize = 20
-const bodyLimit = 2000
 
 export default function PrayerBoard(props: Props) {
   return (
@@ -43,10 +41,9 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   const [posting, setPosting] = useState(false)
   const [postError, setPostError] = useState('')
   const [notice, setNotice] = useState('')
-  const [respondingTo, setRespondingTo] = useState<string | null>(null)
-  const [responseError, setResponseError] = useState<string | null>(null)
+  const [changingRequest, setChangingRequest] = useState(false)
   const draft = useDraft(null, 'prayer-request')
-  const busy = loading || posting || respondingTo !== null
+  const busy = loading || posting || changingRequest
 
   const load = useCallback((before: PrayerRequest | null = null, signal?: AbortSignal) => {
     return api.getGroupPrayerRequests({
@@ -86,7 +83,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   async function post(event: FormEvent) {
     event.preventDefault()
     const body = draft.current().text.trim()
-    if (busy || !body || body.length > bodyLimit) return
+    if (busy || !body || body.length > prayerBodyLimit) return
     setPosting(true)
     setPostError('')
     setNotice('')
@@ -110,21 +107,20 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
     setPosting(false)
   }
 
-  async function togglePrayer(request: PrayerRequest) {
+  async function changeRequest<T>(id: string, operation: () => Promise<Result<T>>,
+    patch: (request: PrayerRequest, result: T) => Partial<PrayerRequest>) {
     if (busy) return
-    setRespondingTo(request.id)
-    setResponseError(null)
-    const result = await api.setGroupPrayerResponse({ target_request_id: request.id, active: !request.prayed })
+    setChangingRequest(true)
+    const result = await operation()
     if (result.ok) {
-      setRequests(previous => previous?.map(item => item.id === request.id ? { ...item, ...result.data } : item) ?? null)
+      setRequests(previous => previous?.map(item => item.id === id ? { ...item, ...patch(item, result.data) } : item) ?? null)
     } else if (result.error.kind === 'forbidden' || result.error.kind === 'signed_out') {
       setRequests(null)
       setNext(null)
       setLoadError(result.error.message)
-    } else {
-      setResponseError(request.id)
     }
-    setRespondingTo(null)
+    setChangingRequest(false)
+    return result
   }
 
   return (
@@ -141,7 +137,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
                 setNotice('')
               }}
               slotProps={{
-                htmlInput: { maxLength: bodyLimit, readOnly: posting },
+                htmlInput: { maxLength: prayerBodyLimit, readOnly: posting },
                 formHelperText: { sx: { overflowWrap: 'anywhere' } },
               }}
               multiline
@@ -161,28 +157,8 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
             <Stack component="ul" aria-label="Prayer requests" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {requests.map(request => (
                 <li key={request.id}>
-                  <ContentCard tint="sprout.soft">
-                    <Typography variant="subtitle2" sx={{ overflowWrap: 'anywhere' }}>{request.author_name}</Typography>
-                    <Typography component="time" dateTime={request.created_at} variant="body2" color="text.secondary">
-                      {formatDateTime(request.created_at, timeZone)}
-                    </Typography>
-                    <Typography sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{request.body}</Typography>
-                    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
-                      <Button aria-disabled={busy} aria-pressed={request.prayed} onClick={() => void togglePrayer(request)}
-                        startIcon={request.prayed ? <VolunteerActivism /> : <VolunteerActivismOutlined />}
-                        color={request.prayed ? 'secondary' : 'inherit'} sx={{ minHeight: 44 }}>
-                        I prayed
-                      </Button>
-                      <Typography variant="body2" color="text.secondary" role="status">
-                        {request.prayer_count} {request.prayer_count === 1 ? 'prayer' : 'prayers'}
-                      </Typography>
-                    </Stack>
-                    {responseError === request.id && (
-                      <Typography color="error" variant="body2" role="alert">
-                        Could not confirm your response. Try again.
-                      </Typography>
-                    )}
-                  </ContentCard>
+                  <PrayerRequestCard request={request} timeZone={timeZone} busy={busy}
+                    save={(operation, patch) => changeRequest(request.id, operation, patch)} />
                 </li>
               ))}
             </Stack>

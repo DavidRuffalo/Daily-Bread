@@ -6,7 +6,8 @@ create table public.group_prayer_requests (
   author_id uuid not null references auth.users (id) on delete cascade,
   author_name text not null,
   body text not null check (body = private.trim_name(body) and char_length(body) between 1 and 2000),
-  created_at timestamptz not null default clock_timestamp()
+  created_at timestamptz not null default clock_timestamp(),
+  answered_at timestamptz
 );
 
 create index group_prayer_requests_by_group
@@ -24,6 +25,17 @@ create table public.group_prayer_responses (
 alter table public.group_prayer_responses enable row level security;
 revoke all on table public.group_prayer_responses from public, anon, authenticated;
 
+create table public.group_prayer_updates (
+  id uuid primary key,
+  request_id uuid not null references public.group_prayer_requests (id) on delete cascade,
+  body text not null check (body = private.trim_name(body) and char_length(body) between 1 and 2000),
+  created_at timestamptz not null default clock_timestamp()
+);
+
+create index group_prayer_updates_by_request on public.group_prayer_updates (request_id, created_at, id);
+alter table public.group_prayer_updates enable row level security;
+revoke all on table public.group_prayer_updates from public, anon, authenticated;
+
 create function private.prayer_response_summary(target_request_id uuid, viewer uuid)
 returns table (prayer_count bigint, prayed boolean)
 language sql stable set search_path = ''
@@ -35,10 +47,46 @@ $$;
 
 revoke all on function private.prayer_response_summary(uuid,uuid) from public, anon, authenticated;
 
+create function private.prayer_request_details(target_request_id uuid, viewer uuid)
+returns table (prayer_count bigint, prayed boolean, mine boolean, answered_at timestamptz, updates jsonb)
+language sql stable set search_path = ''
+as $$
+  select summary.prayer_count, summary.prayed, p.author_id = viewer, p.answered_at,
+    coalesce((
+      select jsonb_agg(jsonb_build_object('id', u.id, 'body', u.body, 'created_at', u.created_at) order by u.created_at, u.id)
+      from public.group_prayer_updates u where u.request_id = p.id
+    ), '[]'::jsonb)
+  from public.group_prayer_requests p
+  cross join lateral private.prayer_response_summary(p.id, viewer) summary
+  where p.id = target_request_id;
+$$;
+
+create function private.lock_own_prayer_request(target_request_id uuid)
+returns void
+language plpgsql set search_path = ''
+as $$
+begin
+  perform 1
+  from public.group_prayer_requests p
+  join public.group_members m on m.group_id = p.group_id and m.user_id = p.author_id
+  where p.id = target_request_id and p.author_id = (select auth.uid())
+  for no key update of p for key share of m;
+  if not found then
+    raise exception 'Only the author can change this prayer request while a member of its group.' using errcode = '42501';
+  end if;
+end;
+$$;
+
+revoke all on function private.prayer_request_details(uuid,uuid) from public, anon, authenticated;
+revoke all on function private.lock_own_prayer_request(uuid) from public, anon, authenticated;
+
 create function public.get_group_prayer_requests(
   target_group_id uuid, before_created_at timestamptz default null, before_id uuid default null
 )
-returns table (id uuid, author_name text, body text, created_at timestamptz, prayer_count bigint, prayed boolean)
+returns table (
+  id uuid, author_name text, body text, created_at timestamptz,
+  prayer_count bigint, prayed boolean, mine boolean, answered_at timestamptz, updates jsonb
+)
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
@@ -53,9 +101,9 @@ begin
   end if;
 
   return query
-    select p.id, p.author_name, p.body, p.created_at, summary.prayer_count, summary.prayed
+    select p.id, p.author_name, p.body, p.created_at, details.*
     from public.group_prayer_requests p
-    cross join lateral private.prayer_response_summary(p.id, (select auth.uid())) summary
+    cross join lateral private.prayer_request_details(p.id, (select auth.uid())) details
     where p.group_id = target_group_id
       and (before_id is null or (p.created_at, p.id) < (before_created_at, before_id))
     order by p.created_at desc, p.id desc
@@ -101,7 +149,57 @@ begin
 
   return jsonb_build_object(
     'id', posted.id, 'author_name', posted.author_name, 'body', posted.body, 'created_at', posted.created_at
-  ) || (select to_jsonb(summary) from private.prayer_response_summary(posted.id, viewer) summary);
+  ) || (select to_jsonb(details) from private.prayer_request_details(posted.id, viewer) details);
+end;
+$$;
+
+create function public.post_group_prayer_update(target_request_id uuid, update_id uuid, update_body text)
+returns jsonb
+language plpgsql security definer set search_path = '' set timezone = 'UTC'
+as $$
+declare
+  clean_body text := private.trim_name(update_body);
+  posted public.group_prayer_updates;
+begin
+  perform private.lock_own_prayer_request(target_request_id);
+  if update_id is null then
+    raise exception 'An update needs an ID.' using errcode = '22023', detail = 'invalid_request';
+  end if;
+  if clean_body is null or char_length(clean_body) not between 1 and 2000 then
+    raise exception 'Write between 1 and 2,000 characters.' using errcode = '22023', detail = 'invalid_body';
+  end if;
+
+  insert into public.group_prayer_updates (id, request_id, body)
+    values (update_id, target_request_id, clean_body)
+    on conflict (id) do nothing
+    returning * into posted;
+  if not found then
+    select u.* into posted from public.group_prayer_updates u
+    where u.id = update_id and u.request_id = target_request_id and u.body = clean_body;
+    if not found then
+      raise exception 'This prayer update ID was already used.' using errcode = 'PT409', detail = 'request_reused';
+    end if;
+  end if;
+  return jsonb_build_object('id', posted.id, 'body', posted.body, 'created_at', posted.created_at);
+end;
+$$;
+
+create function public.set_group_prayer_answered(target_request_id uuid, answered boolean)
+returns jsonb
+language plpgsql security definer set search_path = '' set timezone = 'UTC'
+as $$
+declare
+  answered_at timestamptz;
+begin
+  perform private.lock_own_prayer_request(target_request_id);
+  if answered is null then
+    raise exception 'Specify whether the prayer was answered.' using errcode = '22023', detail = 'invalid_request';
+  end if;
+  update public.group_prayer_requests p
+    set answered_at = case when answered then coalesce(p.answered_at, clock_timestamp()) end
+    where p.id = target_request_id
+    returning p.answered_at into answered_at;
+  return jsonb_build_object('answered_at', answered_at);
 end;
 $$;
 
@@ -141,8 +239,12 @@ $$;
 revoke all on function public.get_group_prayer_requests(uuid,timestamptz,uuid) from public, anon, authenticated;
 revoke all on function public.post_group_prayer_request(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.set_group_prayer_response(uuid,boolean) from public, anon, authenticated;
+revoke all on function public.post_group_prayer_update(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.set_group_prayer_answered(uuid,boolean) from public, anon, authenticated;
 grant execute on function public.get_group_prayer_requests(uuid,timestamptz,uuid) to authenticated;
 grant execute on function public.post_group_prayer_request(uuid,uuid,text) to authenticated;
 grant execute on function public.set_group_prayer_response(uuid,boolean) to authenticated;
+grant execute on function public.post_group_prayer_update(uuid,uuid,text) to authenticated;
+grant execute on function public.set_group_prayer_answered(uuid,boolean) to authenticated;
 
 commit;
