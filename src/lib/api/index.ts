@@ -3,4 +3,7 @@
 import { supabase } from '../supabase.ts'
 import { createApi } from './create.ts'
 
-export const api = createApi((name, args) => supabase.rpc(name, args))
+export const api = createApi((name, args, signal) => {
+  const query = supabase.rpc(name, args)
+  return signal ? query.abortSignal(signal) : query
+})

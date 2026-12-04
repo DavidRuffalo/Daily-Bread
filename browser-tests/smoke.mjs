@@ -78,6 +78,9 @@ function answer(state, name, args) {
     case 'get_group_page': return state.page?.group.id === args.group_id ? state.page : refused(403, '42501', null)
     case 'get_community_feed': return state.feed
     case 'get_check_in_history': return state.history
+    case 'list_group_members_for_owner': return [
+      { display_name: 'Group owner', role: 'owner', is_you: true, member_id: userId, joined_at: null },
+    ]
     case 'list_group_members': return [
       { display_name: 'Group owner', role: 'owner', is_you: false },
       { display_name: null, role: 'member', is_you: true },
@@ -192,6 +195,63 @@ async function signIn(page) {
   await enter(email, account.email)
   await enter(page.getByLabel('Password'), 'fixture-password')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await page.waitForURL((url) => url.pathname !== base + 'sign-in', { timeout: 60000 })
+}
+
+async function todayRoutine() {
+  const day = '2026-12-03'
+  const habits = new Set()
+  let joined = false
+  const routine = () => ({
+    day, time_zone: 'America/Chicago',
+    server_now: day + 'T18:00:00Z', next_day_at: '2026-12-04T06:00:00Z', checked_in_today: true,
+    days: Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(day)
+      date.setUTCDate(date.getUTCDate() - 6 + i)
+      return { day: date.toISOString().slice(0, 10), habits: i === 6 ? [...habits] : [] }
+    }),
+  })
+  const challenge = () => ({ joined_on: joined ? day : null, completed_days: Number(joined && habits.has('read')) })
+  const state = world({ handlers: {
+    get_today_routine: routine,
+    set_today_habit: ({ expected_day, habit_key, is_completed }) => {
+      assert.equal(expected_day, day)
+      if (is_completed) habits.add(habit_key)
+      else habits.delete(habit_key)
+      return routine()
+    },
+    get_scripture_challenge: challenge,
+    set_scripture_challenge: ({ expected_day, joined: requested }) => {
+      assert.equal(expected_day, day)
+      joined = requested
+      return challenge()
+    },
+  } })
+
+  await using(state, { viewport: { width: 360, height: 740 } }, async (page) => {
+    await page.goto(app)
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).click()
+    await page.getByText('0 of 3 complete', { exact: true }).waitFor()
+    assert.equal(page.url(), app + 'today')
+    const history = page.getByRole('list', { name: 'Daily routine history' })
+    assert.equal(await history.getByRole('listitem').count(), 7)
+    await page.getByText('You checked in with a group today.', { exact: true }).waitFor()
+    const read = page.getByRole('checkbox', { name: 'Read the Bible' })
+    await read.click()
+    await page.getByText('1 of 3 complete', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Join challenge' }).click()
+    await page.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByText('1 of 7 reading days', { exact: true }).waitFor()
+    assert.equal(await read.isChecked(), true)
+    await read.click()
+    await page.getByText('0 of 7 reading days', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Leave challenge' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Leave challenge' }).click()
+    await page.getByRole('button', { name: 'Join challenge' }).waitFor()
+  })
+  console.log('Passed mobile Today navigation, habit persistence and undo, and Scripture challenge enrollment.')
 }
 
 async function signInAndAccountFlows() {
@@ -451,6 +511,28 @@ async function guidedCheckIn() {
 }
 
 async function community() {
+  const pinned = groupWorld(1, 'reactor')
+  const thread = structuredClone(pinned.feed.items[0])
+  const newest = { ...thread, id: 'ee000000-0000-4000-8000-000000005099',
+    body: 'A newer conversation', created_at: new Date(Date.parse(thread.created_at) + 60000).toISOString(), replies: [] }
+  const cursor = { id: newest.id, created_at: newest.created_at }
+  pinned.page.pin = { post: thread, local_date: pinned.page.today, expires_at: pinned.page.check_in.period.closes_at }
+  pinned.handlers.get_community_feed = ({ before_id }) => before_id === cursor.id
+    ? { items: [thread], next_cursor: null }
+    : { items: [newest], next_cursor: cursor }
+  await using(pinned, {}, async (page) => {
+    await openGroup(page, pinned)
+    const discussion = page.getByRole('region', { name: 'Today’s discussion' })
+    await discussion.getByText(thread.replies[0].body, { exact: true }).waitFor()
+    const reply = { ...thread.replies[0], id: 'ee000000-0000-4000-8000-000000005098', body: 'A reply since the last visit.' }
+    thread.replies.push(reply)
+    const newCount = ++thread.reactions.encourage.count
+    await page.getByRole('region', { name: 'Community', exact: true }).getByRole('button', { name: 'Refresh' }).click()
+    await discussion.getByText(reply.body, { exact: true }).waitFor()
+    assert.equal(await discussion.getByRole('button', { name: /^Encourage/ }).first().getAttribute('aria-label'), `Encourage, ${newCount}`)
+  })
+  console.log('Passed refreshing replies and encouragement on a pinned discussion beyond the first page.')
+
   const state = groupWorld(1, 'reactor')
   let posts = 0
   state.handlers.create_post = (args) => {
@@ -664,6 +746,7 @@ try {
   origin = 'http://127.0.0.1:' + server.httpServer.address().port
   app = origin + base
   browser = await chromium.launch({ executablePath: process.env.DAILY_BREAD_TEST_BROWSER_PATH || undefined })
+  await todayRoutine()
   await signInAndAccountFlows()
   await composition()
   await quickCheckIn()

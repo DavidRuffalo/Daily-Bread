@@ -50,6 +50,8 @@ export const errorMessages: Record<string, string> = {
   personal_goals_disabled: 'This group does not allow new personal goals.',
   prompt_changed: 'The goal question changed. Review it and submit again.',
   question_changed: 'The check-in question changed. Review it and submit again.',
+  routine_day_changed: 'A new day started. Review your routine before saving.',
+  group_membership_changed: 'This membership changed. Review the member list before trying again.',
   request_reused: 'This could not be saved as sent. Submit it again.',
   response_not_accepted: 'This goal does not take a written response.',
   response_required: 'Answer the goal question to record this.',
@@ -124,7 +126,7 @@ export function toAppError(error: unknown, status?: number): AppError {
     { code?: unknown; details?: unknown; hint?: unknown }
   const code = typeof source.code === 'string' ? source.code : ''
   const kind = classify(code, status)
-  let key: string | null = null
+  let key: string | null = code === 'PGRST202' || code === '42883' ? 'rpc_unavailable' : null
   let fields: FieldError[] = []
   if (kind === 'invalid' || kind === 'conflict') {
     // Creation sends the field list as the detail; edits send it as the hint.

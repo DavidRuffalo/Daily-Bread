@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
 import Stack from '@mui/material/Stack'
@@ -6,8 +6,8 @@ import Button from '@mui/material/Button'
 import AppLayout from './components/layout/AppLayout'
 import CenteredLayout from './components/layout/CenteredLayout'
 import RedirectToSignIn from './components/routing/RedirectToSignIn'
+import PageLoadBoundary from './components/routing/PageLoadBoundary'
 import GroupsProvider from './components/GroupsProvider'
-import PendingInvite from './components/PendingInvite'
 import { returnPath } from './lib/returnPath'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
@@ -15,19 +15,21 @@ import ForgotPasswordForm from './components/ForgotPasswordForm'
 import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
 import GroupsDashboard from './components/GroupsDashboard'
-import AccountPage from './pages/AccountPage'
-import ArchivedGoalsPage from './pages/ArchivedGoalsPage'
-import CheckInHistoryPage from './pages/CheckInHistoryPage'
-import CreateGroupPage from './pages/CreateGroupPage'
-import GoalEditorPage from './pages/GoalEditorPage'
-import ManageGroupPage from './pages/ManageGroupPage'
-import GoalDetailPage from './pages/GoalDetailPage'
-import GroupPage from './pages/GroupPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
 import { inviteFromHash, pendingInviteKey, readPendingInvite, withoutInviteHash } from './lib/groupInvite'
 import { supabase } from './lib/supabase'
 
+const PendingInvite = lazy(() => import('./components/PendingInvite'))
+const AccountPage = lazy(() => import('./pages/AccountPage'))
+const ArchivedGoalsPage = lazy(() => import('./pages/ArchivedGoalsPage'))
+const CheckInHistoryPage = lazy(() => import('./pages/CheckInHistoryPage'))
+const CreateGroupPage = lazy(() => import('./pages/CreateGroupPage'))
+const GoalEditorPage = lazy(() => import('./pages/GoalEditorPage'))
+const ManageGroupPage = lazy(() => import('./pages/ManageGroupPage'))
+const GoalDetailPage = lazy(() => import('./pages/GoalDetailPage'))
+const GroupPage = lazy(() => import('./pages/GroupPage'))
+const TodayPage = lazy(() => import('./pages/TodayPage'))
 
 export default function App() {
   const { pathname } = useLocation()
@@ -163,6 +165,7 @@ function AppContent() {
         <Route path="/groups/:groupId/manage" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId/goals/new" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId/goals/:goalId/edit" element={<RedirectToSignIn />} />
+        <Route path="/today" element={<RedirectToSignIn />} />
         <Route path="/account" element={<RedirectToSignIn />} />
         <Route path="*" element={<CenteredLayout><NotFoundPage signedIn={false} /></CenteredLayout>} />
       </Routes>
@@ -187,34 +190,39 @@ function AppContent() {
   const userId = session.user.id
   return (
     <GroupsProvider key={userId} userId={userId}>
-    <AppLayout email={session.user.email} onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
-      {inviteToken !== null ? (
-        <PendingInvite
-          key={`${userId}-${inviteToken}`}
-          token={inviteToken}
-          onDismiss={dismissInvite}
-          onJoined={(groupId) => {
-            setInviteToken(null)
-            navigate(`/groups/${groupId}`)
-          }}
-        />
-      ) : (
-        <Routes>
-          <Route path="/" element={<GroupsDashboard key={userId} />} />
-          <Route path="/groups/new" element={<CreateGroupPage userId={userId} />} />
-          <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
-          <Route path="/groups/:groupId/manage" element={<ManageGroupPage />} />
-          <Route path="/groups/:groupId/goals/new" element={<GoalEditorPage userId={userId} />} />
-          <Route path="/groups/:groupId/goals/:goalId/edit" element={<GoalEditorPage userId={userId} />} />
-          <Route path="/groups/:groupId/history" element={<CheckInHistoryPage userId={userId} />} />
-          <Route path="/groups/:groupId/goals/archive" element={<ArchivedGoalsPage userId={userId} />} />
-          <Route path="/groups/:groupId/goals/:goalId" element={<GoalDetailPage userId={userId} />} />
-          <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
+      <AppLayout email={session.user.email} onSignOut={handleLogout} signingOut={signingOut} logoutError={logoutError}>
+        <PageLoadBoundary key={inviteToken ?? location.pathname}>
+          <Suspense fallback={<p role="status">Loading page...</p>}>
+            {inviteToken !== null ? (
+              <PendingInvite
+                key={`${userId}-${inviteToken}`}
+                token={inviteToken}
+                onDismiss={dismissInvite}
+                onJoined={(groupId) => {
+                  setInviteToken(null)
+                  navigate(`/groups/${groupId}`)
+                }}
+              />
+            ) : (
+              <Routes>
+                <Route path="/" element={<GroupsDashboard key={userId} />} />
+                <Route path="/groups/new" element={<CreateGroupPage userId={userId} />} />
+                <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
+                <Route path="/groups/:groupId/manage" element={<ManageGroupPage />} />
+                <Route path="/groups/:groupId/goals/new" element={<GoalEditorPage userId={userId} />} />
+                <Route path="/groups/:groupId/goals/:goalId/edit" element={<GoalEditorPage userId={userId} />} />
+                <Route path="/groups/:groupId/history" element={<CheckInHistoryPage userId={userId} />} />
+                <Route path="/groups/:groupId/goals/archive" element={<ArchivedGoalsPage userId={userId} />} />
+                <Route path="/groups/:groupId/goals/:goalId" element={<GoalDetailPage userId={userId} />} />
+                <Route path="/today" element={<TodayPage key={userId} />} />
+                <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
 
-          <Route path="*" element={<NotFoundPage signedIn />} />
-        </Routes>
-      )}
-    </AppLayout>
+                <Route path="*" element={<NotFoundPage signedIn />} />
+              </Routes>
+            )}
+          </Suspense>
+        </PageLoadBoundary>
+      </AppLayout>
     </GroupsProvider>
   )
 }

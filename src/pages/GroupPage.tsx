@@ -15,7 +15,6 @@ import { useGroupActions } from '../hooks/useGroupActions.ts'
 import { useShareBox } from '../hooks/useShareBox.ts'
 import { useGroupPage } from '../hooks/useGroupPage.ts'
 import { usePeriodRefresh } from '../hooks/usePeriodRefresh.ts'
-import { findThread } from '../lib/page/feed.ts'
 import { uuidPattern } from '../lib/page/ids.ts'
 
 export default function GroupPage({ userId }: { userId: string }) {
@@ -30,7 +29,7 @@ const answerCheckIn = () => goTo(checkInId)
 function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
   const { reload: reloadGroups } = useGroups()
   const group = useGroupPage(groupId)
-  const feed = useCommunityFeed(groupId)
+  const feed = useCommunityFeed(groupId, group.page?.pin?.post.id)
   const [highlight, setHighlight] = useState<string | null>(null)
   // A group just created opens on its invitation.
   const location = useLocation()
@@ -56,7 +55,7 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
   const focusComposer = arrival?.compose === true
 
   const { refresh: refreshPage } = group
-  const { refresh: refreshFeed, reach } = feed
+  const { refresh: refreshFeed } = feed
   const reloadAll = useCallback(() => {
     void refreshPage()
     void refreshFeed()
@@ -66,13 +65,6 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
   const goalActions = useGoalWrites({
     userId, groupId, group, onChanged: feedChanged, share: shareBox.offer, answerCheckIn,
   })
-
-  // Today's discussion may be older than the newest page; fetch its replies.
-  const pinnedPost = group.page?.pin?.post.id
-  const needsPinned = !!pinnedPost && feed.status === 'ready' && !findThread(feed.items, pinnedPost)
-  useEffect(() => {
-    if (needsPinned) void reach(pinnedPost)
-  }, [needsPinned, pinnedPost, reach])
 
   useEffect(() => {
     if (group.status === 'missing') reloadGroups()
@@ -103,7 +95,7 @@ function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
             }} />
         </Stack>
       </GoalActionsContext.Provider>
-      <GroupSettingsDialog page={shown} open={dialogOpen} onClose={() => setDialogOpen(false)}
+      <GroupSettingsDialog onMembershipChange={() => { reloadAll(); reloadGroups() }} page={shown} open={dialogOpen} onClose={() => setDialogOpen(false)}
         notice={welcome ? `${shown.group.name} is ready. Invite people to join you.${
           welcome.zoneFallback ? ' Your time zone was not recognized, so dates follow America/Chicago.' : ''}` : null} />
     </ActionsContext.Provider>

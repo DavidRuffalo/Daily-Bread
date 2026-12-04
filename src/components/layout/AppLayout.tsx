@@ -73,6 +73,7 @@ export default function AppLayout({ children, email, onSignOut, signingOut, logo
 function usePageTitle(): string {
   const { pathname } = useLocation()
   if (pathname === '/') return 'My groups'
+  if (pathname === '/today') return 'Today'
   if (pathname === '/account') return 'Account'
   if (pathname === '/groups/new') return 'Create a group'
   if (matchPath('/groups/:groupId', pathname)) return 'Group'

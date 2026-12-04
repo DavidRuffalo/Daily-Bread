@@ -4,6 +4,10 @@ A walkthrough of the redesign, sized for the 5–8 minute recording. The steps u
 
 ## Before recording
 
+Run `npm run demo` from the repository root for a quick preview with seeded data and simulated sign-in. Open [Avery's owner view](http://127.0.0.1:5191/Daily-Bread/today) and [Blake's member view](http://127.0.0.1:5192/Daily-Bread/today). Both views share an in-memory copy of the database. To try an invitation as Blake, open the generated link on port `5192`. Restart the process to restore the seed.
+
+For a rehearsal with real local Supabase Auth, use the steps below.
+
 Seed on the day you record, so "today" is right. Resetting erases all local data.
 
 ```sh

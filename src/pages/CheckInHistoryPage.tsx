@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import HistoryCalendar from '../components/checkin/HistoryCalendar'
 import { GroupError, GroupLoading, GroupMissing } from '../components/GroupUnavailable'
 import ContentCard from '../components/layout/ContentCard'
+import CheckInEntries from '../components/CheckInEntries'
 import PageHeading from '../components/layout/PageHeading'
 import { useCheckInHistory } from '../hooks/useCheckInHistory.ts'
 import { formatDate } from '../lib/page/format.ts'
@@ -46,6 +47,7 @@ function History({ groupId }: { groupId: string }) {
                 { month: 'long', day: 'numeric' })}.`}
           </Typography>
           <HistoryCalendar history={history} zone={page.time_zone} />
+          <CheckInEntries groupId={groupId} zone={page.time_zone} />
           {state.error && <Alert severity="error">{state.error}</Alert>}
           {earlier && (
             <Button onClick={loadEarlier} disabled={state.loadingEarlier} sx={{ alignSelf: 'flex-start', minHeight: 44 }}>

@@ -141,7 +141,7 @@ assert.deepEqual(fieldCodes.filter((code) => !fieldMessages[code]), [], 'field c
 const redesign = (await db.query(publicFunctions)).rows
   .map((row) => row.proname).filter((name) => !legacy.has(name)).sort()
 const signatures = new Map((await db.query(`
-  select p.proname, p.proargnames as names,
+  select p.proname, p.proretset, p.proargnames as names,
     array(select format_type(t.oid, null) from unnest(p.proargtypes::oid[]) with ordinality as a(oid, i)
       join pg_type t on t.oid = a.oid order by a.i) as types
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -164,7 +164,11 @@ async function transport(name, args) {
   await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [caller])
   await db.exec('set role authenticated')
   try {
-    return { data: await value(`select public.${name}(${list.join(', ')}) as r`, params), error: null, status: 200 }
+    const invoke = `public.${name}(${list.join(', ')})`
+    const data = signatures.get(name).proretset
+      ? (await db.query(`select * from ${invoke}`, params)).rows
+      : await value(`select ${invoke} as r`, params)
+    return { data, error: null, status: 200 }
   } catch (error) {
     const status = { 42501: 403, PT409: 409, 22023: 400 }[error.code] ?? 400
     return { data: null, status, error: { code: error.code, details: error.detail, hint: error.hint } }
@@ -192,7 +196,16 @@ settings = await ok(api.updateGroupSettings({
 }))
 const page = await ok(api.getGroupPage({ group_id: group }))
 await ok(api.getMyGroupsOverview())
+const routine = await ok(api.getTodayRoutine({ time_zone_hint: 'UTC' }))
+assert.equal((await ok(api.setTodayHabit({ expected_day: routine.day, habit_key: 'read', is_completed: true }))).day, routine.day)
+assert.equal((await ok(api.getScriptureChallenge())).joined_on, null)
+assert.equal((await ok(api.setScriptureChallenge({ expected_day: routine.day, joined: true }))).completed_days, 1)
 await ok(api.checkIn({ group_id: group, request_id: randomUUID(), expected_period_date: page.check_in.period.date }))
+const roster = await ok(api.listGroupMembersForOwner({ target_group_id: group, page_offset: 0, page_limit: 21 }))
+assert.equal(roster[0].is_you, true)
+assert.equal(await ok(api.removeGroupMember({ target_group_id: group, target_member_id: outsider, expected_joined_at: new Date().toISOString() })), false)
+const entries = await ok(api.getGroupCheckInEntries({ target_group_id: group, entry_filter: 'mine', before_time: null, before_key: null, page_size: 21 }))
+assert.equal(entries[0].status, 'checked_in')
 await ok(api.getCheckInHistory({ group_id: group, from_date: page.today, to_date: page.today }))
 const post = await ok(api.createPost({ group_id: group, request_id: randomUUID(), body: 'Hello', parent_id: null }))
 await ok(api.setReaction({ post_id: post.id, kind: 'encourage', active: true }))

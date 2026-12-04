@@ -20,10 +20,11 @@ type Props = {
   open: boolean
   // Shown once, to the owner of a group just created.
   notice?: string | null
+  onMembershipChange: () => void
   onClose: () => void
 }
 
-export default function GroupSettingsDialog({ page, open, notice, onClose }: Props) {
+export default function GroupSettingsDialog({ page, open, notice, onClose, onMembershipChange }: Props) {
   const theme = useTheme()
   const small = useMediaQuery(theme.breakpoints.down('sm'))
   const { group, viewer } = page
@@ -35,7 +36,7 @@ export default function GroupSettingsDialog({ page, open, notice, onClose }: Pro
         <Stack spacing={3}>
           {notice && <Alert severity="success" role="status">{notice}</Alert>}
           {owner && <GroupInviteControls groupId={group.id} />}
-          <GroupMemberRoster groupId={group.id} />
+          <GroupMemberRoster groupId={group.id} isOwner={owner} onMembershipChange={onMembershipChange} />
           {!owner && <LeaveGroupControl groupId={group.id} name={group.name} />}
         </Stack>
       </DialogContent>

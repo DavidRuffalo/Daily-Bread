@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import HomeIcon from '@mui/icons-material/Home'
+import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined'
 import Avatar from '@mui/material/Avatar'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
@@ -72,6 +73,7 @@ function NavItems({ expanded, onNavigate }: { expanded: boolean; onNavigate?: ()
   const { groups } = useGroups()
   return (
     <List component="nav" aria-label="Main">
+      <NavItem to="/today" label="Today" icon={<TodayOutlinedIcon />} expanded={expanded} onNavigate={onNavigate} />
       <NavItem to="/" end label="My groups" icon={<HomeIcon />} expanded={expanded} onNavigate={onNavigate} />
       {groups.length > 0 && (expanded
         ? <ListSubheader sx={{ lineHeight: '36px' }}>Your groups</ListSubheader>

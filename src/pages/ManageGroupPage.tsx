@@ -182,7 +182,7 @@ function Settings({ config, refresh, replace }: {
         <Stack spacing={2}>
           <Typography component="h2" variant="h6" sx={{ fontWeight: 800 }}>Invite and members</Typography>
           <GroupInviteControls groupId={groupId} />
-          <GroupMemberRoster groupId={groupId} />
+          <GroupMemberRoster groupId={groupId} isOwner onMembershipChange={() => { refreshGroups(); void refresh() }} />
         </Stack>
       </ContentCard>
     </Stack>

@@ -5,8 +5,22 @@ import type {
   GroupPage, GroupSettingsInput, LocalDate, ValidationResult,
 } from './types.ts'
 
+import type { Entry, HistoryFilter } from '../checkInEntries.ts'
+
+export type GroupMember = {
+  display_name: string | null; role: 'owner' | 'member'; is_you: boolean
+  member_id?: string | null; joined_at?: string | null
+}
+
 export function groupsApi(call: Call) {
   return {
+    listGroupMembersForOwner: (args: { target_group_id: string; page_offset: number; page_limit: number }, signal?: AbortSignal) =>
+      call<GroupMember[]>('list_group_members_for_owner', args, signal),
+    removeGroupMember: (args: { target_group_id: string; target_member_id: string; expected_joined_at: string }) =>
+      call<boolean>('remove_group_member', args),
+    getGroupCheckInEntries: (args: {
+      target_group_id: string; entry_filter: HistoryFilter; page_size: number; before_time: string | null; before_key: string | null
+    }, signal?: AbortSignal) => call<Entry[]>('get_group_check_in_entries', args, signal),
     getMyGroupsOverview: () => call<GroupOverview[]>('get_my_groups_overview'),
     getGroupPage: (args: { group_id: string }) => call<GroupPage>('get_group_page', args),
     getGroupConfig: (args: { group_id: string }) => call<GroupConfig>('get_group_config', args),

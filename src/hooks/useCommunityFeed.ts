@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import type { AppError } from '../lib/api/errors.ts'
-import type { PostView } from '../lib/api/types.ts'
+import type { FeedCursor, PostView } from '../lib/api/types.ts'
 import {
   addPost, appendPage, findPost, findThread, mergeFirstPage, setReaction, toggled,
 } from '../lib/page/feed.ts'
@@ -13,7 +13,7 @@ type State = { feed: Feed | null; refreshing: boolean; loadingOlder: boolean; er
 
 const initial: State = { feed: null, refreshing: false, loadingOlder: false, error: null }
 
-export function useCommunityFeed(groupId: string) {
+export function useCommunityFeed(groupId: string, pinnedId?: string) {
   const [state, setState] = useState(initial)
   // Encouragement shown before the server has confirmed it.
   const [pending, setPending] = useState<Record<string, Encourage>>({})
@@ -34,13 +34,41 @@ export function useCommunityFeed(groupId: string) {
     const turn = ++sequence.current
     const result = await api.getCommunityFeed({ group_id: groupId })
     if (turn !== sequence.current) return result.ok
-    if (result.ok) {
-      change({ feed: mergeFirstPage(latest.current.feed, result.data), refreshing: false, error: null })
-    } else {
+    if (!result.ok) {
       change({ refreshing: false, error: `The community could not be loaded. ${result.error.message}` })
+      return false
     }
-    return result.ok
-  }, [groupId, change])
+    const feed = mergeFirstPage(latest.current.feed, result.data)
+    change({ feed, error: null })
+
+    // Replies do not move their parent to the first page. Re-read an older
+    // pinned thread from its nearest known cursor, even if it is cached.
+    if (pinnedId && result.data.next_cursor && !findThread(result.data.items, pinnedId)) {
+      const index = feed.items.findIndex((item) => item.id === pinnedId)
+      let cursor: FeedCursor | null = index > 0 ? feed.items[index - 1] : result.data.next_cursor
+      while (cursor) {
+        const older = await api.getCommunityFeed({
+          group_id: groupId, before_created_at: cursor.created_at, before_id: cursor.id,
+        })
+        if (turn !== sequence.current) return older.ok
+        if (!older.ok) {
+          change({ refreshing: false, error: `The pinned discussion could not be refreshed. ${older.error.message}` })
+          return false
+        }
+        const thread = findThread(older.data.items, pinnedId)
+        const fromId: string = cursor.id
+        edit((current) => {
+          if (current.cursor?.id === fromId) return appendPage(current, older.data)
+          if (!thread) return current
+          return { ...current, items: current.items.map((item) => item.id === thread.id ? thread : item) }
+        })
+        if (thread || older.data.next_cursor?.id === fromId) break
+        cursor = older.data.next_cursor
+      }
+    }
+    change({ refreshing: false })
+    return true
+  }, [groupId, pinnedId, change, edit])
 
   const refresh = useCallback(() => {
     change({ refreshing: true })
@@ -55,7 +83,8 @@ export function useCommunityFeed(groupId: string) {
       group_id: groupId, before_created_at: cursor.created_at, before_id: cursor.id,
     })
     if (result.ok && latest.current.feed) {
-      change({ feed: appendPage(latest.current.feed, result.data), loadingOlder: false, error: null })
+      const feed = latest.current.feed
+      change({ feed: feed.cursor?.id === cursor.id ? appendPage(feed, result.data) : feed, loadingOlder: false, error: null })
     } else {
       change({ loadingOlder: false, error: result.ok ? null : `Older posts could not be loaded. ${result.error.message}` })
     }
@@ -110,6 +139,6 @@ export function useCommunityFeed(groupId: string) {
     loadingOlder: state.loadingOlder,
     refreshing: state.refreshing,
     error: state.error,
-    current, refresh, loadOlder, reach, findSent, add, react,
+    current, refresh, loadOlder, findSent, add, react,
   }
 }

@@ -11,6 +11,8 @@ export type Group = {
 }
 
 export type GroupsState = {
+  pinnedGroupIds: Set<string>
+  toggleGroupPin: (groupId: string) => void
   groups: Group[]
   loading: boolean
   loadError: string

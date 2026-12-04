@@ -1,5 +1,8 @@
 import { Link } from 'react-router'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import PushPinIcon from '@mui/icons-material/PushPin'
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined'
+import IconButton from '@mui/material/IconButton'
 import HotelIcon from '@mui/icons-material/Hotel'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
 import Avatar from '@mui/material/Avatar'
@@ -21,7 +24,7 @@ import { periodNameOf } from '../lib/page/overview.ts'
 
 // A group tile on My groups: identity, role, and where the current check-in
 // period stands, as the group's own calendar has it.
-export default function GroupCard({ group }: { group: Group }) {
+export default function GroupCard({ group, pinned, onTogglePin }: { group: Group; pinned: boolean; onTogglePin: () => void }) {
   const path = `/groups/${group.id}`
   const checkIn = group.overview?.check_in
   const open = !!checkIn?.period && !checkIn.credited
@@ -42,6 +45,10 @@ export default function GroupCard({ group }: { group: Group }) {
       <CardActions sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2, sm: 3 }, pt: 0, gap: 1 }}>
         {open && <Button component={Link} to={path} state={{ checkIn: true }} variant="contained">Check in</Button>}
         <Button component={Link} to={path} variant={open ? 'text' : 'outlined'}>Open group →</Button>
+        <IconButton aria-label={'Pin ' + group.name} aria-pressed={pinned}
+          onClick={onTogglePin} sx={{ ml: 'auto', width: 44, height: 44 }} color={pinned ? 'primary' : 'default'}>
+          {pinned ? <PushPinIcon /> : <PushPinOutlinedIcon />}
+        </IconButton>
       </CardActions>
     </Card>
   )
