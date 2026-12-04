@@ -1,13 +1,11 @@
 // Maps each selected check-in widget to its component and packs the tiles.
 import type { ReactNode } from 'react'
-import Box from '@mui/material/Box'
 import type { CheckInState } from '../../lib/api/types.ts'
 import type { CheckInWidgetKey } from '../../lib/config/compatibility.ts'
-import { packTiles } from '../../lib/page/packTiles.ts'
-import ContentCard from '../layout/ContentCard.tsx'
 import HarvestTotal from './HarvestTotal.tsx'
 import ParticipationField from './ParticipationField.tsx'
 import StreakTile from './StreakTile.tsx'
+import TileGrid from './TileGrid.tsx'
 import { groupToday, personalToday } from './wording.ts'
 import { checkInWidgetInfo } from './registry.ts'
 
@@ -56,26 +54,9 @@ export function Participation({ checkIn }: { checkIn: CheckInState }) {
 
 export function WidgetGrid({ keys, checkIn }: { keys: CheckInWidgetKey[]; checkIn: CheckInState }) {
   if (!keys.length) return null
-  const tiles = keys.map((key) => ({ key, size: checkInWidgetInfo[key].size }))
-  const two = packTiles(tiles, 2)
-  const four = packTiles(tiles, 4)
   return (
-    <Box sx={{ containerType: 'inline-size', containerName: 'widgets' }}>
-      <Box sx={{
-        display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)',
-        '@container widgets (min-width: 480px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-        '@container widgets (min-width: 840px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
-      }}>
-        {keys.map((key, index) => (
-          <Box key={key} data-widget={key} sx={{
-            minWidth: 0,
-            '@container widgets (min-width: 480px)': { gridColumn: `span ${two[index].span}` },
-            '@container widgets (min-width: 840px)': { gridColumn: `span ${four[index].span}` },
-          }}>
-            <ContentCard tint={tints[key]}>{widget(key, checkIn)}</ContentCard>
-          </Box>
-        ))}
-      </Box>
-    </Box>
+    <TileGrid tiles={keys.map((key) => ({
+      key, size: checkInWidgetInfo[key].size, tint: tints[key], node: widget(key, checkIn),
+    }))} />
   )
 }

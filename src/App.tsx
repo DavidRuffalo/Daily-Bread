@@ -16,7 +16,9 @@ import ResetPasswordForm from './components/ResetPasswordForm'
 import EmailLinkNotice from './components/EmailLinkNotice'
 import GroupsDashboard from './components/GroupsDashboard'
 import AccountPage from './pages/AccountPage'
+import ArchivedGoalsPage from './pages/ArchivedGoalsPage'
 import CheckInHistoryPage from './pages/CheckInHistoryPage'
+import GoalDetailPage from './pages/GoalDetailPage'
 import GroupPage from './pages/GroupPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { readRecoveryUser, storeRecoveryUser } from './lib/passwordRecovery'
@@ -152,6 +154,8 @@ function AppContent() {
         <Route path="/" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId" element={<RedirectToSignIn />} />
         <Route path="/groups/:groupId/history" element={<RedirectToSignIn />} />
+        <Route path="/groups/:groupId/goals/archive" element={<RedirectToSignIn />} />
+        <Route path="/groups/:groupId/goals/:goalId" element={<RedirectToSignIn />} />
         <Route path="/account" element={<RedirectToSignIn />} />
         <Route path="*" element={<CenteredLayout><NotFoundPage signedIn={false} /></CenteredLayout>} />
       </Routes>
@@ -192,6 +196,8 @@ function AppContent() {
           <Route path="/" element={<GroupsDashboard key={userId} />} />
           <Route path="/groups/:groupId" element={<GroupPage userId={userId} />} />
           <Route path="/groups/:groupId/history" element={<CheckInHistoryPage userId={userId} />} />
+          <Route path="/groups/:groupId/goals/archive" element={<ArchivedGoalsPage userId={userId} />} />
+          <Route path="/groups/:groupId/goals/:goalId" element={<GoalDetailPage userId={userId} />} />
           <Route path="/account" element={<AccountPage userId={userId} email={session.user.email} />} />
 
           <Route path="*" element={<NotFoundPage signedIn />} />

@@ -40,11 +40,15 @@ It creates five accounts (`avery@`, `blake@`, `casey@`, `devon@`, `emery@demo.ex
 | Group | Shows |
 |---|---|
 | Focus Accountability | Daily, one tap, all five check-in widgets, a pinned discussion, older posts |
-| 1% Better | Daily guided question; Avery is a member |
-| Study Accountability | Selected weekdays; the seeding day is a rest day |
+| 1% Better | Daily guided question and a daily goal; Avery is a member |
+| Study Accountability | Selected weekdays (the seeding day is a rest day) and weekly study hours, each and together |
 | Sunday Table | Weekly, with a change to a guided question starting next week |
 | Just a name | A new group with default settings and an empty community |
 | Reading Campaign | No check-in widgets; a completed campaign in the community |
+| Iron Pumpers | Adding up: weekly workouts with personal targets, a measurement, a sprint on the same records, and personal goals |
+| Seek First | Checking off: daily reading (each and together), a weekly target, and a required response |
+| Creek Keepers | Together only: a weekly total and two challenges, one nearly reached |
+| Savings Circle | Measuring: values rising and falling, personal goals, and an archived goal; Avery is a member |
 
 Dates are relative to the day you seed, so seed again for "today" states. Seeding refuses to run twice; reset first (this erases local data).
 

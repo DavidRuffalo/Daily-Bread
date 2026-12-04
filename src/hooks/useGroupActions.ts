@@ -7,6 +7,7 @@ import type { AppError } from '../lib/api/errors.ts'
 import { applyCheckIn } from '../lib/page/checkIn.ts'
 import { findPost, postCredit } from '../lib/page/feed.ts'
 import type { useCommunityFeed } from './useCommunityFeed.ts'
+import { sessionStore } from './sessionStore.ts'
 import type { useGroupPage } from './useGroupPage.ts'
 
 type Sources = {
@@ -15,9 +16,10 @@ type Sources = {
   group: ReturnType<typeof useGroupPage>
   feed: ReturnType<typeof useCommunityFeed>
   onAnswer: (postId: string) => void
+  onShared: PageActions['onShared']
 }
 
-export function useGroupActions({ userId, groupId, group, feed, onAnswer }: Sources): PageActions {
+export function useGroupActions({ userId, groupId, group, feed, onAnswer, onShared }: Sources): PageActions {
   const { refresh: reload, patch, current: currentPage } = group
   const { refresh: reloadFeed, loadOlder, findSent, add, react, current: currentItems } = feed
 
@@ -91,15 +93,8 @@ export function useGroupActions({ userId, groupId, group, feed, onAnswer }: Sour
         void reload()
       },
       loadOlder: () => void loadOlder(),
+      onShared,
     }
-  }, [userId, groupId, onAnswer, reload, patch, currentPage, reloadFeed, loadOlder, findSent, add, react, currentItems])
+  }, [userId, groupId, onAnswer, onShared, reload, patch, currentPage, reloadFeed, loadOlder, findSent, add, react, currentItems])
 }
 
-// Reading sessionStorage itself can throw when storage is blocked.
-function sessionStore(): Storage | null {
-  try {
-    return window.sessionStorage
-  } catch {
-    return null
-  }
-}

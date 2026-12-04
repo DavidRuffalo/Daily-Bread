@@ -8,16 +8,16 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { GroupPage } from '../../lib/api/types.ts'
 import { findPost, findThread } from '../../lib/page/feed.ts'
-import { communityId, useActions, type CommunityState } from '../group/actions.ts'
+import { communityId, composerId, useActions, type CommunityState } from '../group/actions.ts'
 import ContentCard from '../layout/ContentCard.tsx'
 import FeedList from './FeedList.tsx'
 import PinnedDiscussion from './PinnedDiscussion.tsx'
 import PostField from './PostField.tsx'
 import { CommunityContext } from './context.ts'
 
-const composerId = 'community-composer'
+type Props = { page: GroupPage; community: CommunityState; focusComposer?: boolean }
 
-export default function CommunityRegion({ page, community }: { page: GroupPage; community: CommunityState }) {
+export default function CommunityRegion({ page, community, focusComposer }: Props) {
   const { refreshFeed, loadOlder } = useActions()
   const { status, items } = community
   const pinned = page.pin?.post ?? null
@@ -59,7 +59,8 @@ export default function CommunityRegion({ page, community }: { page: GroupPage; 
                   {community.error}
                 </Alert>
               )}
-              <PostField parentId={null} inputId={composerId} label="Share with your group" submit="Post" />
+              <PostField parentId={null} inputId={composerId} label="Share with your group" submit="Post"
+                autoFocus={focusComposer} acceptsShared />
               {status === 'ready' && items.length === 0 && !pinned && (
                 <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center', py: 3, bgcolor: 'soil.soft', borderRadius: 1.5 }}>
                   <Typography variant="h6" component="p" sx={{ fontWeight: 700 }}>Start the conversation</Typography>

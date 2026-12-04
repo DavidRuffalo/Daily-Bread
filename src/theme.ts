@@ -3,6 +3,10 @@ import { createTheme } from '@mui/material/styles'
 // Colors that carry meaning in goals and check-ins. `main` is for marks and
 // text, `soft` for fills behind them, and `contrastText` for text on `main`.
 type GrowthColor = { main: string; soft: string; contrastText: string }
+// Method colors also drive buttons and fields, which need hover shades.
+type MethodColor = GrowthColor & { dark: string; light: string }
+type MethodColors = { checkoff: MethodColor; tally: MethodColor; measure: MethodColor; campaign: MethodColor }
+type MethodOverrides = { checkoff: true; tally: true; measure: true; campaign: true }
 type GrowthColors = {
   soil: GrowthColor
   sprout: GrowthColor
@@ -15,13 +19,26 @@ type GrowthColors = {
 type Motion = { quick: number; grow: number; celebrate: number }
 
 declare module '@mui/material/styles' {
-  // MUI's types are extended by merging interfaces, which add no members here.
-  /* eslint-disable @typescript-eslint/no-empty-object-type */
-  interface Palette extends GrowthColors {}
-  interface PaletteOptions extends Partial<GrowthColors> {}
-  /* eslint-enable @typescript-eslint/no-empty-object-type */
+  // MUI's types are extended by merging interfaces.
+  // One identity per way of tracking, so goals differ at a glance. Campaigns
+  // have their own, whatever they count.
+  interface Palette extends GrowthColors, MethodColors {}
+  interface PaletteOptions extends Partial<GrowthColors>, Partial<MethodColors> {}
   interface Theme { motion: Motion }
   interface ThemeOptions { motion?: Motion }
+}
+
+declare module '@mui/material/Button' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface ButtonPropsColorOverrides extends MethodOverrides {}
+}
+declare module '@mui/material/Chip' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface ChipPropsColorOverrides extends MethodOverrides {}
+}
+declare module '@mui/material/TextField' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface TextFieldPropsColorOverrides extends MethodOverrides {}
 }
 
 // Placeholder styling (see docs/redesign.md). Components read colors, fonts,
@@ -37,6 +54,12 @@ export const theme = createTheme({
     harvest: { main: '#8f6210', soft: '#faedc9', contrastText: '#ffffff' },
     pending: { main: '#4d6a85', soft: '#e3ebf3', contrastText: '#ffffff' },
     neutral: { main: '#6b655c', soft: '#ece9e3', contrastText: '#ffffff' },
+    // Checked for separation under color-vision differences. `main` is for marks,
+    // large figures and buttons; small text on `soft` stays in the text color.
+    checkoff: { main: '#007f9a', dark: '#00607a', light: '#3a9fb5', soft: '#e3f3f7', contrastText: '#ffffff' },
+    tally: { main: '#a85a00', dark: '#854600', light: '#c47f2e', soft: '#fbeedc', contrastText: '#ffffff' },
+    measure: { main: '#5b48b8', dark: '#443595', light: '#7f70cc', soft: '#ebe8f8', contrastText: '#ffffff' },
+    campaign: { main: '#b42d62', dark: '#8f1f4b', light: '#cc5a86', soft: '#fae6ee', contrastText: '#ffffff' },
   },
   motion: { quick: 150, grow: 600, celebrate: 900 },
   shape: { borderRadius: 12 },

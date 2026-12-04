@@ -97,12 +97,37 @@ begin
   perform pg_temp.sign_in(who);
   perform private.set_reaction_at(post, 'encourage', true);
 end $$;
+
+create function pg_temp.new_goal(id uuid, target uuid, who uuid, t timestamptz, definition jsonb)
+returns void language plpgsql as $$
+begin
+  perform pg_temp.sign_in(who);
+  perform private.save_goal_at(id, target, null, definition, t);
+end $$;
+
+-- Records progress on the date shown at that time, answering the current prompt.
+create function pg_temp.record(
+  goal uuid, who uuid, t timestamptz, kind text, amount numeric default null, response text default null
+) returns void language plpgsql as $$
+declare
+  day date;
+  question text;
+begin
+  select private.local_date_of(t, g.time_zone), private.goal_prompt(x) into day, question
+  from public.goals x join public.groups g on g.id = x.group_id where x.id = goal;
+  perform pg_temp.sign_in(who);
+  perform private.record_goal_activity_at(goal, gen_random_uuid(), day, kind, amount, response,
+    case when response is null then null else question end, t);
+end $$;
 `
 
 const id = (number) => `d0000000-0000-4000-8000-0000000000${String(number).padStart(2, '0')}`
 
 function story([avery, blake, casey, devon, emery]) {
-  const ids = { focus: id(1), guided: id(2), study: id(3), weekly: id(4), fresh: id(5), reading: id(6), goal: id(20) }
+  const ids = {
+    focus: id(1), guided: id(2), study: id(3), weekly: id(4), fresh: id(5), reading: id(6),
+    iron: id(7), seek: id(8), cleanup: id(9), savings: id(10), goal: id(20),
+  }
   const sql = []
   const run = (statement) => sql.push(`select ${statement};`)
   const who = (person) => `'${person.id}'::uuid`
@@ -126,6 +151,38 @@ ${replies.map(([person, at, reply]) => `  perform pg_temp.post(${group(key)}, ${
 ${encouraged.map((person) => `  perform pg_temp.encourage(top, ${who(person)});`).join('\n')}
 ${pin ? `  perform pg_temp.sign_in(${who(pin)});\n  perform private.pin_post_at(top, now());` : ''}
 end $demo$;`)
+  }
+
+  // A weekday (0 is Monday) a number of weeks back.
+  const week = (back, offset, time) =>
+    `((date_trunc('week', pg_temp.today())::date - ${back * 7 - offset} + time '${time}') at time zone pg_temp.zone())`
+  const weekdayToday = (new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date())}T12:00:00Z`)
+    .getUTCDay() + 6) % 7
+  // A time on one of this week's days so far: spread from Monday, then today.
+  const thisWeek = (index, of) => {
+    const offset = Math.min(weekdayToday, Math.floor(index * (weekdayToday + 1) / of))
+    return offset === weekdayToday ? earlier(20 * (of - index) + index) : week(0, offset, `17:${10 + index}`)
+  }
+
+  // A goal, its definition, and an optional deadline counted from today.
+  let goals = 20
+  const goal = (key, owner, created, { deadline, ...definition }) => {
+    const goalId = `'${id(goals += 1)}'::uuid`
+    const extra = deadline === undefined ? ''
+      : ` || jsonb_build_object('deadline_date', (pg_temp.today() + ${deadline})::text)`
+    run(`pg_temp.new_goal(${goalId}, ${group(key)}, ${who(owner)}, ${created}, ${json(definition)}${extra})`)
+    return goalId
+  }
+  const record = (goalId, person, when, kind, amount = null, response = null) =>
+    run(`pg_temp.record(${goalId}, ${who(person)}, ${when}, '${kind}', ${amount ?? 'null'}, ${text(response)})`)
+  const ownTarget = (goalId, person, value, when) => {
+    run(`pg_temp.sign_in(${who(person)})`)
+    run(`private.set_my_goal_target_at(${goalId}, ${value}, ${when})`)
+  }
+  const arrange = (key, owner, order, featured) => {
+    run(`pg_temp.sign_in(${who(owner)})`)
+    sql.push(`select private.arrange_goals_at(g.id, g.config_revision, array[${order.join(', ')}]::uuid[],
+  ${featured ?? 'null'}, now()) from public.groups g where g.id = ${group(key)};`)
   }
 
   // 1. Daily, one tap, every check-in widget. Avery has not checked in today.
@@ -208,8 +265,7 @@ values (gen_random_uuid(), ${group('focus')}, ${who(blake)}, 'Blake', 'needs_sup
   checkIn('guided', casey, earlier(100), 'Took the stairs and noticed I liked it.')
 
   // 3. Selected weekdays, none of them today: an off day with an opening tomorrow.
-  const monday = (new Date(new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date()) + 'T12:00:00Z').getUTCDay() + 6) % 7
-  const mask = [1, 3, 5].reduce((bits, offset) => bits | (1 << ((monday + offset) % 7)), 0)
+  const mask = [1, 3, 5].reduce((bits, offset) => bits | (1 << ((weekdayToday + offset) % 7)), 0)
   create('study', avery, ago(21, '08:00'), {
     name: 'Study Accountability', icon_key: 'school', banner_key: 'forest',
     description: 'Study sessions on set days. Rest days are rest days.',
@@ -225,8 +281,6 @@ values (gen_random_uuid(), ${group('focus')}, ${who(blake)}, 'Blake', 'needs_sup
   post('study', devon, ago(2, '17:30'), 'Chapter four is heavier than it looks.')
 
   // 4. Weekly, with group totals and streak, and a change coming next week.
-  const week = (back, offset, time) =>
-    `((date_trunc('week', pg_temp.today())::date - ${back * 7 - offset} + time '${time}') at time zone pg_temp.zone())`
   create('weekly', casey, week(9, 0, '08:00'), {
     name: 'Sunday Table', icon_key: 'meal', banner_key: 'harvest',
     description: 'Once a week, around whatever the week brought.',
@@ -271,7 +325,229 @@ from public.groups g where g.id = ${group('weekly')};`)
   (pg_temp.today() - ${day})::text::date, 'add', ${amount}, null, null, ${ago(day, '21:00')});`)
   }
 
+  goalStories({
+    people: [avery, blake, casey, devon, emery], create, join, post, goal, record, ownTarget, arrange,
+    run, sql, group, who, ago, earlier, week, thisWeek,
+  })
+
   return sql.join('\n')
+}
+
+// Groups that show the goals: every way of tracking, shared totals, personal
+// goals and campaigns. Avery has recorded nothing today, so each action is open.
+function goalStories({
+  people: [avery, blake, casey, devon, emery], create, join, post, goal, record, ownTarget, arrange,
+  run, sql, group, who, ago, earlier, week, thisWeek,
+}) {
+  // 7. Adding up: weekly workouts with personal targets, a measurement, a
+  // sprint counting the same records, and personal goals.
+  create('iron', avery, week(6, 0, '06:00'), {
+    name: 'Iron Pumpers', icon_key: 'dumbbell', banner_key: 'field', personal_goals_allowed: true,
+    description: 'Four workouts a week, more if you like. Log each one as it happens.',
+    check_in: { widgets: ['participation_current', 'checkin_total_group'] },
+  })
+  for (const person of [blake, casey, devon]) join('iron', person, week(6, 0, '06:30'))
+  const workouts = goal('iron', avery, week(5, 0, '07:00'), {
+    name: 'Workouts', method: 'add', unit: 'workouts', rhythm: 'weekly', target: 4, personalized: true,
+    group_threshold: 75, widgets: ['goal_streak_personal', 'goal_streak_group', 'accomplishments_personal',
+      'accomplishments_group', 'combined_attainment', 'members_meeting_targets', 'progress_history_personal'],
+  })
+  ownTarget(workouts, devon, 3, week(5, 0, '08:00'))
+  const past = [[avery, [4, 3, 5, 4, 4]], [blake, [5, 4, 6, 4, 5]], [casey, [2, 4, 4, 1, 4]], [devon, [3, 3, 2, 3, 4]]]
+  for (let back = 5; back >= 1; back -= 1) {
+    for (let session = 0; session < 6; session += 1) {
+      for (const [index, [person, counts]] of past.entries()) {
+        if (session < counts[5 - back]) record(workouts, person, week(back, session, `18:${10 + index}`), 'add', 1)
+      }
+    }
+  }
+  const plank = goal('iron', avery, week(4, 0, '07:00'), {
+    name: 'Plank hold', method: 'update', unit: 'seconds', direction: 'increase', rhythm: 'weekly', target: 120,
+    widgets: ['members_meeting_targets', 'measurement_history', 'progress_history_personal'],
+  })
+  for (const [back, mine, theirs] of [[4, 60, 90], [3, 75, 95], [2, 80, 125], [1, 105, 130]]) {
+    record(plank, avery, week(back, 2, '19:00'), 'update', mine)
+    record(plank, blake, week(back, 3, '19:00'), 'update', theirs)
+  }
+  // The sprint starts this Monday and only counts what is recorded after that.
+  const sprint = goal('iron', avery, week(0, 0, '00:00'), {
+    name: '20-workout sprint', kind: 'linked_campaign', source_goal_id: workouts.slice(1, 37),
+    collective_target: 20, deadline: 10, widgets: ['contribution_breakdown', 'collective_milestone_detail'],
+  })
+  // This week: Blake past their target, Devon at theirs, Avery one short. On a
+  // Monday Avery's sessions are today's, so that check-in is already counted.
+  for (const [person, total] of [[blake, 8], [casey, 2], [devon, 3]]) {
+    for (let index = 0; index < total; index += 1) record(workouts, person, thisWeek(index, total), 'add', 1)
+  }
+  record(workouts, avery, thisWeek(0, 3), 'add', 2)
+  record(workouts, avery, thisWeek(1, 3), 'add', 1)
+  record(plank, blake, earlier(240), 'update', 135)
+  arrange('iron', avery, [workouts, plank, sprint], workouts)
+
+  const pulse = goal('iron', avery, ago(24, '09:00'), {
+    name: 'Resting heart rate', scope: 'personal', method: 'update', unit: 'bpm', direction: 'decrease',
+    rhythm: 'one_time', target: 58, deadline: 45, widgets: ['measurement_history'],
+  })
+  for (const [days, value] of [[23, 71], [18, 69], [13, 70], [8, 66], [3, 64]]) {
+    record(pulse, avery, ago(days, '07:00'), 'update', value)
+  }
+  const stretch = goal('iron', blake, ago(16, '09:00'), {
+    name: 'Stretch before bed', scope: 'personal', method: 'complete', rhythm: 'daily',
+    widgets: ['completion_calendar', 'goal_streak_personal'],
+  })
+  for (let day = 15; day >= 1; day -= 1) if (day !== 6 && day !== 11) record(stretch, blake, ago(day, '22:00'), 'complete')
+  const pushups = goal('iron', casey, ago(9, '09:00'), {
+    name: 'Push-ups', scope: 'personal', method: 'add', unit: 'push-ups', rhythm: 'daily', target: 40,
+    widgets: ['accomplishments_personal', 'progress_history_personal'],
+  })
+  for (const [day, amount] of [[8, 25], [7, 40], [6, 45], [4, 30], [3, 50], [2, 42], [1, 40]]) {
+    record(pushups, casey, ago(day, '08:00'), 'add', amount)
+  }
+  record(pushups, casey, earlier(120), 'add', 20)
+
+  // 8. Checking off: individual days, a shared total, written responses.
+  create('seek', blake, ago(24, '06:00'), {
+    name: 'Seek First', icon_key: 'heart', banner_key: 'river', personal_goals_allowed: true,
+    description: 'Read daily, and together reach one hundred readings.',
+    check_in: { group_threshold: 75, widgets: ['participation_current', 'checkin_streak_group'] },
+  })
+  for (const person of [avery, casey, devon]) join('seek', person, ago(24, '06:30'))
+  const reading = goal('seek', blake, ago(22, '00:05'), {
+    name: 'Daily reading', method: 'complete', participation: 'both', rhythm: 'daily',
+    collective_rhythm: 'one_time', collective_target: 100, group_threshold: 75, deadline: 30,
+    response_mode: 'optional', response_prompt: 'What stood out to you?',
+    widgets: ['completion_calendar', 'goal_streak_personal', 'goal_streak_group', 'members_meeting_targets',
+      'contribution_breakdown', 'collective_milestone_detail'],
+  })
+  for (let day = 21; day >= 1; day -= 1) {
+    for (const [index, person] of [blake, avery, casey, devon].entries()) {
+      if ((day * 3 + index * 5) % 11 < 2 || (person === devon && day % 3 === 0)) continue
+      record(reading, person, ago(day, `06:${20 + index}`), 'complete', null,
+        day === 2 && person !== devon ? 'The part about rest.' : null)
+    }
+  }
+  record(reading, blake, earlier(200), 'complete', null, 'Reading it slowly changed it.')
+  record(reading, casey, earlier(140), 'complete')
+  const walk = goal('seek', blake, week(3, 0, '07:00'), {
+    name: 'Prayer walk', method: 'complete', rhythm: 'weekly', target: 3, personalized: true,
+    widgets: ['completion_calendar', 'accomplishments_group', 'progress_history_personal'],
+  })
+  for (let back = 3; back >= 1; back -= 1) {
+    for (const offset of [0, 2, 4]) record(walk, avery, week(back, offset, '18:00'), 'complete')
+    record(walk, casey, week(back, 5, '18:00'), 'complete')
+  }
+  const note = goal('seek', blake, ago(10, '07:00'), {
+    name: 'Gratitude note', method: 'complete', rhythm: 'daily', response_mode: 'required',
+    response_prompt: 'What are you grateful for today?', widgets: ['completion_calendar', 'goal_streak_personal'],
+  })
+  for (let day = 9; day >= 1; day -= 1) {
+    if (day !== 4) record(note, avery, ago(day, '21:00'), 'complete', null, 'A quiet morning.')
+  }
+  record(note, devon, earlier(90), 'incomplete')
+  arrange('seek', blake, [reading, walk, note], reading)
+  post('seek', blake, earlier(80), 'Halfway through the month and well past halfway to a hundred.')
+
+  // 9. Together: a weekly total with no personal quota, and two challenges, one
+  // of them two sightings from done.
+  create('cleanup', avery, ago(20, '08:00'), {
+    name: 'Creek Keepers', icon_key: 'cleanup', banner_key: 'forest',
+    description: 'Whatever you can carry. It all counts toward the same pile.',
+    check_in: { schedule: 'weekly', widgets: ['participation_current'] },
+  })
+  for (const person of [blake, casey, devon, emery]) join('cleanup', person, ago(20, '08:30'))
+  const litter = goal('cleanup', avery, week(2, 0, '07:00'), {
+    name: 'Bags of litter', method: 'add', unit: 'bags', participation: 'collective', collective_rhythm: 'weekly',
+    collective_target: 15, widgets: ['goal_streak_group', 'accomplishments_group', 'contribution_breakdown',
+      'collective_milestone_detail'],
+  })
+  for (const [back, person, amount] of [[2, blake, 6], [2, casey, 5], [2, avery, 5], [1, devon, 4], [1, emery, 3]]) {
+    record(litter, person, week(back, 2, '16:00'), 'add', amount)
+  }
+  record(litter, blake, thisWeek(0, 2), 'add', 4)
+  record(litter, casey, thisWeek(1, 2), 'add', 3)
+  const birds = goal('cleanup', avery, ago(12, '08:00'), {
+    name: 'Bird sightings', kind: 'independent_campaign', method: 'add', unit: 'sightings', collective_target: 20,
+    deadline: 9, response_mode: 'required', response_prompt: 'Which bird, and where?',
+    widgets: ['contribution_breakdown', 'collective_milestone_detail'],
+  })
+  for (const [person, day, amount, answer] of [
+    [blake, 10, 3, 'Herons by the bridge.'], [casey, 8, 4, 'Finches at the feeder.'],
+    [devon, 6, 2, 'A hawk over the lot.'], [emery, 5, 3, 'Ducks, east bank.'],
+    [blake, 3, 4, 'A kingfisher, twice, and two jays.'], [casey, 1, 2, 'Owls at dusk.'],
+  ]) record(birds, person, ago(day, '17:00'), 'add', amount, answer)
+  const trails = goal('cleanup', avery, ago(12, '08:05'), {
+    name: 'Walk a new trail', kind: 'independent_campaign', method: 'complete', collective_target: 5, deadline: 20,
+  })
+  record(trails, blake, ago(9, '12:00'), 'complete')
+  record(trails, emery, ago(2, '12:00'), 'complete')
+  arrange('cleanup', avery, [litter, birds, trails], null)
+
+  // 10. Measuring: a balance climbing, spending coming down, personal goals of
+  // each kind, and a finished goal in the archive.
+  create('savings', casey, week(8, 0, '08:00'), {
+    name: 'Savings Circle', icon_key: 'savings', banner_key: 'harvest', personal_goals_allowed: true,
+    description: 'Your numbers, your pace.',
+    check_in: { schedule: 'weekly', widgets: ['participation_current', 'checkin_total_group'] },
+  })
+  for (const person of [avery, blake]) join('savings', person, week(8, 0, '08:30'))
+  const noSpend = goal('savings', casey, week(8, 1, '09:00'), {
+    name: 'No-takeout month', method: 'add', unit: 'home dinners', participation: 'collective',
+    collective_rhythm: 'one_time', collective_target: 40, widgets: ['contribution_breakdown'],
+  })
+  for (const [person, back, amount] of [[avery, 7, 8], [blake, 6, 9], [casey, 5, 11]]) {
+    record(noSpend, person, week(back, 3, '20:00'), 'add', amount)
+  }
+  run(`pg_temp.sign_in(${who(casey)})`)
+  sql.push(`select private.archive_goal_at(g.id, g.revision, ${week(4, 0, '09:00')}) from public.goals g where g.id = ${noSpend};`)
+  const fund = goal('savings', casey, week(6, 0, '09:00'), {
+    name: 'Emergency fund', method: 'update', unit: 'dollars', direction: 'increase', rhythm: 'one_time',
+    target: 1000, deadline: 60, widgets: ['members_meeting_targets', 'measurement_history'],
+  })
+  for (const [back, mine, theirs] of [[5, 300, 500], [3, 450, 720], [1, 600, 1050]]) {
+    record(fund, avery, week(back, 4, '18:00'), 'update', mine)
+    record(fund, casey, week(back, 4, '18:30'), 'update', theirs)
+  }
+  const spending = goal('savings', casey, week(5, 0, '09:05'), {
+    name: 'Weekly spending', method: 'update', unit: 'dollars', direction: 'decrease', rhythm: 'weekly',
+    target: 80, widgets: ['measurement_history', 'progress_history_personal'],
+  })
+  for (const [back, value] of [[5, 140], [4, 118], [3, 96], [2, 79], [1, 74]]) {
+    record(spending, avery, week(back, 5, '20:00'), 'update', value)
+  }
+  const lunches = goal('savings', avery, week(3, 0, '09:00'), {
+    name: 'Packed lunches', scope: 'personal', method: 'complete', rhythm: 'weekly', target: 3,
+    widgets: ['completion_calendar', 'progress_history_personal'],
+  })
+  for (const [back, offsets] of [[3, [0, 1, 3]], [2, [1, 4]], [1, [0, 2, 3, 4]]]) {
+    for (const offset of offsets) record(lunches, avery, week(back, offset, '12:30'), 'complete')
+  }
+  const debt = goal('savings', blake, week(6, 1, '09:00'), {
+    name: 'Card balance', scope: 'personal', method: 'update', unit: 'dollars', direction: 'decrease',
+    rhythm: 'one_time', target: 0, widgets: ['measurement_history'],
+  })
+  for (const [back, value] of [[5, 2400], [3, 1850], [1, 1200]]) record(debt, blake, week(back, 5, '10:00'), 'update', value)
+  const side = goal('savings', casey, week(2, 0, '09:00'), {
+    name: 'Side income', scope: 'personal', method: 'add', unit: 'dollars', rhythm: 'every_30_days', target: 200,
+    widgets: ['accomplishments_personal'],
+  })
+  for (const [back, amount] of [[2, 45], [1, 70]]) record(side, casey, week(back, 3, '19:00'), 'add', amount)
+
+  // Goals beside the earlier groups: a guided question stays open after a goal
+  // record, and weekly study hours are logged on any day.
+  const pages = goal('guided', blake, ago(11, '09:00'), {
+    name: 'Read ten pages', method: 'complete', rhythm: 'daily', widgets: ['completion_calendar'],
+  })
+  for (let day = 10; day >= 1; day -= 1) if (day % 4 !== 0) record(pages, avery, ago(day, '21:30'), 'complete')
+  const hours = goal('study', avery, week(2, 0, '16:30'), {
+    name: 'Study hours', method: 'add', unit: 'hours', participation: 'both', rhythm: 'weekly',
+    collective_rhythm: 'weekly', target: 5, collective_target: 18,
+    widgets: ['accomplishments_personal', 'contribution_breakdown'],
+  })
+  for (const [back, person, amount] of [[2, avery, 6], [2, devon, 7], [2, emery, 5], [1, avery, 4], [1, devon, 8]]) {
+    record(hours, person, week(back, 2, '17:00'), 'add', amount)
+  }
+  record(hours, devon, thisWeek(0, 2), 'add', 2.5)
+  record(hours, emery, thisWeek(1, 2), 'add', 3)
 }
 
 try {

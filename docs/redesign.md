@@ -188,6 +188,16 @@ everywhere it fits so the app stays consistent.
 - **Widgets look like what they measure.** Keep visual variety; don't turn
   every interaction into the same statistics card. Current illustrations and
   animations are starting points.
+- **Cohesive, not one theme.** Seed, sprout, and harvest were examples of
+  meaningful visuals, not a requirement for every component. Pick a treatment
+  that fits what is tracked, with a clear hierarchy and satisfying feedback.
+- **Color follows the way of tracking.** Check off, add up, measure, and
+  campaigns each have one theme color (`checkoff`, `tally`, `measure`,
+  `campaign`), used on their controls and charts.
+- **Banners stay for now.** Photos, more curated options, better defaults,
+  and uploads may come later; no uploads or banner redesign yet.
+- **Decoration waits for the visual pass.** Don't spend long on decorative
+  assets. The visual design is provisional until a coordinated pass in F7.
 - **Community stays prominent** at every screen width.
 - **Others' personal goals are easy to open** (timeline, progress, widgets);
   only their creator can change or record them.

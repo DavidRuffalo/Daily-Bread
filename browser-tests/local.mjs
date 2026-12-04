@@ -153,8 +153,8 @@ async function dailyGroup(app) {
   console.log('Passed leaving: access ends and the group keeps the history.')
 }
 
-// Settings and goals without a screen yet are arranged through the public RPCs.
-async function guidedGroup(app, stack) {
+// A signed-up account that can call the public RPCs.
+async function apiMember(stack) {
   const account = newCredentials()
   const client = createClient(stack.url, stack.key, { auth: { persistSession: false } })
   const rpc = async (name, args) => {
@@ -164,6 +164,12 @@ async function guidedGroup(app, stack) {
   }
   const signedUp = await client.auth.signUp(account)
   assert.equal(signedUp.error, null)
+  return { account, rpc }
+}
+
+// Settings and goals without a screen yet are arranged through the public RPCs.
+async function guidedGroup(app, stack) {
+  const { account, rpc } = await apiMember(stack)
   const groupId = randomUUID()
   const question = `What helped today? ${run}`
   await rpc('create_group_with_config', { group_id: groupId, config: {
@@ -174,6 +180,12 @@ async function guidedGroup(app, stack) {
   const goalId = randomUUID()
   await rpc('save_goal', { goal_id: goalId, group_id: groupId, expected_revision: null, definition: {
     name: `Campaign ${run}`, kind: 'independent_campaign', method: 'add', unit: 'steps', collective_target: 1,
+  } })
+  const practiceId = randomUUID()
+  const goalResponse = `A response kept on the goal ${run}`
+  await rpc('save_goal', { goal_id: practiceId, group_id: groupId, expected_revision: null, definition: {
+    name: `Practice ${run}`, kind: 'goal', method: 'complete', rhythm: 'daily',
+    response_mode: 'optional', response_prompt: 'How did it go?',
   } })
   const before = await rpc('get_group_page', { group_id: groupId })
   await rpc('record_goal_activity', { goal_id: goalId, request_id: randomUUID(), expected_local_date: before.today,
@@ -186,6 +198,11 @@ async function guidedGroup(app, stack) {
   const celebration = community(page).locator('article[data-type="celebration"]')
   await celebration.getByText(`Campaign ${run} reached its goal`).waitFor()
   assert.equal(await celebration.count(), 1)
+  const practice = goalCard(page, practiceId)
+  await practice.getByRole('button', { name: 'Mark done' }).click()
+  await practice.locator('[data-response]').getByRole('textbox').fill(goalResponse)
+  await practice.locator('[data-response]').getByRole('button', { name: 'Mark done' }).click()
+  await practice.getByText('still needs your answer').waitFor()
   await field.fill(answerText)
   await page.getByRole('button', { name: 'Post and check in' }).click()
   await heading(page, 'Counted for today').waitFor()
@@ -194,7 +211,119 @@ async function guidedGroup(app, stack) {
   await article(page, answerText).waitFor()
   assert.equal(await community(page).getByText(answerText).count(), 1)
   assert.equal(await celebration.count(), 1)
+  assert.equal(await community(page).getByText(goalResponse).count(), 0)
+  // The guided answer, the earlier check-in and the celebration; nothing else.
+  assert.equal(await community(page).locator('article[data-type]').count(), 3)
   console.log('Passed a goal record leaving the question open, one guided post, one celebration, and a legacy check-in.')
+}
+
+const goalCard = (page, id) => page.locator(`article[data-goal="${id}"]`)
+
+async function goals(app, stack) {
+  const owner = await apiMember(stack)
+  const member = await apiMember(stack)
+  const groupId = randomUUID()
+  await owner.rpc('create_group_with_config', { group_id: groupId, config: {
+    name: `Goals ${run}`, time_zone: 'America/Chicago', personal_goals_allowed: true,
+  } })
+  const [invite] = await owner.rpc('create_group_invite', { target_group_id: groupId })
+  await member.rpc('join_group_by_invite', { invite_token: invite.token })
+
+  async function add(by, definition) {
+    const id = randomUUID()
+    await by.rpc('save_goal', { goal_id: id, group_id: groupId, expected_revision: null, definition })
+    return id
+  }
+  const shared = (definition) => add(owner, { kind: 'goal', ...definition })
+  const reading = await shared({ name: 'Reading', method: 'complete', rhythm: 'daily' })
+  await add(owner, { name: 'Reading drive', kind: 'linked_campaign', source_goal_id: reading, collective_target: 1 })
+  const miles = await shared({ name: 'Miles', method: 'add', unit: 'miles', rhythm: 'weekly', target: 10 })
+  const sprint = await add(owner, { name: 'Mile sprint', kind: 'linked_campaign', source_goal_id: miles, collective_target: 20 })
+  const diet = await shared({
+    name: 'Diet', method: 'complete', rhythm: 'daily', response_mode: 'required', response_prompt: 'How did it go?',
+  })
+  const walk = await add(owner, { name: 'Walk challenge', kind: 'independent_campaign', method: 'complete', collective_target: 2 })
+  const stretch = await add(member, { name: 'Stretch', kind: 'goal', scope: 'personal', method: 'complete', rhythm: 'daily' })
+  const savings = await add(member, {
+    name: 'Savings', kind: 'goal', scope: 'personal', method: 'update', unit: 'dollars', direction: 'increase',
+    rhythm: 'one_time', target: 1000, widgets: ['measurement_history'],
+  })
+
+  const url = `${app}groups/${groupId}`
+  const first = await signInAgain(url, owner.account)
+  const second = await signInAgain(url, member.account)
+  const celebrations = (page, name) => community(page).locator('article[data-type="celebration"]')
+    .filter({ hasText: `${name} reached its goal` })
+  const reload = async (page) => {
+    await page.reload()
+    await page.getByRole('status', { name: 'Loading the community' }).waitFor({ state: 'detached' })
+  }
+
+  // One reading fills the goal and its campaign, with one celebration.
+  await goalCard(first, reading).getByRole('button', { name: 'Mark done' }).click()
+  await goalCard(first, reading).getByText('Reading drive reached its target!').waitFor()
+  await reload(first)
+  await goalCard(first, reading).getByText('Done today', { exact: true }).waitFor()
+  await celebrations(first, 'Reading drive').waitFor()
+  assert.equal(await celebrations(first, 'Reading drive').count(), 1)
+  console.log('Passed one record filling a goal and its campaign, celebrated once.')
+
+  // The sprint has no control of its own; adding to the source advances both.
+  assert.equal(await goalCard(first, sprint).getByRole('textbox').count(), 0)
+  await goalCard(first, miles).getByLabel('Other amount').fill('6')
+  await goalCard(first, miles).getByRole('button', { name: 'Add', exact: true }).click()
+  await goalCard(first, miles).getByText('Saved: +6 miles.').waitFor()
+  await reload(first)
+  await goalCard(first, miles).getByRole('button', { name: 'Add 6 miles' }).waitFor()
+  assert.match(await goalCard(first, sprint).innerText(), /\b6\b[^\n]*20|\b6\b\s+of 20/)
+  console.log('Passed one logging control advancing the goal and its sprint.')
+
+  const meals = goalCard(first, diet)
+  await meals.getByRole('button', { name: 'Mark done' }).click()
+  assert.equal(await meals.locator('[data-response]').getByRole('button', { name: 'Mark done' }).isEnabled(), false)
+  await meals.getByRole('button', { name: 'Cancel' }).click()
+  await meals.getByRole('button', { name: 'Not yet today' }).click()
+  await meals.getByRole('button', { name: 'Report not yet' }).click()
+  await meals.getByText('Saved as “not yet”.').waitFor()
+  await meals.getByRole('button', { name: 'Mark done' }).click()
+  await meals.locator('[data-response]').getByRole('textbox').fill(`Cooked at home ${run}`)
+  await meals.locator('[data-response]').getByRole('button', { name: 'Mark done' }).click()
+  await meals.getByText('Marked done.').waitFor()
+  assert.equal(await community(first).getByText(`Cooked at home ${run}`).count(), 0)
+  console.log('Passed a required response for done, none for “not yet”, and nothing posted.')
+
+  await goalCard(first, walk).getByRole('button', { name: /^Mark complete/ }).click()
+  await goalCard(first, walk).getByText('Marked done.').waitFor()
+  await reload(second)
+  await goalCard(second, walk).getByRole('button', { name: /^Mark complete/ }).click()
+  await goalCard(second, walk).getByText('Walk challenge reached its target!').waitFor()
+  await reload(second)
+  assert.equal(await goalCard(second, walk).getByRole('button', { name: /^Mark complete/ }).count(), 0)
+  await celebrations(second, 'Walk challenge').waitFor()
+  assert.equal(await celebrations(second, 'Walk challenge').count(), 1)
+  console.log('Passed a one-time challenge reached by one completion from each member.')
+
+  for (const value of ['450', '600']) {
+    await goalCard(second, savings).getByLabel('New value').fill(value)
+    await goalCard(second, savings).getByRole('button', { name: 'Save', exact: true }).click()
+    await goalCard(second, savings).getByText(`Saved: ${value} dollars.`).waitFor()
+  }
+  await reload(second)
+  assert.match(await goalCard(second, savings).locator('[data-figure]').first().innerText(), /^600$/)
+  await goalCard(second, savings).getByRole('link', { name: /Details and history/ }).click()
+  await heading(second, 'Your records').waitFor()
+  for (const value of ['600 dollars', '450 dollars']) await second.getByText(value, { exact: true }).first().waitFor()
+  console.log('Passed two readings: the latest shows and both are kept.')
+
+  await reload(first)
+  for (const [id, name] of [[stretch, 'Stretch'], [savings, 'Savings']]) {
+    await first.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+    const card = goalCard(first, id)
+    await card.getByText(/records on this goal/).waitFor()
+    assert.equal(await card.getByRole('textbox').count(), 0)
+    assert.equal(await card.getByRole('button', { name: /^(Mark|Add|Save|Not yet|Remove|Change)/ }).count(), 0)
+  }
+  console.log('Passed another member’s personal goals: visible, and read-only.')
 }
 
 try {
@@ -214,6 +343,7 @@ try {
   console.log(`Testing ${app} against ${stack.url}.`)
   await dailyGroup(app)
   await guidedGroup(app, stack)
+  await goals(app, stack)
   assert.deepEqual(problems, [])
   console.log('Passed the real-persistence browser test.')
 } catch (error) {

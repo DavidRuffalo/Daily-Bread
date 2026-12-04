@@ -76,5 +76,7 @@ function usePageTitle(): string {
   if (pathname === '/account') return 'Account'
   if (matchPath('/groups/:groupId', pathname)) return 'Group'
   if (matchPath('/groups/:groupId/history', pathname)) return 'Check-in history'
+  if (matchPath('/groups/:groupId/goals/archive', pathname)) return 'Past goals'
+  if (matchPath('/groups/:groupId/goals/:goalId', pathname)) return 'Goal'
   return 'Daily Bread'
 }

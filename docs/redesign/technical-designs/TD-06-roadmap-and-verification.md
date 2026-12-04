@@ -1,6 +1,6 @@
 # TD-06 — Roadmap and verification
 
-**Status:** Approved 2026-12-03. F0 and F1 are built. F2 and F3 are built and approved; their visual design is provisional.
+**Status:** Approved 2026-12-03. F0 and F1 are built. F2 to F4 are built and approved; the visual design is provisional.
 **Scope:** build order for [TD-03](TD-03-configuration-experiences.md), [TD-04](TD-04-group-composition-and-widgets.md), and [TD-05](TD-05-community.md). No approved requirement is dropped or deferred.
 
 ## 1. Working rules

@@ -56,3 +56,30 @@ export const glow = keyframes`
   0%, 60% { background-color: var(--highlight); }
   100% { background-color: transparent; }
 `
+
+// The amount just added, drifting off the bar it went into.
+export const floatUp = keyframes`
+  0% { transform: translateY(8px); opacity: 0; }
+  25% { transform: translateY(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-18px); opacity: 0; }
+`
+
+export const stamp = keyframes`
+  0% { transform: scale(1.5); opacity: 0; }
+  60% { transform: scale(0.94); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+`
+
+// One ring leaving a finished action.
+export const ripple = keyframes`
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.45); opacity: 0; }
+`
+
+// A spark flying out from a reached target; --x and --y set where to.
+export const spark = keyframes`
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; }
+`

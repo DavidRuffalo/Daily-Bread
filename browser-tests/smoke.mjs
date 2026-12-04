@@ -9,7 +9,9 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
-import { checkInWidgetKeys } from '../src/lib/config/compatibility.ts'
+import { checkInWidgetKeys, goalWidgetKeys } from '../src/lib/config/compatibility.ts'
+import { compose } from '../src/lib/page/compose.ts'
+import { goalTests } from './goals.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const temporaryRoot = tmpdir()
@@ -261,7 +263,8 @@ async function signInAndAccountFlows() {
 
 // Every generated page, at a desktop and a phone width.
 async function composition() {
-  const audited = new Set(['1/reactor', '2/loggedOnly', '8/offDay', '18/maximum', '19/owner', '22/beforeMidnight'])
+  const audited = new Set(['1/reactor', '2/loggedOnly', '3/owner', '5/member', '6/creator', '8/offDay', '11/achieved',
+    '13/firstCycle', '18/maximum', '19/owner', '22/beforeMidnight'])
   let pages = 0
   for (const width of [1280, 360]) {
     await using(world(), { viewport: { width, height: 800 } }, async (page, holder) => {
@@ -273,17 +276,31 @@ async function composition() {
           await openGroup(page, state)
           pages += 1
           const regions = await page.locator('[data-region]').evaluateAll((nodes) => nodes.map((node) => node.dataset.region))
-          assert.deepEqual(regions, ['identity', 'accountability', 'community'], label)
+          const layout = compose(state.page)
+          // Until goals can be created here, an empty personal region is left out.
+          const drawn = layout.regions.filter((region) => region !== 'personal'
+            || layout.personal.yours.length + layout.personal.others.length > 0)
+          assert.deepEqual(regions, drawn, label)
           assert.equal(await page.locator('h1').count(), 1, label)
           const widgets = state.page.check_in.widgets
-          assert.deepEqual(await page.locator('[data-widget]').evaluateAll((nodes) => nodes.map((node) => node.dataset.widget)),
+          assert.deepEqual(await page.locator('[data-region="accountability"] [data-widget]')
+            .evaluateAll((nodes) => nodes.map((node) => node.dataset.widget)),
             checkInWidgetKeys.filter((key) => key !== 'participation_current' && widgets[key]), label)
+          // Each goal on screen draws exactly its selected widgets, in order, once.
+          const shown = [layout.featured, ...layout.shared, ...(layout.personal?.yours ?? [])].filter(Boolean)
+          assert.deepEqual(
+            await page.locator('article[data-goal]').evaluateAll((nodes) => nodes.map((node) =>
+              [node.dataset.goal, [...node.querySelectorAll('[data-widget]')].map((tile) => tile.dataset.widget)])),
+            shown.map((goal) => [goal.id, goalWidgetKeys.filter((key) => goal.widgets[key] !== undefined)]), label)
           assert.equal(await page.locator('#participation-heading').count(), widgets.participation_current ? 1 : 0, label)
           assert.ok(await overflow(page) <= 0, `${label} overflows`)
-          const accountability = await page.locator('[data-region="accountability"]').boundingBox()
           const community = await page.locator('[data-region="community"]').boundingBox()
-          if (width >= 1200) assert.ok(community.x >= accountability.x + accountability.width, label)
-          else assert.ok(community.y >= accountability.y + accountability.height, label)
+          const main = await page.locator('[data-region]:not([data-region="identity"]):not([data-region="community"])')
+            .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()))
+          for (const box of main) {
+            if (width >= 1200) assert.ok(community.x >= box.x + box.width, label)
+            else assert.ok(community.y >= box.y + box.height, label)
+          }
           if (!state.feed.items.length && !state.page.pin) await page.getByText('Start the conversation').first().waitFor()
           if (audited.has(`${data.scenario}/${name}`)) await accessible(page, label)
           // Looking at a page writes nothing.
@@ -619,6 +636,7 @@ try {
   await community()
   await periods()
   await historyAndCreation()
+  await goalTests({ using, world, groupWorld, scenario, openGroup, groupUrl, accessible, overflow, called, writes, refused, lost })
   console.log('Passed the mocked browser tests.')
 } catch (error) {
   console.error(error.stack ?? error.message)

@@ -54,6 +54,9 @@ function History({ groupId }: { groupId: string }) {
           )}
         </Stack>
       </ContentCard>
+      <Button component={Link} to={`/groups/${groupId}/goals/archive`} sx={{ alignSelf: 'flex-start', minHeight: 44 }}>
+        Past goals and campaigns
+      </Button>
     </Stack>
   )
 }

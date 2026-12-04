@@ -25,6 +25,8 @@ export type PageActions = {
   unpin: () => Promise<AppError | null>
   refreshFeed: () => void
   loadOlder: () => void
+  // Hears text offered to the composer, such as a goal response to share.
+  onShared: (listener: (text: string) => void) => () => void
 }
 
 export type CommunityState = {
@@ -50,6 +52,7 @@ export function useActions(): PageActions {
 export const communityId = 'community'
 export const checkInId = 'check-in'
 export const pinnedId = 'pinned-discussion'
+export const composerId = 'community-composer'
 export const postElementId = (id: string) => `post-${id}`
 
 // Moves keyboard focus and the viewport to another part of the page.
