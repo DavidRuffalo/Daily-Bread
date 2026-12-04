@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import AddIcon from '@mui/icons-material/Add'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import { useGroups } from '../context/GroupsContext'
@@ -19,7 +21,11 @@ const tileGrid = {
 
 // My groups (home): one tile per group, plus the way to create one.
 export default function GroupsDashboard() {
-  const { groups, loading, loadError, reload, refresh } = useGroups()
+  const { groups, pinnedGroupIds, toggleGroupPin, loading, loadError, reload, refresh } = useGroups()
+  const [search, setSearch] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const query = groups.length > 1 ? search.trim().normalize('NFKC').toLocaleLowerCase() : ''
+  const visible = query ? groups.filter((group) => group.name.normalize('NFKC').toLocaleLowerCase().includes(query)) : groups
 
   // Check-in status may have changed since the list was read, here or elsewhere.
   useEffect(() => {
@@ -38,7 +44,10 @@ export default function GroupsDashboard() {
       <PageHeading
         id="groups-heading"
         title="My groups"
-        actions={groups.length > 0 && createButton('outlined', 'New group')}
+        actions={<>
+          <Button component={Link} to="/today">Today</Button>
+          {groups.length > 0 && createButton('outlined', 'New group')}
+        </>}
       />
 
       {loading ? (
@@ -71,9 +80,21 @@ export default function GroupsDashboard() {
               {loadError}
             </Alert>
           )}
-          <Box sx={tileGrid}>
-            {groups.map((group) => <GroupCard key={group.id} group={group} />)}
-          </Box>
+          {groups.length > 1 && (
+            <TextField label="Search groups" type="search" size="small" value={search} inputRef={input}
+              onChange={(event) => setSearch(event.target.value)} sx={{ width: { xs: '100%', sm: 320 } }} />
+          )}
+          {visible.length ? (
+            <Box sx={tileGrid}>
+              {visible.map((group) => <GroupCard key={group.id} group={group} pinned={pinnedGroupIds.has(group.id)}
+                onTogglePin={() => toggleGroupPin(group.id)} />)}
+            </Box>
+          ) : (
+            <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <Typography role="status">No groups match your search.</Typography>
+              <Button onClick={() => { setSearch(''); input.current?.focus() }}>Clear search</Button>
+            </Stack>
+          )}
         </>
       )}
     </Stack>

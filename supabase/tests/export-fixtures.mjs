@@ -53,7 +53,8 @@ if (check) {
   const committed = (await readdir(output)).filter((name) => name.endsWith('.json'))
   const drifted = [...new Set([...committed, ...files.keys()])].filter((name) => !files.has(name))
   for (const [name, text] of files) {
-    if (await readFile(new URL(name, output), 'utf8').catch(() => null) !== text) drifted.push(name)
+    const stored = await readFile(new URL(name, output), 'utf8').catch(() => null)
+    if (stored?.replaceAll('\r\n', '\n') !== text) drifted.push(name)
   }
   if (drifted.length) {
     console.error(`Fixtures have drifted: ${drifted.sort().join(', ')}\n`

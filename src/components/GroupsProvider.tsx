@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { GroupsContext, type Group } from '../context/GroupsContext'
+import { usePinnedGroups } from '../hooks/usePinnedGroups'
 import { api } from '../lib/api'
 
 // Loads the signed-in user's groups once and shares them (see GroupsContext).
 // Key it by user id so switching accounts starts fresh.
 export default function GroupsProvider({ userId, children }: { userId: string; children: ReactNode }) {
+  const { pinnedGroupIds, toggleGroupPin } = usePinnedGroups(userId)
   const [groups, setGroups] = useState<Group[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -48,8 +50,11 @@ export default function GroupsProvider({ userId, children }: { userId: string; c
   }, [refresh])
 
   const value = useMemo(
-    () => ({ groups, loading, loadError, reload, refresh, updateGroupName }),
-    [groups, loading, loadError, reload, refresh, updateGroupName],
+    () => ({
+      groups: [...groups].sort((a, b) => Number(pinnedGroupIds.has(b.id)) - Number(pinnedGroupIds.has(a.id))),
+      pinnedGroupIds, toggleGroupPin, loading, loadError, reload, refresh, updateGroupName,
+    }),
+    [groups, pinnedGroupIds, toggleGroupPin, loading, loadError, reload, refresh, updateGroupName],
   )
   return <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>
 }

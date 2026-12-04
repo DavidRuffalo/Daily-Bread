@@ -19,6 +19,8 @@ async function verifyRollback(db) {
     union all select 'public.group_members' where exists (select 1 from public.group_members)
     union all select 'public.group_invites' where exists (select 1 from public.group_invites)
     union all select 'public.check_ins' where exists (select 1 from public.check_ins)
+    union all select 'public.daily_habit_completions' where exists (select 1 from public.daily_habit_completions)
+    union all select 'public.daily_challenge_enrollments' where exists (select 1 from public.daily_challenge_enrollments)
     union all select 'public.group_weekly_check_in_schedules' where exists (select 1 from public.group_weekly_check_in_schedules)
     union all select 'public.group_membership_spans' where exists (select 1 from public.group_membership_spans)
     union all select 'public.group_check_in_versions' where exists (select 1 from public.group_check_in_versions)
