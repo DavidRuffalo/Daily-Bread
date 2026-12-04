@@ -144,7 +144,7 @@ export default function PrayerRequestCard({ request, timeZone, busy, save }: Pro
             <Button aria-disabled={busy} onClick={() => void toggleAnswered()} sx={{ minHeight: 44 }}>
               {answered ? 'Reopen request' : 'Mark answered'}
             </Button>
-            <Button color="error" aria-disabled={busy} sx={{ minHeight: 44 }} onClick={() => {
+            <Button aria-disabled={busy} sx={{ minHeight: 44 }} onClick={() => {
               if (busy) return
               setWithdrawError('')
               setConfirmWithdraw(true)

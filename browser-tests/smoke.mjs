@@ -611,6 +611,7 @@ async function prayerBoard() {
     const withdraw = board.getByRole('button', { name: 'Withdraw request' })
     const confirmation = page.getByRole('dialog', { name: 'Withdraw prayer request?' })
     await withdraw.click()
+    await accessible(page, 'Prayer withdrawal confirmation at phone width')
     await confirmation.getByRole('button', { name: 'Cancel' }).click()
     await confirmation.waitFor({ state: 'detached' })
     assert.equal(called(state, 'withdraw_group_prayer_request').length, 0)
