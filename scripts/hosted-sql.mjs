@@ -11,8 +11,18 @@ import { demoSql, domain, people, text, zone } from './seed-demo.mjs'
 
 const out = 'supabase/.temp/hosted'
 const migrationsDirectory = 'supabase/migrations'
-// The newest migration the hosted project has before the redesign.
-const hostedAt = '20261202040000'
+// What the hosted project held when inspected on 2026-12-03: its history records
+// migrations up to `recordedTo`, and its objects match all of them up to
+// `appliedTo`. The ones between were run by hand.
+const recordedTo = '20261118000000'
+const appliedTo = '20261202040000'
+// One object from each hand-run migration that creates something to look for.
+const handRun = [
+  'public.list_group_members(uuid)', 'public.leave_group(uuid,timestamptz)', 'private.trim_name(text)',
+  'public.rename_group(uuid,text,text)', 'public.set_weekly_check_in_schedule(uuid,text,integer,text)',
+  'private.current_weekly_check_in_period(public.group_weekly_check_in_schedules,timestamptz)', 'public.submit_weekly_check_in(uuid,uuid,timestamptz,text,text,text)',
+  'private.weekly_period_snapshot(timestamptz,timestamptz,text)',
+]
 
 const inspect = `-- Read only. Returns counts, never names, emails, or content.
 select jsonb_build_object(
@@ -31,11 +41,14 @@ select jsonb_build_object(
 );
 `
 
-// All the redesign migrations in one transaction: they all apply or none do.
+// Records the hand-run migrations, then applies and records the ones the project
+// lacks, all in one transaction.
 async function upgrade() {
   const files = (await readdir(join(root, migrationsDirectory))).filter((file) => file.endsWith('.sql')).sort()
-  const earlier = files.filter((file) => file.slice(0, 14) <= hostedAt)
-  const added = files.filter((file) => file.slice(0, 14) > hostedAt)
+  const version = (file) => file.slice(0, 14)
+  const recorded = files.filter((file) => version(file) <= recordedTo)
+  const unrecorded = files.filter((file) => version(file) > recordedTo && version(file) <= appliedTo)
+  const added = files.filter((file) => version(file) > appliedTo)
   const bodies = []
   for (const file of added) {
     const lines = (await readFile(join(root, migrationsDirectory, file), 'utf8')).split('\n')
@@ -43,24 +56,30 @@ async function upgrade() {
     if (lines.length - body.length !== 2) throw new Error(`${file} should have one begin; and one commit; line.`)
     bodies.push(`-- ${file}\n${body.join('\n').trim()}\nset constraints all immediate;\nset constraints all deferred;`)
   }
-  const versions = added.map((file) => `(${text(file.slice(0, 14))}, ${text(file.slice(15, -4))})`).join(',\n  ')
-  return `-- Applies ${added.length} migrations and records them. Changes the database.
+  const history = (list) => `insert into supabase_migrations.schema_migrations (version, name) values
+  ${list.map((file) => `(${text(version(file))}, ${text(file.slice(15, -4))})`).join(',\n  ')};`
+  const present = handRun.map((name) => name.includes('(')
+    ? `to_regprocedure(${text(name)}) is null` : `to_regclass(${text(name)}) is null`)
+  return `-- Records ${unrecorded.length} migrations that were run by hand, then applies and records ${added.length}
+-- new ones. Changes the database. Everything happens, or nothing does.
 begin;
 
 do $guard$
 begin
-  if (select count(*) from supabase_migrations.schema_migrations where version <= ${text(hostedAt)}) <> ${earlier.length} then
-    raise exception 'Expected the ${earlier.length} earlier migrations. Nothing was changed.';
+  if (select count(*) from supabase_migrations.schema_migrations) <> ${recorded.length}
+    or exists (select 1 from supabase_migrations.schema_migrations where version > ${text(recordedTo)}) then
+    raise exception 'The migration history is not what was inspected. Nothing was changed.';
   end if;
-  if exists (select 1 from supabase_migrations.schema_migrations where version > ${text(hostedAt)}) then
-    raise exception 'The project has migrations newer than ${hostedAt}. Nothing was changed.';
+  if ${present.join('\n    or ')} then
+    raise exception 'A hand-run migration is missing. Nothing was changed.';
   end if;
 end $guard$;
 
+${history(unrecorded)}
+
 ${bodies.join('\n\n')}
 
-insert into supabase_migrations.schema_migrations (version, name) values
-  ${versions};
+${history(added)}
 notify pgrst, 'reload schema';
 commit;
 `

@@ -20,9 +20,11 @@ This writes four files to `supabase/.temp/hosted/` (ignored by Git) and connects
 
 Run each file by pasting it into the project's [SQL editor](https://supabase.com/dashboard/project/ozbrlldzchfxqohjrayg/sql/new).
 
-1. **`1-inspect.sql`** (read only). Continue only if `migrations` lists 13 versions ending in `20261202040000`, `groups_without_exactly_one_owner` is `0`, and `redesign_names_taken` is `null`.
+Inspected on 2026-12-03: the migration history records only 5 migrations (through `20261118000000`), but a comparison of the project's objects with the repository matched all 13 earlier migrations exactly, with nothing extra. The other 8 had been run by hand.
+
+1. **`1-inspect.sql`** (read only). Continue only if `migrations` still lists those 5, `groups_without_exactly_one_owner` is `0`, and `redesign_names_taken` is `null`.
 2. Optional: back up the data first ([TD-01 §10.3](technical-designs/TD-01-backend-and-data-model.md)).
-3. **`2-upgrade.sql`**. Applies the 8 redesign migrations and records them, in one transaction. It refuses to run if the project's migrations differ from what it expects.
+3. **`2-upgrade.sql`**. In one transaction, records the 8 hand-run migrations, then applies and records the 8 redesign ones. It refuses to run if the history differs from the inspection or a hand-run object is missing.
 4. Run `1-inspect.sql` again: 21 migrations.
 
 ## 3. Add the demo data
@@ -58,4 +60,4 @@ As of 2026-12-03, #50–#52, #61, #62, #64, #66 and #67 were built on the earlie
 
 ## What was rehearsed
 
-On a local database holding only the 13 earlier migrations and sample legacy data, with the files run through `psql`: inspect, upgrade, refusal of a second upgrade, demo data, the demo walkthrough, and removal. Nothing has been run on the hosted project or through its SQL editor.
+On a local database set up like the inspected project (13 earlier migrations, 5 recorded) with sample legacy data, with the files run through `psql`: inspect, upgrade, refusal of a second upgrade, demo data, the demo walkthrough, and removal. Only the read-only queries had been run on the hosted project when this was written.
