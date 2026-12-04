@@ -1,0 +1,381 @@
+{
+  "scenario": 20,
+  "title": "Default widgets for each method",
+  "pages": {
+    "owner": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 1,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Daily complete",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": []
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "kind": "goal",
+            "name": "Daily complete",
+            "draft": false,
+            "scope": "shared",
+            "method": "complete",
+            "rhythm": "daily",
+            "target": 1,
+            "widgets": [
+              "completion_calendar"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "none",
+            "group_threshold": 100,
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 10,
+            "partial": true,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Weekly add",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "miles",
+              "total": 0
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000021",
+            "kind": "goal",
+            "name": "Weekly add",
+            "unit": "miles",
+            "draft": true,
+            "scope": "shared",
+            "method": "add",
+            "rhythm": "weekly",
+            "target": 10,
+            "widgets": [
+              "accomplishments_group"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "none",
+            "group_threshold": 100,
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:01:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000022",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": null,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:02:00+00:00",
+              "closes_at": null
+            },
+            "report": "unreported",
+            "target": 70,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Update",
+          "unit": "kg",
+          "scope": "shared",
+          "method": "update",
+          "rhythm": "one_time",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "measurement_history": {
+              "unit": "kg",
+              "target": 70,
+              "entries": [],
+              "baseline": null,
+              "direction": "decrease"
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "decrease",
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000022",
+            "kind": "goal",
+            "name": "Update",
+            "unit": "kg",
+            "draft": true,
+            "scope": "shared",
+            "method": "update",
+            "rhythm": "one_time",
+            "target": 70,
+            "widgets": [
+              "measurement_history"
+            ],
+            "revision": 1,
+            "direction": "decrease",
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "none",
+            "group_threshold": 100,
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:02:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Defaults",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 1,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              }
+            ],
+            "credited": 0,
+            "eligible": 1,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "configs": {
+    "owner": {
+      "name": "Defaults",
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "kind": "goal",
+          "name": "Daily complete",
+          "draft": false,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "target": 1,
+          "widgets": [
+            "completion_calendar"
+          ],
+          "revision": 1,
+          "personalized": false,
+          "participation": "individual",
+          "response_mode": "none",
+          "group_threshold": 100,
+          "pending_targets": []
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "kind": "goal",
+          "name": "Weekly add",
+          "unit": "miles",
+          "draft": true,
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "target": 10,
+          "widgets": [
+            "accomplishments_group"
+          ],
+          "revision": 1,
+          "personalized": false,
+          "participation": "individual",
+          "response_mode": "none",
+          "group_threshold": 100,
+          "pending_targets": []
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000022",
+          "kind": "goal",
+          "name": "Update",
+          "unit": "kg",
+          "draft": true,
+          "scope": "shared",
+          "method": "update",
+          "rhythm": "one_time",
+          "target": 70,
+          "widgets": [
+            "measurement_history"
+          ],
+          "revision": 1,
+          "direction": "decrease",
+          "personalized": false,
+          "participation": "individual",
+          "response_mode": "none",
+          "group_threshold": 100,
+          "pending_targets": []
+        }
+      ],
+      "check_in": {
+        "current": {
+          "mode": "quick",
+          "version": 1,
+          "schedule": "daily",
+          "activated_at": "2027-01-04T14:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-04T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "pending": null,
+        "widgets": [
+          "participation_current"
+        ],
+        "question": "Share how you are doing with your goals."
+      },
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "icon_key": "sprout",
+      "time_zone": "America/Chicago",
+      "banner_key": "default",
+      "description": "",
+      "banner_focus_y": 50,
+      "config_revision": 1,
+      "featured_goal_id": null,
+      "personal_goals_allowed": false
+    }
+  }
+}

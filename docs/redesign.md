@@ -118,6 +118,9 @@ Placeholder styling for now, built to change easily later:
 
 ## Group page
 
+Replaced by [TD-04](redesign/technical-designs/TD-04-group-composition-and-widgets.md);
+the layout below is the earlier one.
+
 Top to bottom, each section in its own card:
 
 1. **Header:** group name and role tag.
@@ -166,10 +169,9 @@ everywhere it fits so the app stays consistent.
 - **Signed-in pages look like a dashboard.** Comfortably full width on
   desktop, with cards and tiles in a grid. Avoid the generic single
   centered column.
-- **Placeholder copy is marked.** Copy that isn't final, like the tagline,
-  is wrapped in `Placeholder` so it's visibly temporary and easy to find
-  later. The logo is a placeholder kept in one component (`Logo`), so the
-  real logo only replaces that file.
+- **No placeholder markers on screen.** The tagline and logo are still
+  provisional; the logo is kept in one component (`Logo`), so the real one
+  only replaces that file.
 - **The layout sets width, not the components.** Forms and sections fill
   their card. Widths and page padding come from layout components.
 - **Theme values only.** Colors, fonts, and corner radius come from
@@ -179,7 +181,30 @@ everywhere it fits so the app stays consistent.
   `App.tsx` only decides what to show.
 - **The top bar shows the page title.** Pages use `PageHeading`: the h1 is
   for screen readers only, and page actions (like New group) sit
-  right-aligned above the cards. No duplicate visible title.
+  right-aligned above the cards. No duplicate visible title. Group pages are
+  the exception: the identity header holds the visible h1, and the bar reads
+  Group.
+- **Widgets look like what they measure.** Keep visual variety; don't turn
+  every interaction into the same statistics card. Current illustrations and
+  animations are starting points.
+- **Cohesive, not one theme.** Seed, sprout, and harvest were examples of
+  meaningful visuals, not a requirement for every component. Pick a treatment
+  that fits what is tracked, with a clear hierarchy and satisfying feedback.
+- **Color follows the way of tracking.** Check off, add up, measure, and
+  campaigns each have one theme color (`checkoff`, `tally`, `measure`,
+  `campaign`), used on their controls and charts.
+- **Banners stay for now.** Photos, more curated options, better defaults,
+  and uploads may come later; no uploads or banner redesign yet.
+- **Decoration waits for the visual pass.** Don't spend long on decorative
+  assets. The visual design is provisional until a coordinated pass in F7.
+- **Community stays prominent** at every screen width.
+- **Others' personal goals are easy to open** (timeline, progress, widgets);
+  only their creator can change or record them.
+- **Visual work is approved by eye.** Review each checkpoint in the running
+  app; passing tests is not enough.
+- **Choices are picture tiles.** Setting something up uses tiles, switches,
+  and sliders, not dropdowns, with only the fields that apply, beside a
+  preview of the real page.
 - **Shared data loads once.** Data used in more than one place, like your
   groups (drawer, page titles, My groups), comes from a shared provider
   (`GroupsProvider` / `useGroups`), not separate fetches per component.

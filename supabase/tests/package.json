@@ -2,8 +2,17 @@
   "name": "daily-bread-sql-tests",
   "private": true,
   "scripts": {
-    "test": "node run.mjs",
-    "test:concurrency": "node run-concurrency.mjs"
+    "test": "node run.mjs && node frontend-parity.mjs && node scenario-editors.mjs && node export-fixtures.mjs --check",
+    "fixtures": "node export-fixtures.mjs",
+    "test:concurrency": "node run-concurrency.mjs",
+    "test:concurrency:docker": "node run-concurrency-docker.mjs",
+    "test:api": "node local-api-smoke.mjs",
+    "db:start": "node ../../scripts/local-stack.mjs start",
+    "db:status": "node ../../scripts/local-stack.mjs status",
+    "db:reset": "node ../../scripts/local-stack.mjs reset",
+    "db:migrate": "node ../../scripts/local-stack.mjs migrate",
+    "db:stop": "node ../../scripts/local-stack.mjs stop",
+    "test:local-db": "node run-local-db.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",

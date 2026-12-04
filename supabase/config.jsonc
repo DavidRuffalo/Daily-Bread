@@ -1,0 +1,26 @@
+// Local development stack only. This file does not configure the hosted project.
+// See docs/redesign/local-development.md.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "daily-bread",
+  "api": { "port": 54321 },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  "studio": { "enabled": true, "port": 54323 },
+  // Catches sign-up and password-recovery email locally.
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "auth": {
+    "site_url": "http://localhost:5180/Daily-Bread/",
+    "additional_redirect_urls": ["http://localhost:5180/Daily-Bread/**"],
+    "email": { "enable_confirmations": false }
+  },
+  // Not used by the app.
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

@@ -1,0 +1,136 @@
+{
+  "scenario": 16,
+  "title": "A Chicago group across a daylight-saving change",
+  "pages": {
+    "beforeChange": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Chicago group",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-03-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-03-13",
+          "partial": false,
+          "opens_at": "2027-03-13T06:00:00+00:00",
+          "closes_at": "2027-03-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-03-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-03-14T05:30:00+00:00",
+      "personal_goals": []
+    },
+    "changeDay": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Chicago group",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-03-14",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-03-14",
+          "partial": false,
+          "opens_at": "2027-03-14T06:00:00+00:00",
+          "closes_at": "2027-03-15T05:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-03-14"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-03-15T04:30:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

@@ -1,0 +1,435 @@
+{
+  "scenario": 8,
+  "title": "Selected weekdays with a weekly add goal",
+  "pages": {
+    "offDay": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 5,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "add",
+                "amount": 2,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T01:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Study hours",
+          "unit": "hours",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "hours",
+              "total": 2
+            },
+            "contribution_breakdown": {
+              "unit": "hours",
+              "total": 2,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 2,
+                  "is_you": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Casey"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.1667,
+            "state": "open",
+            "total": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 12,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 2
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Study group",
+        "icon_key": "school",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-12",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": null,
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": false,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": false,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": false,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 0,
+            "eligible": 0,
+            "period_date": null
+          }
+        },
+        "question": null,
+        "schedule": "weekdays",
+        "weekday_mask": 21,
+        "next_opens_at": "2027-01-13T06:00:00+00:00",
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T02:00:00+00:00",
+      "personal_goals": []
+    },
+    "nextDay": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 5,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "add",
+                "amount": 2,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T01:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Study hours",
+          "unit": "hours",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "hours",
+              "total": 2
+            },
+            "contribution_breakdown": {
+              "unit": "hours",
+              "total": 2,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 2,
+                  "is_you": true,
+                  "display_name": "Blake"
+                },
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Casey"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.1667,
+            "state": "open",
+            "total": 2,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "target": 12,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 2
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "both",
+          "can_participate": true,
+          "collective_rhythm": "weekly"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Study group",
+        "icon_key": "school",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 0,
+            "eligible": 3,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "weekdays",
+        "weekday_mask": 21,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T06:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "checkInHistories": {
+    "member": {
+      "to": "2027-01-13",
+      "from": "2027-01-04",
+      "periods": [
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "neutral",
+            "eligible": 0,
+            "required": 0,
+            "provisional": false
+          },
+          "outcome": "neutral",
+          "partial": true,
+          "credited": false,
+          "opens_at": "2027-01-04T06:00:00+00:00",
+          "closes_at": "2027-01-05T06:00:00+00:00",
+          "period_date": "2027-01-04"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-06T06:00:00+00:00",
+          "closes_at": "2027-01-07T06:00:00+00:00",
+          "period_date": "2027-01-06"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-08T06:00:00+00:00",
+          "closes_at": "2027-01-09T06:00:00+00:00",
+          "period_date": "2027-01-08"
+        },
+        {
+          "group": {
+            "actual": 1,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "success",
+          "partial": false,
+          "credited": true,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-12T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "pending",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "pending",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00",
+          "period_date": "2027-01-13"
+        }
+      ],
+      "first_date": "2027-01-04"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "config_changed": {
+    "status": 409,
+    "error": {
+      "code": "PT409",
+      "details": "config_changed",
+      "hint": null,
+      "message": "The group settings have changed. Refresh them before saving again."
+    }
+  },
+  "response_required": {
+    "status": 400,
+    "error": {
+      "code": "22023",
+      "details": "response_required",
+      "hint": null,
+      "message": "Answer the goal question to record this."
+    }
+  },
+  "already_completed": {
+    "status": 409,
+    "error": {
+      "code": "PT409",
+      "details": "already_completed",
+      "hint": null,
+      "message": "You already recorded this."
+    }
+  },
+  "invalid_goal": {
+    "status": 400,
+    "error": {
+      "code": "22023",
+      "details": "required",
+      "hint": "[{\"code\": \"required\", \"path\": \"method\"}, {\"code\": \"required\", \"path\": \"rhythm\"}, {\"code\": \"required\", \"path\": \"target\"}]",
+      "message": "Review the goal."
+    }
+  },
+  "invalid_group": {
+    "status": 400,
+    "error": {
+      "code": "22023",
+      "details": "[{\"code\": \"invalid_length\", \"path\": \"name\"}]",
+      "hint": null,
+      "message": "Review the group settings."
+    }
+  },
+  "forbidden": {
+    "status": 403,
+    "error": {
+      "code": "42501",
+      "details": null,
+      "hint": null,
+      "message": "You must belong to this group to view it."
+    }
+  },
+  "prompt_changed": {
+    "status": 409,
+    "error": {
+      "code": "PT409",
+      "details": "prompt_changed",
+      "hint": null,
+      "message": "The goal question has changed. Refresh and review it."
+    }
+  },
+  "date_changed": {
+    "status": 409,
+    "error": {
+      "code": "PT409",
+      "details": "date_changed",
+      "hint": null,
+      "message": "The day has changed. Refresh and review the goal."
+    }
+  }
+}

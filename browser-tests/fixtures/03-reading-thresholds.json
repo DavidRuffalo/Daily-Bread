@@ -1,0 +1,570 @@
+{
+  "scenario": 3,
+  "title": "Check-in and reading streaks at two thresholds",
+  "pages": {
+    "owner": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 1,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T14:01:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": true,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Read together",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 3,
+                "outcome": "pending",
+                "eligible": 4,
+                "required": 4,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-13"
+              ]
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "success"
+              },
+              "current": 1,
+              "longest": 1
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Read together\" go?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "kind": "goal",
+            "name": "Read together",
+            "draft": false,
+            "scope": "shared",
+            "method": "complete",
+            "rhythm": "daily",
+            "target": 1,
+            "widgets": [
+              "completion_calendar",
+              "goal_streak_personal",
+              "goal_streak_group"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "optional",
+            "group_threshold": 100,
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 1,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000021",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T14:11:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": true,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Read, most of us",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 3,
+                "outcome": "success",
+                "eligible": 4,
+                "required": 3,
+                "provisional": true
+              },
+              "current": 1,
+              "longest": 1,
+              "threshold": 75
+            },
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-13"
+              ]
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "success"
+              },
+              "current": 1,
+              "longest": 1
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Read, most of us\" go?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": true,
+          "collective": null,
+          "definition": {
+            "id": "ee000000-0000-4000-8000-000000000021",
+            "kind": "goal",
+            "name": "Read, most of us",
+            "draft": false,
+            "scope": "shared",
+            "method": "complete",
+            "rhythm": "daily",
+            "target": 1,
+            "widgets": [
+              "completion_calendar",
+              "goal_streak_personal",
+              "goal_streak_group"
+            ],
+            "revision": 1,
+            "personalized": false,
+            "participation": "individual",
+            "response_mode": "optional",
+            "group_threshold": 75,
+            "pending_targets": []
+          },
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Seek First",
+        "icon_key": "book",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "checkin_streak_group": {
+            "today": {
+              "actual": 4,
+              "outcome": "success",
+              "eligible": 4,
+              "required": 4,
+              "provisional": true
+            },
+            "current": 1,
+            "longest": 1,
+            "threshold": 100
+          },
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 4,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          },
+          "checkin_streak_personal": {
+            "today": {
+              "outcome": "success"
+            },
+            "current": 1,
+            "longest": 1
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "notRead": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 1,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Read together",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 3,
+                "outcome": "pending",
+                "eligible": 4,
+                "required": 4,
+                "provisional": false
+              },
+              "current": 0,
+              "longest": 0,
+              "threshold": 100
+            },
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": []
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 0,
+              "longest": 0
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Read together\" go?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 1,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Read, most of us",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_group": {
+              "basis": "members",
+              "today": {
+                "actual": 3,
+                "outcome": "success",
+                "eligible": 4,
+                "required": 3,
+                "provisional": true
+              },
+              "current": 1,
+              "longest": 1,
+              "threshold": 75
+            },
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": []
+            },
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 0,
+              "longest": 0
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Read, most of us\" go?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Seek First",
+        "icon_key": "book",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 4,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "checkin_streak_group": {
+            "today": {
+              "actual": 4,
+              "outcome": "success",
+              "eligible": 4,
+              "required": 4,
+              "provisional": true
+            },
+            "current": 1,
+            "longest": 1,
+            "threshold": 100
+          },
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Casey"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Devon"
+              }
+            ],
+            "credited": 4,
+            "eligible": 4,
+            "period_date": "2027-01-13"
+          },
+          "checkin_streak_personal": {
+            "today": {
+              "outcome": "success"
+            },
+            "current": 1,
+            "longest": 1
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  }
+}

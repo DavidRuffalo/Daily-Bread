@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "node scripts/dev-local.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "hosted:sql": "node scripts/hosted-sql.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
     "preview": "vite preview"
   },
   "dependencies": {

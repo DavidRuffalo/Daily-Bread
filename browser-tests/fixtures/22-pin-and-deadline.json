@@ -1,0 +1,329 @@
+{
+  "scenario": 22,
+  "title": "A daily pin and a date-only deadline",
+  "pages": {
+    "beforeMidnight": {
+      "pin": {
+        "post": {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "body": "What are you writing today?",
+          "type": "post",
+          "prompt": null,
+          "goal_id": null,
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-13T14:00:00+00:00",
+          "author_name": "Avery",
+          "celebration": null,
+          "period_date": null,
+          "author_is_you": false
+        },
+        "expires_at": "2027-01-14T06:00:00+00:00",
+        "local_date": "2027-01-13"
+      },
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "records": [],
+            "completed": false,
+            "reported_incomplete_today": false
+          },
+          "kind": "independent_campaign",
+          "name": "Letters",
+          "unit": "letters",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": null,
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "letters",
+              "total": 0
+            },
+            "contribution_breakdown": {
+              "unit": "letters",
+              "total": 0,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 0,
+                  "is_you": true,
+                  "display_name": "Blake"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0,
+            "state": "open",
+            "total": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "target": 20,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 0
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": "2027-01-13",
+          "participation": "collective",
+          "can_participate": true,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Midnight",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-14T05:59:00+00:00",
+      "personal_goals": []
+    },
+    "afterMidnight": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "records": [],
+            "completed": false,
+            "reported_incomplete_today": false
+          },
+          "kind": "independent_campaign",
+          "name": "Letters",
+          "unit": "letters",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": null,
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "letters",
+              "total": 0
+            },
+            "contribution_breakdown": {
+              "unit": "letters",
+              "total": 0,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 0,
+                  "is_you": true,
+                  "display_name": "Blake"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0,
+            "state": "closed",
+            "total": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T14:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "target": 20,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 0
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": "2027-01-13",
+          "participation": "collective",
+          "can_participate": false,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Midnight",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-14",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-14",
+          "partial": false,
+          "opens_at": "2027-01-14T06:00:00+00:00",
+          "closes_at": "2027-01-15T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-01-14"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-14T06:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "feeds": {
+    "member": {
+      "items": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "body": "What are you writing today?",
+          "type": "post",
+          "prompt": null,
+          "goal_id": null,
+          "replies": [],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-13T14:00:00+00:00",
+          "author_name": "Avery",
+          "celebration": null,
+          "period_date": null,
+          "author_is_you": false
+        }
+      ],
+      "next_cursor": null
+    }
+  }
+}

@@ -1,14 +1,6 @@
 import type { ReactNode } from 'react'
 import Stack from '@mui/material/Stack'
-
-const visuallyHidden = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-} as const
+import { visuallyHidden } from './visuallyHidden'
 
 // The top bar shows the page title, so the page's h1 is for screen readers
 // only. Optional actions (like "New group") sit right-aligned above the cards.

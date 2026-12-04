@@ -1,0 +1,1168 @@
+{
+  "validate_group_config": [
+    {
+      "valid": true,
+      "errors": []
+    },
+    {
+      "valid": false,
+      "errors": [
+        {
+          "code": "invalid_length",
+          "path": "name"
+        },
+        {
+          "code": "question_required",
+          "path": "check_in.question"
+        },
+        {
+          "code": "required",
+          "path": "goals.0.method"
+        },
+        {
+          "code": "required",
+          "path": "goals.0.rhythm"
+        },
+        {
+          "code": "required",
+          "path": "goals.0.target"
+        }
+      ]
+    }
+  ],
+  "create_group_with_config": [
+    {
+      "name": "Contracts",
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "time_zone": "America/Chicago",
+      "config_revision": 1,
+      "time_zone_fallback": false
+    }
+  ],
+  "check_in": [
+    {
+      "answer": null,
+      "source": "check_in",
+      "credited": true,
+      "credited_at": "2027-01-11T14:00:00+00:00",
+      "period_date": "2027-01-11"
+    },
+    {
+      "answer": {
+        "id": "ee000000-0000-4000-8000-000000005010",
+        "body": "Patience.",
+        "type": "check_in_answer",
+        "prompt": "What did you learn?",
+        "goal_id": null,
+        "group_id": "ee000000-0000-4000-8000-000000000010",
+        "parent_id": null,
+        "reactions": {
+          "encourage": {
+            "mine": false,
+            "count": 0
+          }
+        },
+        "created_at": "2027-01-18T14:00:00+00:00",
+        "author_name": "Casey",
+        "celebration": null,
+        "period_date": "2027-01-18",
+        "author_is_you": true
+      },
+      "source": "check_in_answer",
+      "credited": true,
+      "credited_at": "2027-01-18T14:00:00+00:00",
+      "period_date": "2027-01-18"
+    }
+  ],
+  "create_post": [
+    {
+      "id": "ee000000-0000-4000-8000-000000005002",
+      "body": "Morning all.",
+      "type": "post",
+      "prompt": null,
+      "goal_id": null,
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "parent_id": null,
+      "reactions": {
+        "encourage": {
+          "mine": false,
+          "count": 0
+        }
+      },
+      "created_at": "2027-01-11T14:30:00+00:00",
+      "author_name": "Casey",
+      "celebration": null,
+      "period_date": null,
+      "author_is_you": true
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000005003",
+      "body": "Morning.",
+      "type": "reply",
+      "prompt": null,
+      "goal_id": null,
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "parent_id": "ee000000-0000-4000-8000-000000005002",
+      "reactions": {
+        "encourage": {
+          "mine": false,
+          "count": 0
+        }
+      },
+      "created_at": "2027-01-11T14:45:00+00:00",
+      "author_name": "Avery",
+      "celebration": null,
+      "period_date": null,
+      "author_is_you": true
+    }
+  ],
+  "set_reaction": [
+    {
+      "kind": "encourage",
+      "count": 1,
+      "active": true,
+      "post_id": "ee000000-0000-4000-8000-000000005002"
+    }
+  ],
+  "pin_post": [
+    {
+      "post_id": "ee000000-0000-4000-8000-000000005002",
+      "expires_at": "2027-01-12T06:00:00+00:00",
+      "local_date": "2027-01-11"
+    }
+  ],
+  "update_group_settings": [
+    {
+      "name": "Contracts",
+      "goals": [],
+      "check_in": {
+        "current": {
+          "mode": "quick",
+          "version": 1,
+          "schedule": "daily",
+          "activated_at": "2027-01-04T14:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-04T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "pending": {
+          "mode": "guided",
+          "version": 2,
+          "schedule": "weekly",
+          "activated_at": "2027-01-18T06:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-18T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "widgets": [
+          "participation_current"
+        ],
+        "question": "What did you learn?"
+      },
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "icon_key": "sprout",
+      "time_zone": "America/Chicago",
+      "banner_key": "default",
+      "description": "Every result once.",
+      "banner_focus_y": 50,
+      "config_revision": 2,
+      "featured_goal_id": null,
+      "personal_goals_allowed": true
+    }
+  ],
+  "get_group_config": [
+    {
+      "name": "Contracts",
+      "goals": [],
+      "check_in": {
+        "current": {
+          "mode": "quick",
+          "version": 1,
+          "schedule": "daily",
+          "activated_at": "2027-01-04T14:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-04T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "pending": {
+          "mode": "guided",
+          "version": 2,
+          "schedule": "weekly",
+          "activated_at": "2027-01-18T06:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-18T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "widgets": [
+          "participation_current"
+        ],
+        "question": "What did you learn?"
+      },
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "icon_key": "sprout",
+      "time_zone": "America/Chicago",
+      "banner_key": "default",
+      "description": "Every result once.",
+      "banner_focus_y": 50,
+      "config_revision": 2,
+      "featured_goal_id": null,
+      "personal_goals_allowed": true
+    }
+  ],
+  "save_goal": [
+    {
+      "id": "ee000000-0000-4000-8000-000000000020",
+      "me": {
+        "met": false,
+        "ratio": null,
+        "state": "unreported",
+        "actual": 0,
+        "period": {
+          "date": "2027-01-11",
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00"
+        },
+        "report": "unreported",
+        "target": 50,
+        "partial": true,
+        "records": [],
+        "baseline": null,
+        "completed": false,
+        "can_set_target": true,
+        "pending_target": null,
+        "reported_incomplete_today": false
+      },
+      "kind": "goal",
+      "name": "Reading",
+      "unit": "pages",
+      "scope": "shared",
+      "method": "add",
+      "rhythm": "weekly",
+      "source": null,
+      "creator": null,
+      "widgets": {
+        "accomplishments_group": {
+          "unit": "pages",
+          "total": 0
+        }
+      },
+      "featured": false,
+      "response": {
+        "mode": "optional",
+        "prompt": "How did \"Reading\" go?"
+      },
+      "revision": 1,
+      "direction": null,
+      "can_manage": true,
+      "collective": null,
+      "definition": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "kind": "goal",
+        "name": "Reading",
+        "unit": "pages",
+        "draft": true,
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "target": 50,
+        "widgets": [
+          "accomplishments_group"
+        ],
+        "revision": 1,
+        "personalized": true,
+        "participation": "individual",
+        "response_mode": "optional",
+        "group_threshold": 100,
+        "pending_targets": []
+      },
+      "archived_at": null,
+      "activated_at": "2027-01-11T17:00:00+00:00",
+      "personalized": true,
+      "deadline_date": null,
+      "participation": "individual",
+      "can_participate": true,
+      "collective_rhythm": null
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000000020",
+      "me": {
+        "met": false,
+        "ratio": null,
+        "state": "unreported",
+        "actual": 0,
+        "period": {
+          "date": "2027-01-11",
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00"
+        },
+        "report": "unreported",
+        "target": 50,
+        "partial": true,
+        "records": [],
+        "baseline": null,
+        "completed": false,
+        "can_set_target": true,
+        "pending_target": null,
+        "reported_incomplete_today": false
+      },
+      "kind": "goal",
+      "name": "Reading hour",
+      "unit": "pages",
+      "scope": "shared",
+      "method": "add",
+      "rhythm": "weekly",
+      "source": null,
+      "creator": null,
+      "widgets": {
+        "accomplishments_group": {
+          "unit": "pages",
+          "total": 0
+        }
+      },
+      "featured": false,
+      "response": {
+        "mode": "optional",
+        "prompt": "How did \"Reading hour\" go?"
+      },
+      "revision": 2,
+      "direction": null,
+      "can_manage": true,
+      "collective": null,
+      "definition": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "kind": "goal",
+        "name": "Reading hour",
+        "unit": "pages",
+        "draft": true,
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "target": 50,
+        "widgets": [
+          "accomplishments_group"
+        ],
+        "revision": 2,
+        "personalized": true,
+        "participation": "individual",
+        "response_mode": "optional",
+        "group_threshold": 100,
+        "pending_targets": []
+      },
+      "archived_at": null,
+      "activated_at": "2027-01-11T17:00:00+00:00",
+      "personalized": true,
+      "deadline_date": null,
+      "participation": "individual",
+      "can_participate": true,
+      "collective_rhythm": null
+    }
+  ],
+  "set_my_goal_target": [
+    {
+      "id": "ee000000-0000-4000-8000-000000000020",
+      "me": {
+        "met": false,
+        "ratio": null,
+        "state": "unreported",
+        "actual": 0,
+        "period": {
+          "date": "2027-01-11",
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00"
+        },
+        "report": "unreported",
+        "target": 40,
+        "partial": true,
+        "records": [],
+        "baseline": null,
+        "completed": false,
+        "can_set_target": true,
+        "pending_target": null,
+        "reported_incomplete_today": false
+      },
+      "kind": "goal",
+      "name": "Reading hour",
+      "unit": "pages",
+      "scope": "shared",
+      "method": "add",
+      "rhythm": "weekly",
+      "source": null,
+      "creator": null,
+      "widgets": {
+        "accomplishments_group": {
+          "unit": "pages",
+          "total": 0
+        }
+      },
+      "featured": false,
+      "response": {
+        "mode": "optional",
+        "prompt": "How did \"Reading hour\" go?"
+      },
+      "revision": 2,
+      "direction": null,
+      "can_manage": false,
+      "collective": null,
+      "definition": null,
+      "archived_at": null,
+      "activated_at": "2027-01-11T17:00:00+00:00",
+      "personalized": true,
+      "deadline_date": null,
+      "participation": "individual",
+      "can_participate": true,
+      "collective_rhythm": null
+    }
+  ],
+  "record_goal_activity": [
+    {
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": false,
+          "ratio": null,
+          "state": "in_progress",
+          "actual": 12.5,
+          "period": {
+            "date": "2027-01-11",
+            "opens_at": "2027-01-11T06:00:00+00:00",
+            "closes_at": "2027-01-18T06:00:00+00:00"
+          },
+          "report": "in_progress",
+          "target": 40,
+          "partial": true,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005004",
+              "kind": "add",
+              "amount": 12.5,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": "Chapter two.",
+              "local_date": "2027-01-11",
+              "can_correct": true,
+              "occurred_at": "2027-01-11T19:00:00+00:00",
+              "response_prompt": "How did \"Reading hour\" go?"
+            }
+          ],
+          "baseline": null,
+          "completed": false,
+          "can_set_target": true,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Reading hour",
+        "unit": "pages",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "accomplishments_group": {
+            "unit": "pages",
+            "total": 12.5
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "optional",
+          "prompt": "How did \"Reading hour\" go?"
+        },
+        "revision": 2,
+        "direction": null,
+        "can_manage": false,
+        "collective": null,
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T17:00:00+00:00",
+        "personalized": true,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "activity": {
+        "id": "ee000000-0000-4000-8000-000000005004",
+        "kind": "add",
+        "amount": 12.5,
+        "voided": false,
+        "goal_id": "ee000000-0000-4000-8000-000000000020",
+        "response": "Chapter two.",
+        "local_date": "2027-01-11",
+        "can_correct": true,
+        "occurred_at": "2027-01-11T19:00:00+00:00",
+        "response_prompt": "How did \"Reading hour\" go?"
+      },
+      "achieved_goal_ids": [],
+      "check_in_credited": true
+    }
+  ],
+  "void_goal_activity": [
+    {
+      "voided": true,
+      "activity_id": "ee000000-0000-4000-8000-000000005004"
+    }
+  ],
+  "arrange_goals": [
+    {
+      "name": "Contracts",
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "kind": "goal",
+          "name": "Stretch",
+          "draft": false,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "target": 1,
+          "widgets": [
+            "completion_calendar"
+          ],
+          "revision": 1,
+          "personalized": false,
+          "participation": "individual",
+          "response_mode": "required",
+          "group_threshold": 100,
+          "pending_targets": []
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "kind": "goal",
+          "name": "Reading hour",
+          "unit": "pages",
+          "draft": false,
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "target": 50,
+          "widgets": [
+            "accomplishments_group"
+          ],
+          "revision": 2,
+          "personalized": true,
+          "participation": "individual",
+          "response_mode": "optional",
+          "group_threshold": 100,
+          "pending_targets": []
+        }
+      ],
+      "check_in": {
+        "current": {
+          "mode": "quick",
+          "version": 1,
+          "schedule": "daily",
+          "activated_at": "2027-01-04T14:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-04T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "pending": {
+          "mode": "guided",
+          "version": 2,
+          "schedule": "weekly",
+          "activated_at": "2027-01-18T06:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-18T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "widgets": [
+          "participation_current"
+        ],
+        "question": "What did you learn?"
+      },
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "icon_key": "sprout",
+      "time_zone": "America/Chicago",
+      "banner_key": "default",
+      "description": "Every result once.",
+      "banner_focus_y": 50,
+      "config_revision": 3,
+      "featured_goal_id": "ee000000-0000-4000-8000-000000000020",
+      "personal_goals_allowed": true
+    }
+  ],
+  "archive_goal": [
+    {
+      "goal_id": "ee000000-0000-4000-8000-000000000021",
+      "revision": 2,
+      "archived_at": "2027-01-12T16:00:00+00:00"
+    }
+  ],
+  "list_archived_goals": [
+    [
+      {
+        "id": "ee000000-0000-4000-8000-000000000021",
+        "kind": "goal",
+        "name": "Stretch",
+        "unit": null,
+        "scope": "shared",
+        "method": "complete",
+        "rhythm": "daily",
+        "source": null,
+        "creator": null,
+        "direction": null,
+        "achieved_at": null,
+        "archived_at": "2027-01-12T16:00:00+00:00",
+        "activated_at": "2027-01-11T17:01:00+00:00",
+        "deadline_date": null,
+        "participation": "individual",
+        "collective_rhythm": null
+      }
+    ]
+  ],
+  "get_goal_history": [
+    {
+      "to": "2027-01-12",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": false,
+          "ratio": null,
+          "state": "unreported",
+          "actual": 0,
+          "period": {
+            "date": "2027-01-11",
+            "opens_at": "2027-01-11T06:00:00+00:00",
+            "closes_at": "2027-01-18T06:00:00+00:00"
+          },
+          "report": "unreported",
+          "target": 50,
+          "partial": true,
+          "records": [],
+          "baseline": null,
+          "completed": false,
+          "can_set_target": true,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Reading hour",
+        "unit": "pages",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "accomplishments_group": {
+            "unit": "pages",
+            "total": 0
+          }
+        },
+        "featured": true,
+        "response": {
+          "mode": "optional",
+          "prompt": "How did \"Reading hour\" go?"
+        },
+        "revision": 2,
+        "direction": null,
+        "can_manage": true,
+        "collective": null,
+        "definition": {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "kind": "goal",
+          "name": "Reading hour",
+          "unit": "pages",
+          "draft": false,
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "target": 50,
+          "widgets": [
+            "accomplishments_group"
+          ],
+          "revision": 2,
+          "personalized": true,
+          "participation": "individual",
+          "response_mode": "optional",
+          "group_threshold": 100,
+          "pending_targets": []
+        },
+        "archived_at": null,
+        "activated_at": "2027-01-11T17:00:00+00:00",
+        "personalized": true,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "member": {
+        "is_you": false,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000020",
+      "members": [
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        },
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000003",
+          "display_name": "Casey"
+        }
+      ],
+      "periods": [
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 40,
+          "outcome": "neutral",
+          "partial": true,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        }
+      ],
+      "records": [],
+      "group_periods": [
+        {
+          "actual": 0,
+          "outcome": "neutral",
+          "eligible": 3,
+          "required": 3,
+          "period_date": "2027-01-11",
+          "provisional": false
+        }
+      ],
+      "collective_periods": []
+    }
+  ],
+  "get_check_in_history": [
+    {
+      "to": "2027-01-12",
+      "from": "2027-01-04",
+      "periods": [
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "neutral",
+            "eligible": 0,
+            "required": 0,
+            "provisional": false
+          },
+          "outcome": "neutral",
+          "partial": true,
+          "credited": false,
+          "opens_at": "2027-01-04T06:00:00+00:00",
+          "closes_at": "2027-01-05T06:00:00+00:00",
+          "period_date": "2027-01-04"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-05T06:00:00+00:00",
+          "closes_at": "2027-01-06T06:00:00+00:00",
+          "period_date": "2027-01-05"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-06T06:00:00+00:00",
+          "closes_at": "2027-01-07T06:00:00+00:00",
+          "period_date": "2027-01-06"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-07T06:00:00+00:00",
+          "closes_at": "2027-01-08T06:00:00+00:00",
+          "period_date": "2027-01-07"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-08T06:00:00+00:00",
+          "closes_at": "2027-01-09T06:00:00+00:00",
+          "period_date": "2027-01-08"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-09T06:00:00+00:00",
+          "closes_at": "2027-01-10T06:00:00+00:00",
+          "period_date": "2027-01-09"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "fail",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "fail",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-10T06:00:00+00:00",
+          "closes_at": "2027-01-11T06:00:00+00:00",
+          "period_date": "2027-01-10"
+        },
+        {
+          "group": {
+            "actual": 3,
+            "outcome": "success",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "success",
+          "partial": false,
+          "credited": true,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-12T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        },
+        {
+          "group": {
+            "actual": 0,
+            "outcome": "pending",
+            "eligible": 3,
+            "required": 3,
+            "provisional": false
+          },
+          "outcome": "pending",
+          "partial": false,
+          "credited": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T06:00:00+00:00",
+          "period_date": "2027-01-12"
+        }
+      ],
+      "first_date": "2027-01-04"
+    }
+  ],
+  "get_group_page": [
+    {
+      "pin": {
+        "post": {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "body": "Morning all.",
+          "type": "post",
+          "prompt": null,
+          "goal_id": null,
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 1
+            }
+          },
+          "created_at": "2027-01-11T14:30:00+00:00",
+          "author_name": "Casey",
+          "celebration": null,
+          "period_date": null,
+          "author_is_you": false
+        },
+        "expires_at": "2027-01-12T06:00:00+00:00",
+        "local_date": "2027-01-11"
+      },
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 40,
+            "partial": true,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": true,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Reading hour",
+          "unit": "pages",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "pages",
+              "total": 0
+            }
+          },
+          "featured": true,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Reading hour\" go?"
+          },
+          "revision": 2,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T17:00:00+00:00",
+          "personalized": true,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Contracts",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "Every result once.",
+        "member_count": 3,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-11",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": true
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-11",
+          "partial": false,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-12T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              },
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Casey"
+              }
+            ],
+            "credited": 3,
+            "eligible": 3,
+            "period_date": "2027-01-11"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": {
+          "mode": "guided",
+          "version": 2,
+          "schedule": "weekly",
+          "activated_at": "2027-01-18T06:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-18T06:00:00+00:00",
+          "group_threshold": 100
+        }
+      },
+      "revisions": {
+        "config_revision": 3
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-11T21:00:00+00:00",
+      "personal_goals": []
+    }
+  ],
+  "get_my_groups_overview": [
+    [
+      {
+        "name": "Contracts",
+        "role": "member",
+        "check_in": {
+          "period": {
+            "date": "2027-01-18",
+            "opens_at": "2027-01-18T06:00:00+00:00",
+            "closes_at": "2027-01-25T06:00:00+00:00"
+          },
+          "credited": false,
+          "eligible": 3,
+          "credited_count": 1
+        },
+        "group_id": "ee000000-0000-4000-8000-000000000010",
+        "icon_key": "sprout",
+        "time_zone": "America/Chicago",
+        "member_count": 3
+      }
+    ]
+  ],
+  "get_community_feed": [
+    {
+      "items": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005010",
+          "body": "Patience.",
+          "type": "check_in_answer",
+          "prompt": "What did you learn?",
+          "goal_id": null,
+          "replies": [],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-18T14:00:00+00:00",
+          "author_name": "Casey",
+          "celebration": null,
+          "period_date": "2027-01-18",
+          "author_is_you": false
+        }
+      ],
+      "next_cursor": {
+        "id": "ee000000-0000-4000-8000-000000005010",
+        "created_at": "2027-01-18T14:00:00+00:00"
+      }
+    },
+    {
+      "items": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005010",
+          "body": "Patience.",
+          "type": "check_in_answer",
+          "prompt": "What did you learn?",
+          "goal_id": null,
+          "replies": [],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-18T14:00:00+00:00",
+          "author_name": "Casey",
+          "celebration": null,
+          "period_date": "2027-01-18",
+          "author_is_you": false
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "body": "Morning all.",
+          "type": "post",
+          "prompt": null,
+          "goal_id": null,
+          "replies": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005003",
+              "body": "Morning.",
+              "type": "reply",
+              "prompt": null,
+              "goal_id": null,
+              "group_id": "ee000000-0000-4000-8000-000000000010",
+              "parent_id": "ee000000-0000-4000-8000-000000005002",
+              "reactions": {
+                "encourage": {
+                  "mine": false,
+                  "count": 0
+                }
+              },
+              "created_at": "2027-01-11T14:45:00+00:00",
+              "author_name": "Avery",
+              "celebration": null,
+              "period_date": null,
+              "author_is_you": false
+            }
+          ],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 1
+            }
+          },
+          "created_at": "2027-01-11T14:30:00+00:00",
+          "author_name": "Casey",
+          "celebration": null,
+          "period_date": null,
+          "author_is_you": false
+        }
+      ],
+      "next_cursor": null
+    }
+  ],
+  "unpin_post": [
+    true
+  ]
+}

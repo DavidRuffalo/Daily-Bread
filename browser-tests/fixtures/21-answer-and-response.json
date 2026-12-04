@@ -1,0 +1,360 @@
+{
+  "scenario": 21,
+  "title": "A guided answer and a goal response",
+  "pages": {
+    "member": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": true,
+            "ratio": null,
+            "state": "met",
+            "actual": 1,
+            "period": {
+              "date": "2027-01-13",
+              "opens_at": "2027-01-13T06:00:00+00:00",
+              "closes_at": "2027-01-14T06:00:00+00:00"
+            },
+            "report": "met",
+            "target": 1,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "complete",
+                "amount": null,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": "Kept this one private to the goal.",
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T14:30:00+00:00",
+                "response_prompt": "How did \"Journal\" go?"
+              }
+            ],
+            "baseline": null,
+            "completed": true,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Journal",
+          "unit": null,
+          "scope": "shared",
+          "method": "complete",
+          "rhythm": "daily",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "completion_calendar": {
+              "to": "2027-01-13",
+              "from": "2027-01-11",
+              "dates": [
+                "2027-01-13"
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "How did \"Journal\" go?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T14:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Reflect",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": true,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "guided",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": "What mattered today?",
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "feeds": {
+    "member": {
+      "items": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "body": "A long call with family.",
+          "type": "check_in_answer",
+          "prompt": "What mattered today?",
+          "goal_id": null,
+          "replies": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005003",
+              "body": "Thank you for sharing.",
+              "type": "reply",
+              "prompt": null,
+              "goal_id": null,
+              "group_id": "ee000000-0000-4000-8000-000000000010",
+              "parent_id": "ee000000-0000-4000-8000-000000005001",
+              "reactions": {
+                "encourage": {
+                  "mine": false,
+                  "count": 0
+                }
+              },
+              "created_at": "2027-01-13T15:00:00+00:00",
+              "author_name": "Avery",
+              "celebration": null,
+              "period_date": null,
+              "author_is_you": false
+            }
+          ],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-13T14:00:00+00:00",
+          "author_name": "Blake",
+          "celebration": null,
+          "period_date": "2027-01-13",
+          "author_is_you": true
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "histories": {
+    "member": {
+      "to": "2027-01-13",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": true,
+          "ratio": null,
+          "state": "met",
+          "actual": 1,
+          "period": {
+            "date": "2027-01-13",
+            "opens_at": "2027-01-13T06:00:00+00:00",
+            "closes_at": "2027-01-14T06:00:00+00:00"
+          },
+          "report": "met",
+          "target": 1,
+          "partial": false,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005002",
+              "kind": "complete",
+              "amount": null,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": "Kept this one private to the goal.",
+              "local_date": "2027-01-13",
+              "can_correct": true,
+              "occurred_at": "2027-01-13T14:30:00+00:00",
+              "response_prompt": "How did \"Journal\" go?"
+            }
+          ],
+          "baseline": null,
+          "completed": true,
+          "can_set_target": false,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Journal",
+        "unit": null,
+        "scope": "shared",
+        "method": "complete",
+        "rhythm": "daily",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "completion_calendar": {
+            "to": "2027-01-13",
+            "from": "2027-01-11",
+            "dates": [
+              "2027-01-13"
+            ]
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "optional",
+          "prompt": "How did \"Journal\" go?"
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": false,
+        "collective": null,
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T14:00:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "member": {
+        "is_you": true,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000020",
+      "members": [
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        }
+      ],
+      "periods": [
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 1,
+          "outcome": "neutral",
+          "partial": true,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-12T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        },
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 1,
+          "outcome": "fail",
+          "partial": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T06:00:00+00:00",
+          "period_date": "2027-01-12"
+        },
+        {
+          "met": true,
+          "state": "met",
+          "actual": 1,
+          "target": 1,
+          "outcome": "success",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00",
+          "period_date": "2027-01-13"
+        }
+      ],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "kind": "complete",
+          "amount": null,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000020",
+          "response": "Kept this one private to the goal.",
+          "local_date": "2027-01-13",
+          "can_correct": true,
+          "occurred_at": "2027-01-13T14:30:00+00:00",
+          "response_prompt": "How did \"Journal\" go?"
+        }
+      ],
+      "group_periods": [
+        {
+          "actual": 0,
+          "outcome": "neutral",
+          "eligible": 2,
+          "required": 2,
+          "period_date": "2027-01-11",
+          "provisional": false
+        },
+        {
+          "actual": 0,
+          "outcome": "fail",
+          "eligible": 2,
+          "required": 2,
+          "period_date": "2027-01-12",
+          "provisional": false
+        },
+        {
+          "actual": 1,
+          "outcome": "pending",
+          "eligible": 2,
+          "required": 2,
+          "period_date": "2027-01-13",
+          "provisional": false
+        }
+      ],
+      "collective_periods": []
+    }
+  }
+}

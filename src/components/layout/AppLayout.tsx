@@ -5,7 +5,6 @@ import Box from '@mui/material/Box'
 import Toolbar from '@mui/material/Toolbar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useTheme } from '@mui/material/styles'
-import { useGroups } from '../../context/GroupsContext'
 import NavDrawer from './NavDrawer'
 import TopBar from './TopBar'
 
@@ -70,12 +69,18 @@ export default function AppLayout({ children, email, onSignOut, signingOut, logo
   )
 }
 
+// A group's own header carries its name, so the bar names the kind of page.
 function usePageTitle(): string {
   const { pathname } = useLocation()
-  const { groups } = useGroups()
   if (pathname === '/') return 'My groups'
   if (pathname === '/account') return 'Account'
-  const groupMatch = matchPath('/groups/:groupId', pathname)
-  if (groupMatch) return groups.find((group) => group.id === groupMatch.params.groupId)?.name ?? 'Group'
+  if (pathname === '/groups/new') return 'Create a group'
+  if (matchPath('/groups/:groupId', pathname)) return 'Group'
+  if (matchPath('/groups/:groupId/manage', pathname)) return 'Manage group'
+  if (matchPath('/groups/:groupId/goals/new', pathname)) return 'Add goal'
+  if (matchPath('/groups/:groupId/goals/:goalId/edit', pathname)) return 'Edit goal'
+  if (matchPath('/groups/:groupId/history', pathname)) return 'Check-in history'
+  if (matchPath('/groups/:groupId/goals/archive', pathname)) return 'Past goals'
+  if (matchPath('/groups/:groupId/goals/:goalId', pathname)) return 'Goal'
   return 'Daily Bread'
 }

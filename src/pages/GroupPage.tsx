@@ -1,189 +1,111 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Divider from '@mui/material/Divider'
-import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
-import GroupNameEditor from '../components/GroupNameEditor'
+import GroupPageView from '../components/group/GroupPageView'
+import { ActionsContext, checkInId, goTo } from '../components/group/actions.ts'
+import { GoalActionsContext } from '../components/goals/actions.ts'
+import GroupSettingsDialog from '../components/GroupSettingsDialog'
+import { GroupError, GroupLoading, GroupMissing } from '../components/GroupUnavailable'
 import { useGroups } from '../context/GroupsContext'
-import ContentCard from '../components/layout/ContentCard'
-import PageHeading from '../components/layout/PageHeading'
-import CheckInFeed from '../components/checkins/CheckInFeed'
-import CheckInForm from '../components/checkins/CheckInForm'
-import WeeklyCheckIn from '../components/checkins/WeeklyCheckIn'
-import QuestionEditor from '../components/checkins/QuestionEditor'
-import GroupInviteControls from '../components/GroupInviteControls'
-import GroupMemberRoster from '../components/GroupMemberRoster'
-import { useGroupCheckIns } from '../hooks/useGroupCheckIns'
-import { supabase } from '../lib/supabase'
-import LeaveGroupControl from '../components/LeaveGroupControl'
-
-type Group = { id: string; name: string; created_by: string }
-
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { useCommunityFeed } from '../hooks/useCommunityFeed.ts'
+import { useGoalWrites } from '../hooks/useGoalWrites.ts'
+import { useGroupActions } from '../hooks/useGroupActions.ts'
+import { useShareBox } from '../hooks/useShareBox.ts'
+import { useGroupPage } from '../hooks/useGroupPage.ts'
+import { usePeriodRefresh } from '../hooks/usePeriodRefresh.ts'
+import { findThread } from '../lib/page/feed.ts'
+import { uuidPattern } from '../lib/page/ids.ts'
 
 export default function GroupPage({ userId }: { userId: string }) {
   const { groupId = '' } = useParams()
+  if (!uuidPattern.test(groupId)) return <GroupMissing />
   // Remount per group and user so no state carries over between them.
-  return <GroupLoader key={`${userId}-${groupId}`} groupId={groupId} userId={userId} />
+  return <GroupScreen key={`${userId}-${groupId}`} groupId={groupId} userId={userId} />
 }
 
-// Loads the group (row-level security only returns groups you belong to),
-// then shows its dashboard, or not-found and error states.
-function GroupLoader({ groupId, userId }: { groupId: string; userId: string }) {
-  const { updateGroupName } = useGroups()
-  const validId = uuidPattern.test(groupId)
-  const [group, setGroup] = useState<Group | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>(validId ? 'loading' : 'missing')
-  const [attempt, setAttempt] = useState(0)
+const answerCheckIn = () => goTo(checkInId)
 
-  useEffect(() => {
-    if (!validId) return
-    let ignore = false
-    const controller = new AbortController()
-
-    async function loadGroup() {
-      try {
-        const { data, error } = await supabase
-          .from('groups')
-          .select('id, name, created_by')
-          .eq('id', groupId)
-          .abortSignal(controller.signal)
-          .maybeSingle<Group>()
-        if (ignore) return
-        if (error) throw error
-        setGroup(data)
-        setStatus(data ? 'ready' : 'missing')
-      } catch {
-        if (!ignore) setStatus('error')
-      }
-    }
-
-    void loadGroup()
-    return () => {
-      ignore = true
-      controller.abort()
-    }
-  }, [groupId, validId, attempt])
-
-  if (status === 'loading') {
-    return (
-      <Box sx={gridSx(false)} role="status" aria-label="Loading group">
-        <Skeleton variant="rounded" height={320} sx={{ gridArea: 'checkin' }} />
-        <Skeleton variant="rounded" height={320} sx={{ gridArea: 'feed' }} />
-      </Box>
-    )
-  }
-
-  if (status === 'missing') {
-    return (
-      <ContentCard>
-        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
-          <h1>Group not found</h1>
-          <p>This group doesn't exist, or you aren't a member. Ask the owner for an invite link.</p>
-          <Button component={Link} to="/" variant="contained">Go to My groups</Button>
-        </Stack>
-      </ContentCard>
-    )
-  }
-
-  if (status === 'error' || !group) {
-    return (
-      <Alert severity="error" action={
-        <Button color="inherit" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1) }}>Try again</Button>
-      }>
-        Unable to load this group. Check your connection and try again.
-      </Alert>
-    )
-  }
-
-  return <GroupDashboard group={group} userId={userId} onNameChange={(name) => {
-    setGroup({ ...group, name })
-    updateGroupName(group.id, name)
-  }} />
-}
-
-// Desktop: check in and owner settings on the left, the feed on the right.
-// Phone: one column — check in, feed, then settings.
-function gridSx(withSettings: boolean) {
-  return {
-    display: 'grid',
-    gap: 2,
-    alignItems: 'start',
-    gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 7fr)' },
-    gridTemplateAreas: {
-      xs: withSettings ? '"checkin" "feed" "settings"' : '"checkin" "feed"',
-      md: withSettings ? '"checkin feed" "settings feed"' : '"checkin feed"',
-    },
-  }
-}
-
-function GroupDashboard({ group, userId, onNameChange }: {
-  group: Group
-  userId: string
-  onNameChange: (name: string) => void
-}) {
-  const isOwner = group.created_by === userId
-  const { prompt, setPrompt, checkIns, addCheckIn, loading, loadError, reload } = useGroupCheckIns(group.id)
-  const [questionSaved, setQuestionSaved] = useState(false)
-
-  // Arriving from a group tile's Check in button: jump to the check-in form.
+function GroupScreen({ groupId, userId }: { groupId: string; userId: string }) {
+  const { reload: reloadGroups } = useGroups()
+  const group = useGroupPage(groupId)
+  const feed = useCommunityFeed(groupId)
+  const [highlight, setHighlight] = useState<string | null>(null)
+  // A group just created opens on its invitation.
   const location = useLocation()
-  const wantsCheckIn = (location.state as { checkIn?: boolean } | null)?.checkIn === true
+  const arrival = location.state as
+    { checkIn?: boolean; compose?: boolean; invite?: boolean; zoneFallback?: boolean } | null
+  const [dialogOpen, setDialogOpen] = useState(arrival?.invite === true)
+  const [welcome] = useState(() => arrival?.invite ? { zoneFallback: !!arrival.zoneFallback } : null)
+  const navigate = useNavigate()
+  // Only once: a reload or a return does not reopen the invitation.
+  const invited = arrival?.invite === true
+  const { pathname } = location
   useEffect(() => {
-    if (!wantsCheckIn) return
-    const form = document.getElementById('check-in-form')
-    form?.scrollIntoView({ block: 'start' })
-    form?.querySelector<HTMLElement>('[role="combobox"], textarea')?.focus()
-  }, [wantsCheckIn])
+    if (invited) navigate(pathname, { replace: true, state: null })
+  }, [invited, navigate, pathname])
+  const shareBox = useShareBox()
+  const actions = useGroupActions({
+    userId, groupId, group, feed, onAnswer: setHighlight, onShared: shareBox.listen,
+  })
+
+  // Arriving from a group tile's Check in button, or from a goal's page with
+  // something to share.
+  const focusCheckIn = arrival?.checkIn === true
+  const focusComposer = arrival?.compose === true
+
+  const { refresh: refreshPage } = group
+  const { refresh: refreshFeed, reach } = feed
+  const reloadAll = useCallback(() => {
+    void refreshPage()
+    void refreshFeed()
+  }, [refreshPage, refreshFeed])
+  usePeriodRefresh(group.page, group.fetchedAt, group.failures, reloadAll)
+  const feedChanged = useCallback(() => void refreshFeed(), [refreshFeed])
+  const goalActions = useGoalWrites({
+    userId, groupId, group, onChanged: feedChanged, share: shareBox.offer, answerCheckIn,
+  })
+
+  // Today's discussion may be older than the newest page; fetch its replies.
+  const pinnedPost = group.page?.pin?.post.id
+  const needsPinned = !!pinnedPost && feed.status === 'ready' && !findThread(feed.items, pinnedPost)
+  useEffect(() => {
+    if (needsPinned) void reach(pinnedPost)
+  }, [needsPinned, pinnedPost, reach])
+
+  useEffect(() => {
+    if (group.status === 'missing') reloadGroups()
+  }, [group.status, reloadGroups])
+
+  if (group.status === 'loading') return <GroupLoading />
+  if (group.status === 'missing') return <GroupMissing />
+  if (!group.page) return <GroupError onRetry={group.retry} />
+
+  const pinned = group.page.pin
+  const shown = pinned && feed.pending[pinned.post.id]
+    ? { ...group.page, pin: { ...pinned, post: { ...pinned.post, reactions: { encourage: feed.pending[pinned.post.id] } } } }
+    : group.page
 
   return (
-    <Stack spacing={2}>
-      <PageHeading title={group.name} />
-      <Box>
-        <Chip size="small" label={isOwner ? 'Owner' : 'Member'} color={isOwner ? 'primary' : 'default'} variant="outlined" />
-      </Box>
-      <Box sx={gridSx(isOwner)}>
-        <Stack sx={{ gridArea: 'checkin' }} spacing={2}>
-          <ContentCard>
-            <CheckInForm groupId={group.id} prompt={prompt} disabled={loading || !!loadError} onPosted={addCheckIn} />
-          </ContentCard>
-          <WeeklyCheckIn groupId={group.id} question={prompt} onPosted={addCheckIn} />
+    <ActionsContext.Provider value={actions}>
+      <GoalActionsContext.Provider value={goalActions}>
+        <Stack spacing={2}>
+          {group.failures > 0 && (
+            <Alert severity="warning" action={<Button color="inherit" onClick={reloadAll}>Try again</Button>}>
+              Unable to refresh. What you see may be out of date; unsent text is kept.
+            </Alert>
+          )}
+          <GroupPageView page={shown} focusCheckIn={focusCheckIn} focusComposer={focusComposer} onOpenMembers={() => setDialogOpen(true)}
+            community={{
+              status: feed.status, items: feed.items, hasOlder: feed.hasOlder, loadingOlder: feed.loadingOlder,
+              refreshing: feed.refreshing, error: feed.error, highlight,
+            }} />
         </Stack>
-        <Stack sx={{ gridArea: 'feed' }} spacing={2}>
-          <ContentCard>
-            <CheckInFeed checkIns={checkIns} userId={userId} loading={loading} loadError={loadError} onRefresh={reload} />
-          </ContentCard>
-          <GroupMemberRoster groupId={group.id} />
-        </Stack>
-        {isOwner && (
-          <Box sx={{ gridArea: 'settings' }}>
-            <ContentCard>
-              <Stack component="section" spacing={2} aria-labelledby="settings-heading">
-                <h2 id="settings-heading">Group settings</h2>
-                <GroupNameEditor groupId={group.id} name={group.name} onNameChange={onNameChange} />
-                <Divider />
-                <h3>Check-in question</h3>
-                {prompt && (
-                  <QuestionEditor key={prompt} groupId={group.id} prompt={prompt} disabled={loading || !!loadError}
-                    onSaved={(saved) => { setPrompt(saved); setQuestionSaved(true) }} />
-                )}
-                {questionSaved && (
-                  <Alert severity="success" role="status" onClose={() => setQuestionSaved(false)}>
-                    Question saved. Existing posts keep their original question.
-                  </Alert>
-                )}
-                <Divider />
-                <GroupInviteControls groupId={group.id} />
-              </Stack>
-            </ContentCard>
-          </Box>
-        )}
-      </Box>
-      {!isOwner && <LeaveGroupControl groupId={group.id} name={group.name} />}
-    </Stack>
+      </GoalActionsContext.Provider>
+      <GroupSettingsDialog page={shown} open={dialogOpen} onClose={() => setDialogOpen(false)}
+        notice={welcome ? `${shown.group.name} is ready. Invite people to join you.${
+          welcome.zoneFallback ? ' Your time zone was not recognized, so dates follow America/Chicago.' : ''}` : null} />
+    </ActionsContext.Provider>
   )
 }

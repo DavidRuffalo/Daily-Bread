@@ -1,0 +1,683 @@
+{
+  "scenario": 11,
+  "title": "A sprint linked to a weekly add goal",
+  "pages": {
+    "running": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 9,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": true,
+                "occurred_at": "2027-01-12T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 4,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T13:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Weekly miles",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "miles",
+              "total": 9
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": null,
+          "kind": "linked_campaign",
+          "name": "50-mile sprint",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": null,
+          "source": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "name": "Weekly miles"
+          },
+          "creator": null,
+          "widgets": {
+            "contribution_breakdown": {
+              "unit": "miles",
+              "total": 5,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 5,
+                  "is_you": true,
+                  "display_name": "Blake"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.1,
+            "state": "open",
+            "total": 5,
+            "period": {
+              "date": "2027-01-12",
+              "opens_at": "2027-01-12T06:00:00+00:00",
+              "closes_at": null
+            },
+            "target": 50,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 5
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-12T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "collective",
+          "can_participate": false,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Run club",
+        "icon_key": "run",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-12",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-12",
+          "partial": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-12"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-12T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "achieved": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 9,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 10,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-12",
+                "can_correct": false,
+                "occurred_at": "2027-01-12T13:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 4,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T13:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Weekly miles",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "miles",
+              "total": 54
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": null,
+          "kind": "linked_campaign",
+          "name": "50-mile sprint",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": null,
+          "source": {
+            "id": "ee000000-0000-4000-8000-000000000020",
+            "name": "Weekly miles"
+          },
+          "creator": null,
+          "widgets": {
+            "contribution_breakdown": {
+              "unit": "miles",
+              "total": 50,
+              "former": null,
+              "members": [
+                {
+                  "amount": 45,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 5,
+                  "is_you": true,
+                  "display_name": "Blake"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 1,
+            "state": "achieved",
+            "total": 50,
+            "period": {
+              "date": "2027-01-12",
+              "opens_at": "2027-01-12T06:00:00+00:00",
+              "closes_at": "2027-01-13T13:00:00+00:00"
+            },
+            "target": 50,
+            "partial": false,
+            "achieved_at": "2027-01-13T13:00:00+00:00",
+            "pending_target": null,
+            "my_contribution": 5
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-12T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "collective",
+          "can_participate": false,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Run club",
+        "icon_key": "run",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": true,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "feeds": {
+    "member": {
+      "items": [
+        {
+          "id": "ff000000-0000-4000-8000-000000000001",
+          "body": null,
+          "type": "celebration",
+          "prompt": null,
+          "goal_id": "ee000000-0000-4000-8000-000000000021",
+          "replies": [],
+          "group_id": "ee000000-0000-4000-8000-000000000010",
+          "parent_id": null,
+          "reactions": {
+            "encourage": {
+              "mine": false,
+              "count": 0
+            }
+          },
+          "created_at": "2027-01-13T13:00:00+00:00",
+          "author_name": null,
+          "celebration": {
+            "kind": "linked_campaign",
+            "name": "50-mile sprint",
+            "unit": "miles",
+            "total": 50,
+            "method": "add",
+            "target": 50,
+            "goal_id": "ee000000-0000-4000-8000-000000000021"
+          },
+          "period_date": null,
+          "author_is_you": false
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "histories": {
+    "sprint": {
+      "to": "2027-01-13",
+      "from": "2027-01-12",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000021",
+        "me": null,
+        "kind": "linked_campaign",
+        "name": "50-mile sprint",
+        "unit": "miles",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": null,
+        "source": {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "name": "Weekly miles"
+        },
+        "creator": null,
+        "widgets": {
+          "contribution_breakdown": {
+            "unit": "miles",
+            "total": 50,
+            "former": null,
+            "members": [
+              {
+                "amount": 45,
+                "is_you": false,
+                "display_name": "Avery"
+              },
+              {
+                "amount": 5,
+                "is_you": true,
+                "display_name": "Blake"
+              }
+            ]
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "none",
+          "prompt": null
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": false,
+        "collective": {
+          "ratio": 1,
+          "state": "achieved",
+          "total": 50,
+          "period": {
+            "date": "2027-01-12",
+            "opens_at": "2027-01-12T06:00:00+00:00",
+            "closes_at": "2027-01-13T13:00:00+00:00"
+          },
+          "target": 50,
+          "partial": false,
+          "achieved_at": "2027-01-13T13:00:00+00:00",
+          "pending_target": null,
+          "my_contribution": 5
+        },
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-12T06:00:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "collective",
+        "can_participate": false,
+        "collective_rhythm": "one_time"
+      },
+      "member": {
+        "is_you": true,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000021",
+      "members": [
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        }
+      ],
+      "periods": [],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "kind": "add",
+          "amount": 5,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000020",
+          "response": null,
+          "local_date": "2027-01-12",
+          "can_correct": false,
+          "occurred_at": "2027-01-12T13:00:00+00:00",
+          "response_prompt": null
+        }
+      ],
+      "group_periods": [],
+      "collective_periods": [
+        {
+          "met": true,
+          "total": 50,
+          "target": 50,
+          "partial": false,
+          "opens_at": "2027-01-12T06:00:00+00:00",
+          "closes_at": "2027-01-13T13:00:00+00:00",
+          "period_date": "2027-01-12"
+        }
+      ]
+    }
+  },
+  "records": {
+    "achieving": {
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": true,
+          "ratio": null,
+          "state": "met",
+          "actual": 45,
+          "period": {
+            "date": "2027-01-11",
+            "opens_at": "2027-01-11T06:00:00+00:00",
+            "closes_at": "2027-01-18T06:00:00+00:00"
+          },
+          "report": "met",
+          "target": 10,
+          "partial": false,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005003",
+              "kind": "add",
+              "amount": 45,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": null,
+              "local_date": "2027-01-13",
+              "can_correct": false,
+              "occurred_at": "2027-01-13T13:00:00+00:00",
+              "response_prompt": null
+            }
+          ],
+          "baseline": null,
+          "completed": false,
+          "can_set_target": false,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Weekly miles",
+        "unit": "miles",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "accomplishments_group": {
+            "unit": "miles",
+            "total": 54
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "none",
+          "prompt": null
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": true,
+        "collective": null,
+        "definition": {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "kind": "goal",
+          "name": "Weekly miles",
+          "unit": "miles",
+          "draft": false,
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "target": 10,
+          "widgets": [
+            "accomplishments_group"
+          ],
+          "revision": 1,
+          "personalized": false,
+          "participation": "individual",
+          "response_mode": "none",
+          "group_threshold": 100,
+          "pending_targets": []
+        },
+        "archived_at": null,
+        "activated_at": "2027-01-11T06:00:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "activity": {
+        "id": "ee000000-0000-4000-8000-000000005003",
+        "kind": "add",
+        "amount": 45,
+        "voided": false,
+        "goal_id": "ee000000-0000-4000-8000-000000000020",
+        "response": null,
+        "local_date": "2027-01-13",
+        "can_correct": false,
+        "occurred_at": "2027-01-13T13:00:00+00:00",
+        "response_prompt": null
+      },
+      "achieved_goal_ids": [
+        "ee000000-0000-4000-8000-000000000021"
+      ],
+      "check_in_credited": true
+    }
+  }
+}

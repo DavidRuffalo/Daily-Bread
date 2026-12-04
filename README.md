@@ -89,6 +89,10 @@ rows. [Database setup and tests](supabase/README.md)
 Restart the server after changing environment settings.
 Press Ctrl+C to stop it.
 
+`npm run dev` uses the project named in `.env.local`. To run against a local
+database instead, use `npm run dev:local`; see
+[local database development](docs/redesign/local-development.md).
+
 For a new Supabase project, apply the repository migrations to that
 project before testing profiles, groups, or check-ins. The database guide
 includes the migration commands and how to check the target project.

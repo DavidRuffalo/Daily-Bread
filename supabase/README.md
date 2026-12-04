@@ -4,6 +4,15 @@ SQL migrations are kept in `migrations/` so database changes can be reviewed
 with the feature that uses them. Adding a migration file does not apply it
 to the hosted Supabase project.
 
+To run a local Supabase stack, the concurrency tests in Docker, or the app
+against a local database, see
+[local database development](../docs/redesign/local-development.md).
+
+> The `20261203*_redesign_*` migrations are **not applied to hosted Supabase**.
+> A `migration up --remote` run from a branch that contains them would apply
+> them. Get approval first and follow
+> [the cutover plan](../docs/redesign/technical-designs/TD-01-backend-and-data-model.md).
+
 ## Run the SQL access suites locally
 
 Use the same Node.js toolchain as the app. From the repository root, run:
@@ -17,8 +26,9 @@ On macOS or Linux, use `npm` without `.cmd`. After installing once, rerun
 the test command when changing a migration or suite.
 
 Each run creates an in-memory PostgreSQL database with [PGlite](https://pglite.dev/docs/).
-It applies the migrations in filename order, runs each `*_access.sql` suite,
-and checks that the test rows roll back after each suite. A failure prints the
+It applies the migrations in filename order, runs each `*_access.sql` and
+`redesign_*.sql` suite, and checks that the test rows roll back after each
+one. A failure prints the
 migration or suite filename, the error, and the SQLSTATE when available.
 
 The group isolation suite checks a user who owns one group, joins a

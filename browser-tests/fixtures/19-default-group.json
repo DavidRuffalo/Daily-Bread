@@ -1,0 +1,103 @@
+{
+  "scenario": 19,
+  "title": "A new group with only a name",
+  "pages": {
+    "owner": {
+      "pin": null,
+      "goals": [],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Just a name",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 1,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "owner",
+        "can_manage": true,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": true,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": false,
+                "display_name": "Avery"
+              }
+            ],
+            "credited": 0,
+            "eligible": 0,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "configs": {
+    "owner": {
+      "name": "Just a name",
+      "goals": [],
+      "check_in": {
+        "current": {
+          "mode": "quick",
+          "version": 1,
+          "schedule": "daily",
+          "activated_at": "2027-01-13T15:00:00+00:00",
+          "weekday_mask": null,
+          "effective_from": "2027-01-13T06:00:00+00:00",
+          "group_threshold": 100
+        },
+        "pending": null,
+        "widgets": [
+          "participation_current"
+        ],
+        "question": "Share how you are doing with your goals."
+      },
+      "group_id": "ee000000-0000-4000-8000-000000000010",
+      "icon_key": "sprout",
+      "time_zone": "America/Chicago",
+      "banner_key": "default",
+      "description": "",
+      "banner_focus_y": 50,
+      "config_revision": 1,
+      "featured_goal_id": null,
+      "personal_goals_allowed": false
+    }
+  },
+  "created": {
+    "name": "Just a name",
+    "group_id": "ee000000-0000-4000-8000-000000000010",
+    "time_zone": "America/Chicago",
+    "config_revision": 1,
+    "time_zone_fallback": false
+  }
+}

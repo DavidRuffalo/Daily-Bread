@@ -1,18 +1,23 @@
 import { createContext, useContext } from 'react'
+import type { GroupOverview, Role } from '../lib/api/types.ts'
 
 export type Group = {
   id: string
   name: string
-  created_by: string
-  created_at: string
+  role: Role
+  iconKey: string
+  // Absent until the overview has been read.
+  overview?: GroupOverview
 }
 
 export type GroupsState = {
   groups: Group[]
   loading: boolean
   loadError: string
+  // Loads again, showing the loading state.
   reload: () => void
-  addGroup: (group: Group) => void
+  // Loads again behind what is already shown.
+  refresh: () => void
   updateGroupName: (id: string, name: string) => void
 }
 

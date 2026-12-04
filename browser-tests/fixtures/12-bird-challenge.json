@@ -1,0 +1,342 @@
+{
+  "scenario": 12,
+  "title": "An independent challenge beside a running goal",
+  "pages": {
+    "member": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 10,
+            "partial": false,
+            "records": [],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Weekly miles",
+          "unit": "miles",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "miles",
+              "total": 0
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000000021",
+          "me": {
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 3,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000021",
+                "response": "Two jays and a heron.",
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T13:00:00+00:00",
+                "response_prompt": "What did you see?"
+              }
+            ],
+            "completed": false,
+            "reported_incomplete_today": false
+          },
+          "kind": "independent_campaign",
+          "name": "Bird sightings",
+          "unit": "sightings",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": null,
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "accomplishments_group": {
+              "unit": "sightings",
+              "total": 3
+            },
+            "contribution_breakdown": {
+              "unit": "sightings",
+              "total": 3,
+              "former": null,
+              "members": [
+                {
+                  "amount": 0,
+                  "is_you": false,
+                  "display_name": "Avery"
+                },
+                {
+                  "amount": 3,
+                  "is_you": true,
+                  "display_name": "Blake"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "optional",
+            "prompt": "What did you see?"
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": {
+            "ratio": 0.075,
+            "state": "open",
+            "total": 3,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-02-01T06:00:00+00:00"
+            },
+            "target": 40,
+            "partial": false,
+            "achieved_at": null,
+            "pending_target": null,
+            "my_contribution": 3
+          },
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": "2027-01-31",
+          "participation": "collective",
+          "can_participate": true,
+          "collective_rhythm": "one_time"
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Trail friends",
+        "icon_key": "bird",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-13",
+          "partial": false,
+          "opens_at": "2027-01-13T06:00:00+00:00",
+          "closes_at": "2027-01-14T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-13"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "histories": {
+    "challenge": {
+      "to": "2027-01-13",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000021",
+        "me": {
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005001",
+              "kind": "add",
+              "amount": 3,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000021",
+              "response": "Two jays and a heron.",
+              "local_date": "2027-01-13",
+              "can_correct": true,
+              "occurred_at": "2027-01-13T13:00:00+00:00",
+              "response_prompt": "What did you see?"
+            }
+          ],
+          "completed": false,
+          "reported_incomplete_today": false
+        },
+        "kind": "independent_campaign",
+        "name": "Bird sightings",
+        "unit": "sightings",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": null,
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "accomplishments_group": {
+            "unit": "sightings",
+            "total": 3
+          },
+          "contribution_breakdown": {
+            "unit": "sightings",
+            "total": 3,
+            "former": null,
+            "members": [
+              {
+                "amount": 0,
+                "is_you": false,
+                "display_name": "Avery"
+              },
+              {
+                "amount": 3,
+                "is_you": true,
+                "display_name": "Blake"
+              }
+            ]
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "optional",
+          "prompt": "What did you see?"
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": false,
+        "collective": {
+          "ratio": 0.075,
+          "state": "open",
+          "total": 3,
+          "period": {
+            "date": "2027-01-11",
+            "opens_at": "2027-01-11T06:00:00+00:00",
+            "closes_at": "2027-02-01T06:00:00+00:00"
+          },
+          "target": 40,
+          "partial": false,
+          "achieved_at": null,
+          "pending_target": null,
+          "my_contribution": 3
+        },
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T06:00:00+00:00",
+        "personalized": false,
+        "deadline_date": "2027-01-31",
+        "participation": "collective",
+        "can_participate": true,
+        "collective_rhythm": "one_time"
+      },
+      "member": {
+        "is_you": true,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000021",
+      "members": [
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        }
+      ],
+      "periods": [],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "kind": "add",
+          "amount": 3,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000021",
+          "response": "Two jays and a heron.",
+          "local_date": "2027-01-13",
+          "can_correct": true,
+          "occurred_at": "2027-01-13T13:00:00+00:00",
+          "response_prompt": "What did you see?"
+        }
+      ],
+      "group_periods": [],
+      "collective_periods": [
+        {
+          "met": false,
+          "total": 3,
+          "target": 40,
+          "partial": false,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-02-01T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        }
+      ]
+    }
+  }
+}

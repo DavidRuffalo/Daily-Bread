@@ -1,0 +1,322 @@
+{
+  "scenario": 7,
+  "title": "One-time update goal with an increasing target",
+  "pages": {
+    "member": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": 0.2727,
+            "state": "in_progress",
+            "actual": 600,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": null
+            },
+            "report": "in_progress",
+            "target": 1000,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005002",
+                "kind": "update",
+                "amount": 600,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-13",
+                "can_correct": true,
+                "occurred_at": "2027-01-13T15:00:00+00:00",
+                "response_prompt": null
+              },
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "update",
+                "amount": 450,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-11",
+                "can_correct": true,
+                "occurred_at": "2027-01-11T15:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": 450,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Emergency fund",
+          "unit": "dollars",
+          "scope": "shared",
+          "method": "update",
+          "rhythm": "one_time",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "measurement_history": {
+              "unit": "dollars",
+              "target": 1000,
+              "entries": [
+                {
+                  "value": 450,
+                  "local_date": "2027-01-11",
+                  "occurred_at": "2027-01-11T15:00:00+00:00"
+                },
+                {
+                  "value": 600,
+                  "local_date": "2027-01-13",
+                  "occurred_at": "2027-01-13T15:00:00+00:00"
+                }
+              ],
+              "baseline": 450,
+              "direction": "increase"
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": "increase",
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Savings circle",
+        "icon_key": "savings",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-13",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": true,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-11",
+          "partial": false,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": true,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 1,
+            "eligible": 2,
+            "period_date": "2027-01-11"
+          }
+        },
+        "question": null,
+        "schedule": "weekly",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-13T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "histories": {
+    "member": {
+      "to": "2027-01-13",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": false,
+          "ratio": 0.2727,
+          "state": "in_progress",
+          "actual": 600,
+          "period": {
+            "date": "2027-01-11",
+            "opens_at": "2027-01-11T06:00:00+00:00",
+            "closes_at": null
+          },
+          "report": "in_progress",
+          "target": 1000,
+          "partial": false,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005002",
+              "kind": "update",
+              "amount": 600,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": null,
+              "local_date": "2027-01-13",
+              "can_correct": true,
+              "occurred_at": "2027-01-13T15:00:00+00:00",
+              "response_prompt": null
+            },
+            {
+              "id": "ee000000-0000-4000-8000-000000005001",
+              "kind": "update",
+              "amount": 450,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": null,
+              "local_date": "2027-01-11",
+              "can_correct": true,
+              "occurred_at": "2027-01-11T15:00:00+00:00",
+              "response_prompt": null
+            }
+          ],
+          "baseline": 450,
+          "completed": false,
+          "can_set_target": false,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Emergency fund",
+        "unit": "dollars",
+        "scope": "shared",
+        "method": "update",
+        "rhythm": "one_time",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "measurement_history": {
+            "unit": "dollars",
+            "target": 1000,
+            "entries": [
+              {
+                "value": 450,
+                "local_date": "2027-01-11",
+                "occurred_at": "2027-01-11T15:00:00+00:00"
+              },
+              {
+                "value": 600,
+                "local_date": "2027-01-13",
+                "occurred_at": "2027-01-13T15:00:00+00:00"
+              }
+            ],
+            "baseline": 450,
+            "direction": "increase"
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "none",
+          "prompt": null
+        },
+        "revision": 1,
+        "direction": "increase",
+        "can_manage": false,
+        "collective": null,
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T06:00:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "member": {
+        "is_you": true,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000020",
+      "members": [
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        }
+      ],
+      "periods": [
+        {
+          "met": false,
+          "state": "in_progress",
+          "actual": 600,
+          "target": 1000,
+          "outcome": null,
+          "partial": false,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": null,
+          "period_date": "2027-01-11"
+        }
+      ],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005002",
+          "kind": "update",
+          "amount": 600,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000020",
+          "response": null,
+          "local_date": "2027-01-13",
+          "can_correct": true,
+          "occurred_at": "2027-01-13T15:00:00+00:00",
+          "response_prompt": null
+        },
+        {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "kind": "update",
+          "amount": 450,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000020",
+          "response": null,
+          "local_date": "2027-01-11",
+          "can_correct": true,
+          "occurred_at": "2027-01-11T15:00:00+00:00",
+          "response_prompt": null
+        }
+      ],
+      "group_periods": [],
+      "collective_periods": []
+    }
+  }
+}

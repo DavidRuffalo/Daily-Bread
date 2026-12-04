@@ -1,0 +1,475 @@
+{
+  "scenario": 25,
+  "title": "A newcomer misses a partial first period",
+  "pages": {
+    "duringPartial": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "in_progress",
+            "actual": 5,
+            "period": {
+              "date": "2027-01-11",
+              "opens_at": "2027-01-11T06:00:00+00:00",
+              "closes_at": "2027-01-18T06:00:00+00:00"
+            },
+            "report": "in_progress",
+            "target": 50,
+            "partial": true,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-14",
+                "can_correct": true,
+                "occurred_at": "2027-01-14T16:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "neutral"
+              },
+              "current": 0,
+              "longest": 0
+            },
+            "progress_history_personal": {
+              "periods": [
+                {
+                  "met": false,
+                  "state": "in_progress",
+                  "actual": 5,
+                  "target": 50,
+                  "period_date": "2027-01-11"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Welcome week",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-15",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-15",
+          "partial": false,
+          "opens_at": "2027-01-15T06:00:00+00:00",
+          "closes_at": "2027-01-16T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-01-15"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-15T18:00:00+00:00",
+      "personal_goals": []
+    },
+    "nextWeek": {
+      "pin": null,
+      "goals": [
+        {
+          "id": "ee000000-0000-4000-8000-000000000020",
+          "me": {
+            "met": false,
+            "ratio": null,
+            "state": "unreported",
+            "actual": 0,
+            "period": {
+              "date": "2027-01-18",
+              "opens_at": "2027-01-18T06:00:00+00:00",
+              "closes_at": "2027-01-25T06:00:00+00:00"
+            },
+            "report": "unreported",
+            "target": 50,
+            "partial": false,
+            "records": [
+              {
+                "id": "ee000000-0000-4000-8000-000000005001",
+                "kind": "add",
+                "amount": 5,
+                "voided": false,
+                "goal_id": "ee000000-0000-4000-8000-000000000020",
+                "response": null,
+                "local_date": "2027-01-14",
+                "can_correct": false,
+                "occurred_at": "2027-01-14T16:00:00+00:00",
+                "response_prompt": null
+              }
+            ],
+            "baseline": null,
+            "completed": false,
+            "can_set_target": false,
+            "pending_target": null,
+            "reported_incomplete_today": false
+          },
+          "kind": "goal",
+          "name": "Pages",
+          "unit": "pages",
+          "scope": "shared",
+          "method": "add",
+          "rhythm": "weekly",
+          "source": null,
+          "creator": null,
+          "widgets": {
+            "goal_streak_personal": {
+              "today": {
+                "outcome": "pending"
+              },
+              "current": 0,
+              "longest": 0
+            },
+            "progress_history_personal": {
+              "periods": [
+                {
+                  "met": false,
+                  "state": "in_progress",
+                  "actual": 5,
+                  "target": 50,
+                  "period_date": "2027-01-11"
+                },
+                {
+                  "met": false,
+                  "state": "unreported",
+                  "actual": 0,
+                  "target": 50,
+                  "period_date": "2027-01-18"
+                }
+              ]
+            }
+          },
+          "featured": false,
+          "response": {
+            "mode": "none",
+            "prompt": null
+          },
+          "revision": 1,
+          "direction": null,
+          "can_manage": false,
+          "collective": null,
+          "definition": null,
+          "archived_at": null,
+          "activated_at": "2027-01-11T06:00:00+00:00",
+          "personalized": false,
+          "deadline_date": null,
+          "participation": "individual",
+          "can_participate": true,
+          "collective_rhythm": null
+        }
+      ],
+      "group": {
+        "id": "ee000000-0000-4000-8000-000000000010",
+        "name": "Welcome week",
+        "icon_key": "sprout",
+        "banner_key": "default",
+        "description": "",
+        "member_count": 2,
+        "banner_focus_y": 50
+      },
+      "today": "2027-01-19",
+      "viewer": {
+        "role": "member",
+        "can_manage": false,
+        "can_create_personal_goal": false
+      },
+      "check_in": {
+        "me": {
+          "answered": false,
+          "credited": false,
+          "answer_required": false
+        },
+        "mode": "quick",
+        "period": {
+          "date": "2027-01-19",
+          "partial": false,
+          "opens_at": "2027-01-19T06:00:00+00:00",
+          "closes_at": "2027-01-20T06:00:00+00:00"
+        },
+        "widgets": {
+          "participation_current": {
+            "members": [
+              {
+                "is_you": false,
+                "credited": false,
+                "expected": true,
+                "display_name": "Avery"
+              },
+              {
+                "is_you": true,
+                "credited": false,
+                "expected": true,
+                "display_name": "Blake"
+              }
+            ],
+            "credited": 0,
+            "eligible": 2,
+            "period_date": "2027-01-19"
+          }
+        },
+        "question": null,
+        "schedule": "daily",
+        "weekday_mask": null,
+        "next_opens_at": null,
+        "pending_change": null
+      },
+      "revisions": {
+        "config_revision": 1
+      },
+      "time_zone": "America/Chicago",
+      "server_now": "2027-01-19T18:00:00+00:00",
+      "personal_goals": []
+    }
+  },
+  "histories": {
+    "newcomer": {
+      "to": "2027-01-19",
+      "from": "2027-01-11",
+      "goal": {
+        "id": "ee000000-0000-4000-8000-000000000020",
+        "me": {
+          "met": false,
+          "ratio": null,
+          "state": "unreported",
+          "actual": 0,
+          "period": {
+            "date": "2027-01-18",
+            "opens_at": "2027-01-18T06:00:00+00:00",
+            "closes_at": "2027-01-25T06:00:00+00:00"
+          },
+          "report": "unreported",
+          "target": 50,
+          "partial": false,
+          "records": [
+            {
+              "id": "ee000000-0000-4000-8000-000000005001",
+              "kind": "add",
+              "amount": 5,
+              "voided": false,
+              "goal_id": "ee000000-0000-4000-8000-000000000020",
+              "response": null,
+              "local_date": "2027-01-14",
+              "can_correct": false,
+              "occurred_at": "2027-01-14T16:00:00+00:00",
+              "response_prompt": null
+            }
+          ],
+          "baseline": null,
+          "completed": false,
+          "can_set_target": false,
+          "pending_target": null,
+          "reported_incomplete_today": false
+        },
+        "kind": "goal",
+        "name": "Pages",
+        "unit": "pages",
+        "scope": "shared",
+        "method": "add",
+        "rhythm": "weekly",
+        "source": null,
+        "creator": null,
+        "widgets": {
+          "goal_streak_personal": {
+            "today": {
+              "outcome": "pending"
+            },
+            "current": 0,
+            "longest": 0
+          },
+          "progress_history_personal": {
+            "periods": [
+              {
+                "met": false,
+                "state": "in_progress",
+                "actual": 5,
+                "target": 50,
+                "period_date": "2027-01-11"
+              },
+              {
+                "met": false,
+                "state": "unreported",
+                "actual": 0,
+                "target": 50,
+                "period_date": "2027-01-18"
+              }
+            ]
+          }
+        },
+        "featured": false,
+        "response": {
+          "mode": "none",
+          "prompt": null
+        },
+        "revision": 1,
+        "direction": null,
+        "can_manage": false,
+        "collective": null,
+        "definition": null,
+        "archived_at": null,
+        "activated_at": "2027-01-11T06:00:00+00:00",
+        "personalized": false,
+        "deadline_date": null,
+        "participation": "individual",
+        "can_participate": true,
+        "collective_rhythm": null
+      },
+      "member": {
+        "is_you": true,
+        "display_name": "Blake"
+      },
+      "goal_id": "ee000000-0000-4000-8000-000000000020",
+      "members": [
+        {
+          "is_you": false,
+          "member_id": "ee000000-0000-4000-8000-000000000001",
+          "display_name": "Avery"
+        },
+        {
+          "is_you": true,
+          "member_id": "ee000000-0000-4000-8000-000000000002",
+          "display_name": "Blake"
+        }
+      ],
+      "periods": [
+        {
+          "met": false,
+          "state": "in_progress",
+          "actual": 5,
+          "target": 50,
+          "outcome": "neutral",
+          "partial": false,
+          "opens_at": "2027-01-11T06:00:00+00:00",
+          "closes_at": "2027-01-18T06:00:00+00:00",
+          "period_date": "2027-01-11"
+        },
+        {
+          "met": false,
+          "state": "unreported",
+          "actual": 0,
+          "target": 50,
+          "outcome": "pending",
+          "partial": false,
+          "opens_at": "2027-01-18T06:00:00+00:00",
+          "closes_at": "2027-01-25T06:00:00+00:00",
+          "period_date": "2027-01-18"
+        }
+      ],
+      "records": [
+        {
+          "id": "ee000000-0000-4000-8000-000000005001",
+          "kind": "add",
+          "amount": 5,
+          "voided": false,
+          "goal_id": "ee000000-0000-4000-8000-000000000020",
+          "response": null,
+          "local_date": "2027-01-14",
+          "can_correct": false,
+          "occurred_at": "2027-01-14T16:00:00+00:00",
+          "response_prompt": null
+        }
+      ],
+      "group_periods": [
+        {
+          "actual": 0,
+          "outcome": "fail",
+          "eligible": 1,
+          "required": 1,
+          "period_date": "2027-01-11",
+          "provisional": false
+        },
+        {
+          "actual": 0,
+          "outcome": "pending",
+          "eligible": 2,
+          "required": 2,
+          "period_date": "2027-01-18",
+          "provisional": false
+        }
+      ],
+      "collective_periods": []
+    }
+  }
+}
