@@ -224,6 +224,8 @@ const prayerUpdate = await ok(api.postGroupPrayerUpdate({
 assert.equal(prayerUpdate.body, 'The interview went well.')
 const answeredPrayer = await ok(api.setGroupPrayerAnswered({ target_request_id: prayer.id, answered: true }))
 assert.ok(answeredPrayer.answered_at)
+assert.equal(await ok(api.withdrawGroupPrayerRequest({ target_request_id: prayer.id })), true)
+assert.deepEqual(await ok(api.getGroupPrayerRequests({ target_group_id: group })), [])
 await ok(api.saveGoal({
   goal_id: goal, group_id: group, expected_revision: null,
   definition: { name: 'Pages', method: 'add', unit: 'pages', rhythm: 'weekly', target: 10, personalized: true },

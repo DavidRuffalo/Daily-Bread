@@ -4,6 +4,11 @@ import VolunteerActivism from '@mui/icons-material/VolunteerActivism'
 import VolunteerActivismOutlined from '@mui/icons-material/VolunteerActivismOutlined'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
@@ -20,7 +25,7 @@ type Props = {
   request: PrayerRequest
   timeZone: string
   busy: boolean
-  save: <T>(operation: () => Promise<Result<T>>, patch: (request: PrayerRequest, result: T) => Partial<PrayerRequest>) =>
+  save: <T>(operation: () => Promise<Result<T>>, patch: ((request: PrayerRequest, result: T) => Partial<PrayerRequest>) | null) =>
     Promise<Result<T> | undefined>
 }
 
@@ -30,8 +35,12 @@ export default function PrayerRequestCard({ request, timeZone, busy, save }: Pro
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false)
+  const [withdrawError, setWithdrawError] = useState('')
   const draft = useDraft(null, 'prayer-update')
   const editorId = useId()
+  const withdrawTitleId = useId()
+  const withdrawDescriptionId = useId()
   const editorToggle = useRef<HTMLButtonElement>(null)
   const answered = request.answered_at !== null
 
@@ -81,6 +90,17 @@ export default function PrayerRequestCard({ request, timeZone, busy, save }: Pro
     }
   }
 
+  async function withdraw() {
+    if (busy) return
+    setWithdrawError('')
+    const result = await save(() => api.withdrawGroupPrayerRequest({ target_request_id: request.id }), null)
+    if (result && !result.ok) {
+      setWithdrawError(result.error.kind === 'uncertain'
+        ? 'Could not confirm withdrawal. Try again.'
+        : result.error.message)
+    }
+  }
+
   return (
     <ContentCard tint="sprout.soft">
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
@@ -124,6 +144,13 @@ export default function PrayerRequestCard({ request, timeZone, busy, save }: Pro
             <Button aria-disabled={busy} onClick={() => void toggleAnswered()} sx={{ minHeight: 44 }}>
               {answered ? 'Reopen request' : 'Mark answered'}
             </Button>
+            <Button color="error" aria-disabled={busy} sx={{ minHeight: 44 }} onClick={() => {
+              if (busy) return
+              setWithdrawError('')
+              setConfirmWithdraw(true)
+            }}>
+              Withdraw request
+            </Button>
           </>
         )}
       </Stack>
@@ -141,6 +168,24 @@ export default function PrayerRequestCard({ request, timeZone, busy, save }: Pro
       )}
       {error && <Typography color="error" variant="body2" role="alert">{error}</Typography>}
       {notice && <Typography variant="body2" role="status">{notice}</Typography>}
+      {confirmWithdraw && (
+        <Dialog open onClose={() => { if (!busy) setConfirmWithdraw(false) }}
+          aria-labelledby={withdrawTitleId} aria-describedby={withdrawDescriptionId}>
+          <DialogTitle id={withdrawTitleId}>Withdraw prayer request?</DialogTitle>
+          <DialogContent>
+            <DialogContentText id={withdrawDescriptionId}>
+              The request, its updates, and its prayer responses will be removed from the group board. Withdrawal is permanent.
+            </DialogContentText>
+            {withdrawError && <Typography color="error" role="alert" sx={{ mt: 1 }}>{withdrawError}</Typography>}
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus disabled={busy} onClick={() => setConfirmWithdraw(false)}>Cancel</Button>
+            <Button color="error" variant="contained" aria-disabled={busy} onClick={() => void withdraw()}>
+              Withdraw
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </ContentCard>
   )
 }

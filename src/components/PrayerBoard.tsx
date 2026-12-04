@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Accordion from '@mui/material/Accordion'
@@ -42,6 +42,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   const [postError, setPostError] = useState('')
   const [notice, setNotice] = useState('')
   const [changingRequest, setChangingRequest] = useState(false)
+  const composer = useRef<HTMLTextAreaElement>(null)
   const draft = useDraft(null, 'prayer-request')
   const busy = loading || posting || changingRequest
 
@@ -108,13 +109,17 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
   }
 
   async function changeRequest<T>(id: string, operation: () => Promise<Result<T>>,
-    patch: (request: PrayerRequest, result: T) => Partial<PrayerRequest>) {
+    patch: ((request: PrayerRequest, result: T) => Partial<PrayerRequest>) | null) {
     if (busy) return
     setChangingRequest(true)
     const result = await operation()
-    if (result.ok) {
+    if ((result.ok && patch === null) || (!result.ok && result.error.key === 'prayer_request_withdrawn')) {
+      setRequests(previous => previous?.filter(item => item.id !== id) ?? null)
+      setNotice('Prayer request withdrawn.')
+      requestAnimationFrame(() => composer.current?.focus())
+    } else if (result.ok && patch) {
       setRequests(previous => previous?.map(item => item.id === id ? { ...item, ...patch(item, result.data) } : item) ?? null)
-    } else if (result.error.kind === 'forbidden' || result.error.kind === 'signed_out') {
+    } else if (!result.ok && (result.error.kind === 'forbidden' || result.error.kind === 'signed_out')) {
       setRequests(null)
       setNext(null)
       setLoadError(result.error.message)
@@ -130,6 +135,7 @@ function PrayerRequests({ groupId, groupName, timeZone }: Props) {
           <Stack component="form" onSubmit={post} spacing={1.5}>
             <TextField
               label="Prayer request"
+              inputRef={composer}
               value={draft.text}
               onChange={event => {
                 draft.setText(event.target.value)

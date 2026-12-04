@@ -13,6 +13,7 @@ begin
   assert not has_function_privilege(current_user, 'public.set_group_prayer_response(uuid,boolean)', 'execute');
   assert not has_function_privilege(current_user, 'public.post_group_prayer_update(uuid,uuid,text)', 'execute');
   assert not has_function_privilege(current_user, 'public.set_group_prayer_answered(uuid,boolean)', 'execute');
+  assert not has_function_privilege(current_user, 'public.withdraw_group_prayer_request(uuid)', 'execute');
 end;
 $$;
 reset role;
@@ -107,6 +108,11 @@ begin
     assert false, 'an outsider cannot respond to a known prayer request';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.withdraw_group_prayer_request(prayer_id);
+    assert false, 'an outsider cannot withdraw a known prayer request';
+  exception when insufficient_privilege then null;
+  end;
 
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   assert (select count(*) from public.get_group_prayer_requests(prayer_group)) = 1;
@@ -125,6 +131,11 @@ begin
     assert false, 'a group owner cannot change another member request status';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.withdraw_group_prayer_request(prayer_id);
+    assert false, 'a group owner cannot withdraw a member request';
+  exception when insufficient_privilege then null;
+  end;
   assert public.set_group_prayer_response(prayer_id, true) = '{"prayer_count":2,"prayed":true}';
   assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}';
   assert public.set_group_prayer_response(prayer_id, false) = '{"prayer_count":1,"prayed":false}',
@@ -136,6 +147,36 @@ begin
   select r.created_at, r.id into strict oldest from public.get_group_prayer_requests(prayer_group) r
     order by r.created_at, r.id limit 1;
   assert (select count(*) from public.get_group_prayer_requests(prayer_group, oldest.created_at, oldest.id)) = 1;
+
+  perform set_config('request.jwt.claim.sub', member_account::text, true);
+  assert public.withdraw_group_prayer_request(prayer_id);
+  assert public.withdraw_group_prayer_request(prayer_id), 'retrying withdrawal is safe';
+  begin
+    perform public.post_group_prayer_request(prayer_group, prayer_id, 'Pray for my interview.');
+    assert false, 'retrying the original submission must not restore a withdrawn request';
+  exception when sqlstate 'PT409' then null;
+  end;
+  begin
+    perform public.post_group_prayer_update(prayer_id, update_id, 'The interview went well.');
+    assert false, 'withdrawn requests cannot be updated';
+  exception when sqlstate 'PT409' then null;
+  end;
+  begin
+    perform public.set_group_prayer_answered(prayer_id, false);
+    assert false, 'withdrawn requests cannot be reopened';
+  exception when sqlstate 'PT409' then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub', owner_id::text, true);
+  assert not exists (select 1 from public.get_group_prayer_requests(prayer_group) r where r.id = prayer_id);
+  select r.created_at, r.id into strict oldest from public.get_group_prayer_requests(prayer_group) r
+    order by r.created_at, r.id limit 1;
+  assert not exists (select 1 from public.get_group_prayer_requests(prayer_group, oldest.created_at, oldest.id));
+  begin
+    perform public.set_group_prayer_response(prayer_id, true);
+    assert false, 'a stale card cannot accept a new response after withdrawal';
+  exception when sqlstate 'PT409' then null;
+  end;
 
   select r.joined_at into strict membership_date from public.list_group_members_for_owner(prayer_group) r
     where r.member_id = member_account;
@@ -169,5 +210,18 @@ begin
 end;
 $$;
 reset role;
+
+do $$
+declare
+  prayer_id constant uuid := 'dd000017-0000-4000-8000-000000000020';
+begin
+  assert exists (
+    select 1 from public.group_prayer_requests p
+    where p.id = prayer_id and p.withdrawn_at is not null and p.body is null and p.author_name is null and p.answered_at is null
+  ), 'only retry metadata remains for a withdrawn request';
+  assert not exists (select 1 from public.group_prayer_updates u where u.request_id = prayer_id);
+  assert not exists (select 1 from public.group_prayer_responses r where r.request_id = prayer_id);
+end;
+$$;
 
 rollback;

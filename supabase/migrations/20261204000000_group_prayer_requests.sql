@@ -4,14 +4,21 @@ create table public.group_prayer_requests (
   id uuid primary key,
   group_id uuid not null references public.groups (id) on delete cascade,
   author_id uuid not null references auth.users (id) on delete cascade,
-  author_name text not null,
-  body text not null check (body = private.trim_name(body) and char_length(body) between 1 and 2000),
+  author_name text,
+  body text,
   created_at timestamptz not null default clock_timestamp(),
-  answered_at timestamptz
+  answered_at timestamptz,
+  withdrawn_at timestamptz,
+  check (
+    (withdrawn_at is null and author_name is not null and body is not null
+      and body = private.trim_name(body) and char_length(body) between 1 and 2000)
+    or (withdrawn_at is not null and author_name is null and body is null and answered_at is null)
+  )
 );
 
 create index group_prayer_requests_by_group
-  on public.group_prayer_requests (group_id, created_at desc, id desc);
+  on public.group_prayer_requests (group_id, created_at desc, id desc)
+  where withdrawn_at is null;
 
 alter table public.group_prayer_requests enable row level security;
 revoke all on table public.group_prayer_requests from public, anon, authenticated;
@@ -58,15 +65,17 @@ as $$
     ), '[]'::jsonb)
   from public.group_prayer_requests p
   cross join lateral private.prayer_response_summary(p.id, viewer) summary
-  where p.id = target_request_id;
+  where p.id = target_request_id and p.withdrawn_at is null;
 $$;
 
-create function private.lock_own_prayer_request(target_request_id uuid)
+create function private.lock_own_prayer_request(target_request_id uuid, allow_withdrawn boolean default false)
 returns void
 language plpgsql set search_path = ''
 as $$
+declare
+  removed_at timestamptz;
 begin
-  perform 1
+  select p.withdrawn_at into removed_at
   from public.group_prayer_requests p
   join public.group_members m on m.group_id = p.group_id and m.user_id = p.author_id
   where p.id = target_request_id and p.author_id = (select auth.uid())
@@ -74,11 +83,14 @@ begin
   if not found then
     raise exception 'Only the author can change this prayer request while a member of its group.' using errcode = '42501';
   end if;
+  if removed_at is not null and not allow_withdrawn then
+    raise exception 'This prayer request was withdrawn.' using errcode = 'PT409', detail = 'prayer_request_withdrawn';
+  end if;
 end;
 $$;
 
 revoke all on function private.prayer_request_details(uuid,uuid) from public, anon, authenticated;
-revoke all on function private.lock_own_prayer_request(uuid) from public, anon, authenticated;
+revoke all on function private.lock_own_prayer_request(uuid,boolean) from public, anon, authenticated;
 
 create function public.get_group_prayer_requests(
   target_group_id uuid, before_created_at timestamptz default null, before_id uuid default null
@@ -104,7 +116,7 @@ begin
     select p.id, p.author_name, p.body, p.created_at, details.*
     from public.group_prayer_requests p
     cross join lateral private.prayer_request_details(p.id, (select auth.uid())) details
-    where p.group_id = target_group_id
+    where p.group_id = target_group_id and p.withdrawn_at is null
       and (before_id is null or (p.created_at, p.id) < (before_created_at, before_id))
     order by p.created_at desc, p.id desc
     limit 21;
@@ -141,8 +153,12 @@ begin
   if not found then
     select p.* into posted
     from public.group_prayer_requests p
-    where p.id = request_id and p.group_id = target_group_id and p.author_id = viewer and p.body = clean_body;
-    if not found then
+    where p.id = request_id and p.group_id = target_group_id and p.author_id = viewer
+    for no key update;
+    if found and posted.withdrawn_at is not null then
+      raise exception 'This prayer request was withdrawn.' using errcode = 'PT409', detail = 'prayer_request_withdrawn';
+    end if;
+    if not found or posted.body is distinct from clean_body then
       raise exception 'This prayer request ID was already used.' using errcode = 'PT409', detail = 'request_reused';
     end if;
   end if;
@@ -209,15 +225,19 @@ language plpgsql security definer set search_path = ''
 as $$
 declare
   viewer uuid := auth.uid();
+  removed_at timestamptz;
 begin
   -- Serialize writes to the same request and check membership before either action.
-  perform 1
+  select p.withdrawn_at into removed_at
   from public.group_prayer_requests p
   join public.group_members m on m.group_id = p.group_id and m.user_id = viewer
   where p.id = target_request_id
   for no key update of p for key share of m;
   if not found then
     raise exception 'Join this group to respond to prayer requests.' using errcode = '42501';
+  end if;
+  if removed_at is not null then
+    raise exception 'This prayer request was withdrawn.' using errcode = 'PT409', detail = 'prayer_request_withdrawn';
   end if;
   if active is null then
     raise exception 'Specify whether to record a prayer.' using errcode = '22023', detail = 'invalid_request';
@@ -236,15 +256,36 @@ begin
 end;
 $$;
 
+create function public.withdraw_group_prayer_request(target_request_id uuid)
+returns boolean
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform private.lock_own_prayer_request(target_request_id, true);
+
+  -- Reserve the request ID for safe retries while removing the shared content.
+  update public.group_prayer_requests p
+    set withdrawn_at = clock_timestamp(), author_name = null, body = null, answered_at = null
+    where p.id = target_request_id and p.withdrawn_at is null;
+  if found then
+    delete from public.group_prayer_updates u where u.request_id = target_request_id;
+    delete from public.group_prayer_responses r where r.request_id = target_request_id;
+  end if;
+  return true;
+end;
+$$;
+
 revoke all on function public.get_group_prayer_requests(uuid,timestamptz,uuid) from public, anon, authenticated;
 revoke all on function public.post_group_prayer_request(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.set_group_prayer_response(uuid,boolean) from public, anon, authenticated;
 revoke all on function public.post_group_prayer_update(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.set_group_prayer_answered(uuid,boolean) from public, anon, authenticated;
+revoke all on function public.withdraw_group_prayer_request(uuid) from public, anon, authenticated;
 grant execute on function public.get_group_prayer_requests(uuid,timestamptz,uuid) to authenticated;
 grant execute on function public.post_group_prayer_request(uuid,uuid,text) to authenticated;
 grant execute on function public.set_group_prayer_response(uuid,boolean) to authenticated;
 grant execute on function public.post_group_prayer_update(uuid,uuid,text) to authenticated;
 grant execute on function public.set_group_prayer_answered(uuid,boolean) to authenticated;
+grant execute on function public.withdraw_group_prayer_request(uuid) to authenticated;
 
 commit;

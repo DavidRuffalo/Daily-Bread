@@ -29,6 +29,8 @@ export function communityApi(call: Call) {
       call<PrayerUpdate>('post_group_prayer_update', args),
     setGroupPrayerAnswered: (args: { target_request_id: string; answered: boolean }) =>
       call<Pick<PrayerRequest, 'answered_at'>>('set_group_prayer_answered', args),
+    withdrawGroupPrayerRequest: (args: { target_request_id: string }) =>
+      call<boolean>('withdraw_group_prayer_request', args),
     getCommunityFeed: (args: {
       group_id: string; before_created_at?: Instant; before_id?: string; page_size?: number
     }) => call<CommunityFeed>('get_community_feed', args),

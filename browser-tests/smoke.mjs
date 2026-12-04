@@ -516,7 +516,8 @@ async function prayerBoard() {
   let saved
   let dropResponse = true
   let dropUpdate = true
-  state.handlers.get_group_prayer_requests = () => saved ? [saved] : []
+  let withdrawn = false
+  state.handlers.get_group_prayer_requests = () => saved && !withdrawn ? [saved] : []
   state.handlers.post_group_prayer_request = ({ target_group_id, request_id, request_body }) => {
     assert.equal(target_group_id, group.id)
     if (saved) {
@@ -551,6 +552,12 @@ async function prayerBoard() {
     assert.equal(target_request_id, saved.id)
     saved.answered_at = answered ? saved.created_at : null
     return { answered_at: saved.answered_at }
+  }
+  state.handlers.withdraw_group_prayer_request = ({ target_request_id }) => {
+    assert.equal(target_request_id, saved.id)
+    if (withdrawn) return true
+    withdrawn = true
+    return lost
   }
   const body = 'Please pray for my interview.'
   const update = 'The interview went well.'
@@ -601,12 +608,28 @@ async function prayerBoard() {
     await board.getByText('Answered', { exact: true }).waitFor({ state: 'detached' })
     assert.equal(await board.getByText(update, { exact: true }).count(), 1)
     await accessible(page, 'Prayer board at phone width')
+    const withdraw = board.getByRole('button', { name: 'Withdraw request' })
+    const confirmation = page.getByRole('dialog', { name: 'Withdraw prayer request?' })
+    await withdraw.click()
+    await confirmation.getByRole('button', { name: 'Cancel' }).click()
+    await confirmation.waitFor({ state: 'detached' })
+    assert.equal(called(state, 'withdraw_group_prayer_request').length, 0)
+    await withdraw.click()
+    await confirmation.getByRole('button', { name: 'Withdraw', exact: true }).click()
+    await confirmation.getByRole('alert').getByText('Could not confirm withdrawal. Try again.').waitFor()
+    await confirmation.getByRole('button', { name: 'Withdraw', exact: true }).click()
+    await board.getByText('Prayer request withdrawn.', { exact: true }).waitFor()
+    await board.getByText('No prayer requests yet.', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByRole('button', { name: 'Prayer board' }).click()
+    await board.getByText('No prayer requests yet.', { exact: true }).waitFor()
     assert.equal(called(state, 'post_group_prayer_request').length, 2)
     assert.deepEqual(called(state, 'set_group_prayer_response').map(call => call.args.active), [true, true, false])
     assert.deepEqual(called(state, 'set_group_prayer_answered').map(call => call.args.answered), [true, false])
     assert.equal(called(state, 'post_group_prayer_update').length, 2)
+    assert.equal(called(state, 'withdraw_group_prayer_request').length, 2)
   })
-  console.log('Passed prayer sharing, retry, responses, author updates, answered status, and reopening.')
+  console.log('Passed prayer sharing, retry, responses, author updates, answered status, reopening, and withdrawal.')
 }
 
 async function community() {
